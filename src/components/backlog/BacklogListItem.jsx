@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { usePaneNavigate } from '../../hooks/usePane.jsx'
+import { Icon } from '../shared/Icon.jsx'
+import { ConfirmModal } from '../shared/ConfirmModal.jsx'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useCategoryById } from '../../hooks/useCategories.js'
@@ -23,6 +26,8 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
   const items = useEntityStore((s) => s.items)
   const group = useEntityStore((s) => s.groups.find((g) => g.id === item.groupId) ?? null)
   const setItemComplete = useEntityStore((s) => s.setItemComplete)
+  const deleteItem = useEntityStore((s) => s.deleteItem)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const openModal = useAppStore((s) => s.openModal)
   const signedIn = useAuthStore((s) => Boolean(s.user))
   const needsUnlock = useAuthStore((s) => s.needsUnlock)
@@ -169,6 +174,33 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
       </div>
       {percent > 0 && percent < 100 && <span className="backlog-item-percent">{percent}%</span>}
       {canSchedule && !done && !selecting && !item.recurrence && <ScheduleMenu item={item} instanceId={nextInstance?.id} />}
+      {!selecting && (
+        <button
+          type="button"
+          className="backlog-delete-btn"
+          aria-label={`Delete ${item.title}`}
+          title="Delete"
+          onClick={(e) => {
+            e.stopPropagation()
+            setConfirmingDelete(true)
+          }}
+        >
+          <Icon name="trash" size={18} />
+        </button>
+      )}
+      {confirmingDelete && (
+        <ConfirmModal
+          title="Delete this item?"
+          message={`"${item.title}" and all of its scheduled occurrences will be removed.`}
+          confirmLabel="Delete"
+          danger
+          onConfirm={() => {
+            setConfirmingDelete(false)
+            deleteItem(item.id)
+          }}
+          onCancel={() => setConfirmingDelete(false)}
+        />
+      )}
     </div>
   )
 }
