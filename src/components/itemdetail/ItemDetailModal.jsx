@@ -672,7 +672,8 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
             </>
           ) : (
             <>
-              {!isCreate && (
+              {/* Never for a recurring item: this would remove the whole series. */}
+              {!isCreate && !existingItem?.recurrence && (
                 <Button
                   variant="danger"
                   disabled={saving}
@@ -681,7 +682,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
                       title: 'Delete this item?',
                       message: instance?.locked
                         ? 'This item is locked. Are you sure you want to delete it?'
-                        : 'It and all of its scheduled occurrences will be removed.',
+                        : 'This item will be removed.',
                       confirmLabel: 'Delete',
                       run: handleDelete,
                     })

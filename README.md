@@ -7,7 +7,7 @@ A local-first day planner: a time-blocked day view, a backlog for unscheduled it
 - **Day view** — hour-by-hour grid with drag-and-drop scheduling, all-day items, and overnight items that continue into the next day.
 - **Backlog** — unscheduled items you can drag onto a date, with manual ordering and filters.
 - **Recurring items & habits** — daily/weekly/every-N/monthly recurrence rules; habits are tracked separately on the Stats page.
-- **Journal** — per-day notes (rich text), mood, spouse mood, and screen time.
+- **Journal** — per-day notes (rich text), mood, others mood, and screen time.
 - **Stats** — category time breakdowns and habit/screen-time trends over a date range.
 - **Categories** — color-coded, used to tag and filter items.
 - **Search** — quick lookup across items and instances.

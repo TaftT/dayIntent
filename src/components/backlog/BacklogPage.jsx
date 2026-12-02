@@ -74,6 +74,9 @@ export function BacklogPage() {
   return (
     <div className="backlog-page">
       <TopBar />
+      {/* Title, filters and list scroll together, so the filters can be pushed
+          up out of the way (e.g. while the keyboard is open). */}
+      <div className="backlog-scroll">
       <div className="backlog-page-toolbar">
         <h1>Backlog</h1>
       </div>
@@ -103,6 +106,7 @@ export function BacklogPage() {
             position before the list reorders, which reads as a jump. */}
         <DragOverlay dropAnimation={null}>{activeTitle && <div className="drag-overlay-chip">{activeTitle}</div>}</DragOverlay>
       </DndContext>
+      </div>
       {selecting ? (
         <BacklogSelectionBar ids={selectedIds} onDone={endSelecting} />
       ) : (
