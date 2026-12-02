@@ -14,6 +14,7 @@ import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
 import { usePlannerSensors } from '../../utils/dnd/dndContextConfig.js'
 import { applyDeltaToTime } from '../../utils/dnd/timeFromPointer.js'
+import { getHoliday } from '../../utils/holidays.js'
 import { minutesToPx } from './gridConstants.js'
 import { todayStr, addDaysStr, timeStrToMinutes } from '../../utils/dateUtils.js'
 
@@ -38,6 +39,7 @@ export function DayView() {
   // animates in the direction you're moving.
   const [slideDirection, setSlideDirection] = useState(null)
   const instances = useInstancesForDate(date)
+  const holiday = getHoliday(date)
   const previousDate = addDaysStr(date, -1)
   const previousInstances = useInstancesForDate(previousDate)
   // An overnight item (e.g. sleep) scheduled yesterday can run past
@@ -183,6 +185,11 @@ export function DayView() {
   return (
     <div className="day-view" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
       <TopBar date={date} />
+      {holiday && (
+        <div className="holiday-banner" role="note">
+          <span aria-hidden="true">🎉</span> {holiday}
+        </div>
+      )}
       <DndContext
         sensors={sensors}
         modifiers={[restrictToVerticalAxis]}

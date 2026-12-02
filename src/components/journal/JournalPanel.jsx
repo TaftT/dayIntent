@@ -44,8 +44,32 @@ export function JournalPanel({ date }) {
     }, 500)
   }
 
+  // When the on-screen keyboard opens, fit the panel to the part of the screen
+  // that's still visible. Otherwise the scroll area extends under the keyboard
+  // and the text box can't be scrolled up out from behind it.
+  const [viewport, setViewport] = useState(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => {
+      // Only override when the keyboard is actually shrinking the view.
+      const shrunk = window.innerHeight - vv.height > 80
+      setViewport(shrunk ? { top: vv.offsetTop, height: vv.height } : null)
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [])
+
   return (
-    <div className="journal-panel">
+    <div
+      className="journal-panel"
+      style={viewport ? { top: viewport.top, bottom: 'auto', height: viewport.height } : undefined}
+    >
       <div className="journal-panel-header">
         <h3>Journal — {formatDayHeading(date)}</h3>
         <button className="icon-button" onClick={toggleJournal} aria-label="Close journal">

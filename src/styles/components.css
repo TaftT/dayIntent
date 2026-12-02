@@ -612,6 +612,14 @@
   text-decoration: line-through;
 }
 
+.holiday-banner {
+  padding: 4px 8px 4px calc(var(--sidebar-width) + 8px);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted, inherit);
+  border-bottom: 1px solid var(--color-border);
+}
+
 .all-day-row {
   display: flex;
   flex-wrap: wrap;
@@ -1550,6 +1558,9 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  /* Room below the editor so it can be scrolled well clear of the keyboard. */
+  padding-bottom: 40vh;
+  overscroll-behavior: contain;
 }
 
 .journal-editor {
@@ -2348,6 +2359,28 @@
   color: var(--color-primary-contrast);
 }
 
+.backlog-quick-add-field {
+  position: relative;
+}
+
+.backlog-quick-add .backlog-quick-add-field input {
+  padding-right: 40px;
+}
+
+.backlog-quick-add-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
 .backlog-quick-add input {
   width: 100%;
   padding: 12px 14px;
@@ -2526,6 +2559,26 @@
 .backlog-schedule-btn:hover {
   color: var(--color-primary);
   border-color: var(--color-primary);
+}
+
+.backlog-delete-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.backlog-delete-btn:hover {
+  color: var(--color-danger, #d33);
+  border-color: var(--color-danger, #d33);
 }
 
 .backlog-schedule-menu {

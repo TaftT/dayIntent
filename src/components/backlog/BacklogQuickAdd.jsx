@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useEntityStore } from '../../store/useEntityStore.js'
+import { useAppStore } from '../../store/useAppStore.js'
 
 const DEFAULT_DURATION_MINUTES = 30
 
@@ -7,8 +8,22 @@ const DEFAULT_DURATION_MINUTES = 30
 // priority), where it can be dragged down if it isn't.
 export function BacklogQuickAdd() {
   const createItem = useEntityStore((s) => s.createItem)
+  const setBacklogFilters = useAppStore((s) => s.setBacklogFilters)
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
+
+  // Typing doubles as a search of the list (same filter as the Search box), so
+  // you can see whether the task is already there before adding a duplicate.
+  const update = (value) => {
+    setTitle(value)
+    setBacklogFilters({ searchText: value })
+  }
+
+  const clear = () => {
+    setTitle('')
+    setError('')
+    setBacklogFilters({ searchText: '' })
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -16,6 +31,7 @@ export function BacklogQuickAdd() {
     if (!trimmed) return
     setTitle('')
     setError('')
+    setBacklogFilters({ searchText: '' })
     try {
       await createItem({
         title: trimmed,
@@ -25,20 +41,27 @@ export function BacklogQuickAdd() {
         isUnscheduled: true,
       })
     } catch (err) {
-      setTitle(trimmed)
+      update(trimmed)
       setError(err instanceof Error ? err.message : 'Could not add that task')
     }
   }
 
   return (
     <form className="backlog-quick-add" onSubmit={submit}>
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Add a task…"
-        aria-label="Add a task"
-      />
+      <div className="backlog-quick-add-field">
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => update(e.target.value)}
+          placeholder="Add a task… (type to search)"
+          aria-label="Add a task"
+        />
+        {title && (
+          <button type="button" className="backlog-quick-add-clear" onClick={clear} aria-label="Clear" title="Clear">
+            ✕
+          </button>
+        )}
+      </div>
       {error && <span className="form-error">{error}</span>}
     </form>
   )

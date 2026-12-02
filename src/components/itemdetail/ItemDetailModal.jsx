@@ -278,7 +278,11 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
         } else if (scope === 'future' && (journalChanged || journalTouched)) {
           await setJournalExcludedForItem(itemId, !inJournal, scheduledDate)
         }
-        if (scopeToInstance && (effectiveDuration !== instance?.durationMinutes || isAllDay !== instance?.isAllDay)) {
+        // Always write the edited occurrence's own duration, whatever the scope:
+        // updateItem below only carries a template change to occurrences that
+        // aren't finalized yet, so a past day (or any finished one) would
+        // otherwise silently keep its old length.
+        if (effectiveDuration !== instance?.durationMinutes || isAllDay !== instance?.isAllDay) {
           await setInstanceDuration(instanceId, effectiveDuration, isAllDay)
         }
         if (scopeToInstance) {
@@ -422,13 +426,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
             Delete series
           </Button>
         </>
-      ) : (
-        !isCreate && (
-          <Button variant="danger" onClick={confirmIfLocked(handleDelete)}>
-            Delete
-          </Button>
-        )
-      )}
+      ) : null}
       {!isCreate && instanceId && !existingItem?.recurrence && (
         <Button variant="subtle" onClick={confirmIfLocked(handleUnschedule)}>
           Unschedule
@@ -673,9 +671,29 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
               </Button>
             </>
           ) : (
-            <Button variant="primary" loading={saving} onClick={() => handleSave('this')}>
-              Save
-            </Button>
+            <>
+              {!isCreate && (
+                <Button
+                  variant="danger"
+                  disabled={saving}
+                  onClick={() =>
+                    setPendingConfirm({
+                      title: 'Delete this item?',
+                      message: instance?.locked
+                        ? 'This item is locked. Are you sure you want to delete it?'
+                        : 'It and all of its scheduled occurrences will be removed.',
+                      confirmLabel: 'Delete',
+                      run: handleDelete,
+                    })
+                  }
+                >
+                  Delete
+                </Button>
+              )}
+              <Button variant="primary" loading={saving} onClick={() => handleSave('this')}>
+                Save
+              </Button>
+            </>
           )}
         </div>
       </div>
