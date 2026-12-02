@@ -691,17 +691,27 @@
   color: var(--color-text-muted);
 }
 
-.backlog-page-content {
+/* One scroller for title + filters + list. */
+.backlog-scroll {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.backlog-page-content {
+  flex: 1 0 auto;
   display: flex;
   gap: 16px;
-  padding: 0 16px 16px;
-  overflow: hidden;
+  padding: 0 16px 80px;
+  /* Always at least a screenful, so the filters above can scroll fully away. */
+  min-height: 100%;
 }
 
 .backlog-list {
   flex: 1;
-  overflow-y: auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1710,7 +1720,6 @@
 @media (max-width: 720px) {
   .backlog-page-content {
     flex-direction: column;
-    overflow-y: auto;
   }
 
   .mini-calendar {
@@ -2357,6 +2366,15 @@
 .backlog-tab.active .backlog-tab-count {
   background: var(--color-primary);
   color: var(--color-primary-contrast);
+}
+
+/* Stays at the top while the list scrolls under it. */
+.backlog-quick-add {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-bg);
+  padding: 4px 0;
 }
 
 .backlog-quick-add-field {

@@ -53,6 +53,12 @@ export function BacklogQuickAdd() {
           type="text"
           value={title}
           onChange={(e) => update(e.target.value)}
+          // Bring the field to the top of the page so the filters above it
+          // scroll away and the list is what's left beside the keyboard.
+          onFocus={(e) => {
+            const field = e.currentTarget
+            setTimeout(() => field.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150)
+          }}
           placeholder="Add a task… (type to search)"
           aria-label="Add a task"
         />

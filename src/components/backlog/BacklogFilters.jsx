@@ -27,12 +27,16 @@ export function BacklogFilters({ counts, selecting, onToggleSelecting }) {
         ))}
       </div>
       <div className="backlog-filters">
-        <input
-          type="text"
-          placeholder="Search…"
-          value={filters.searchText}
-          onChange={(e) => setBacklogFilters({ searchText: e.target.value })}
-        />
+        {/* On To do, the "Add a task" field is the search; the other tabs have
+            no such field, so they keep this one. */}
+        {filters.tab !== 'todo' && (
+          <input
+            type="text"
+            placeholder="Search…"
+            value={filters.searchText}
+            onChange={(e) => setBacklogFilters({ searchText: e.target.value })}
+          />
+        )}
         <select
           value={filters.categoryId ?? ''}
           onChange={(e) => setBacklogFilters({ categoryId: e.target.value || null })}

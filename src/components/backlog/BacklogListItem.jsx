@@ -27,6 +27,7 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
   const group = useEntityStore((s) => s.groups.find((g) => g.id === item.groupId) ?? null)
   const setItemComplete = useEntityStore((s) => s.setItemComplete)
   const deleteItem = useEntityStore((s) => s.deleteItem)
+  const deleteInstanceOnly = useEntityStore((s) => s.deleteInstanceOnly)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const openModal = useAppStore((s) => s.openModal)
   const signedIn = useAuthStore((s) => Boolean(s.user))
@@ -174,12 +175,15 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
       </div>
       {percent > 0 && percent < 100 && <span className="backlog-item-percent">{percent}%</span>}
       {canSchedule && !done && !selecting && !item.recurrence && <ScheduleMenu item={item} instanceId={nextInstance?.id} />}
-      {!selecting && (
+      {/* A recurring item's row stands for its next occurrence, so only that one
+          is deleted — never the series (that's in the item's own form). With no
+          upcoming occurrence there's nothing to delete here. */}
+      {!selecting && (!item.recurrence || nextInstance) && (
         <button
           type="button"
           className="backlog-delete-btn"
           aria-label={`Delete ${item.title}`}
-          title="Delete"
+          title={item.recurrence ? 'Delete this occurrence' : 'Delete'}
           onClick={(e) => {
             e.stopPropagation()
             setConfirmingDelete(true)
@@ -190,13 +194,18 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
       )}
       {confirmingDelete && (
         <ConfirmModal
-          title="Delete this item?"
-          message={`"${item.title}" and all of its scheduled occurrences will be removed.`}
+          title={item.recurrence ? 'Delete this occurrence?' : 'Delete this item?'}
+          message={
+            item.recurrence
+              ? `Only this occurrence of "${item.title}" is removed. The rest of the series is kept.`
+              : `"${item.title}" will be removed.`
+          }
           confirmLabel="Delete"
           danger
           onConfirm={() => {
             setConfirmingDelete(false)
-            deleteItem(item.id)
+            if (item.recurrence) deleteInstanceOnly(nextInstance.id)
+            else deleteItem(item.id)
           }}
           onCancel={() => setConfirmingDelete(false)}
         />
