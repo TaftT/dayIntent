@@ -193,22 +193,27 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
         </button>
       )}
       {confirmingDelete && (
-        <ConfirmModal
-          title={item.recurrence ? 'Delete this occurrence?' : 'Delete this item?'}
-          message={
-            item.recurrence
-              ? `Only this occurrence of "${item.title}" is removed. The rest of the series is kept.`
-              : `"${item.title}" will be removed.`
-          }
-          confirmLabel="Delete"
-          danger
-          onConfirm={() => {
-            setConfirmingDelete(false)
-            if (item.recurrence) deleteInstanceOnly(nextInstance.id)
-            else deleteItem(item.id)
-          }}
-          onCancel={() => setConfirmingDelete(false)}
-        />
+        // React bubbles events out of a modal to its parent components, so a
+        // click inside the dialog would otherwise reach this row's onClick and
+        // open the item's edit form. Swallow them here.
+        <div style={{ display: 'contents' }} onClick={(e) => e.stopPropagation()}>
+          <ConfirmModal
+            title={item.recurrence ? 'Delete this occurrence?' : 'Delete this item?'}
+            message={
+              item.recurrence
+                ? `Only this occurrence of "${item.title}" is removed. The rest of the series is kept.`
+                : `"${item.title}" will be removed.`
+            }
+            confirmLabel="Delete"
+            danger
+            onConfirm={() => {
+              setConfirmingDelete(false)
+              if (item.recurrence) deleteInstanceOnly(nextInstance.id)
+              else deleteItem(item.id)
+            }}
+            onCancel={() => setConfirmingDelete(false)}
+          />
+        </div>
       )}
     </div>
   )
