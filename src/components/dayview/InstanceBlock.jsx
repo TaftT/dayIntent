@@ -147,16 +147,21 @@ export function InstanceBlock({ instance, date, overlapIndex = 0 }) {
     background: isSleep
       ? `repeating-linear-gradient(45deg, ${color}3d, ${color}3d 6px, transparent 6px, transparent 14px)`
       : status === 'ghost'
-        ? 'transparent'
+        ? // Opaque (a light tint of the category color over the page background),
+          // not transparent: otherwise a block stacked on a solid completed one
+          // lets that color show through and the text can't be read.
+          `color-mix(in srgb, ${color} 16%, var(--color-bg))`
         : color,
     borderColor: color,
-    color: isSleep ? 'var(--color-text)' : status === 'ghost' ? 'var(--color-text-muted)' : textColor,
+    color: isSleep || status === 'ghost' ? 'var(--color-text)' : textColor,
     transform: dragTransform,
     zIndex: isMoving ? 20 : 1 + cappedStagger,
     // A block stacked on another is slightly see-through so the one beneath
     // reads through it, on top of the strips left visible at its sides.
     // Partly-done blocks stay fully solid (the half circle shows the progress).
-    opacity: cappedStagger > 0 ? 0.88 : 1,
+    // Unfinished (ghost) blocks stay fully opaque so their text is never
+    // muddied by what's underneath.
+    opacity: cappedStagger > 0 && status !== 'ghost' ? 0.88 : 1,
     ...staggerStyle,
   }
 
