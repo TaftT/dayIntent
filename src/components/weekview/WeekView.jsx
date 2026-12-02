@@ -84,7 +84,7 @@ function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowM
     right: 1 + (layer > 0 ? LAYER_FIRST_RIGHT_PX + (layer - 1) * LAYER_RIGHT_STEP_PX : 0),
     zIndex: isDragging ? 30 : isReminder ? 15 : 1 + layer,
     transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-    opacity: layer > 0 ? 0.88 : 1,
+    opacity: layer > 0 && status !== 'ghost' ? 0.88 : 1,
     borderColor: color,
     ...(isReminder
       ? { background: 'var(--color-surface)', color: 'var(--color-text)', borderLeft: `3px solid ${color}` }
@@ -92,9 +92,9 @@ function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowM
           background: isSleep
             ? `repeating-linear-gradient(45deg, ${color}3d, ${color}3d 6px, transparent 6px, transparent 14px)`
             : status === 'ghost'
-              ? 'transparent'
+              ? `color-mix(in srgb, ${color} 16%, var(--color-bg))`
               : color,
-          color: isSleep ? 'var(--color-text)' : status === 'ghost' ? 'var(--color-text-muted)' : contrastTextColor(color),
+          color: isSleep || status === 'ghost' ? 'var(--color-text)' : contrastTextColor(color),
         }),
   }
 
