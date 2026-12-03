@@ -602,3 +602,39 @@ textarea:focus-visible,
   padding: 7px 14px;
   border-radius: 999px;
 }
+
+/* ---------- Week view ---------- */
+
+/* The scrolling body shows a scrollbar the header and all-day rows don't, which
+   made its seven columns a little narrower than the header's — so headers
+   crept further out of line with each column to the right. Reserving the same
+   gutter on all three keeps them identical. */
+.week-head,
+.week-allday,
+.week-scroll {
+  scrollbar-gutter: stable;
+}
+
+.week-head {
+  overflow: hidden;
+}
+
+.week-head-cell {
+  gap: 4px;
+  padding: 4px 2px;
+}
+
+.week-head-dow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.week-head-num {
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.week-head-today .week-head-num {
+  padding: 0 6px;
+}
