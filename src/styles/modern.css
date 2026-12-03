@@ -638,3 +638,29 @@ textarea:focus-visible,
 .week-head-today .week-head-num {
   padding: 0 6px;
 }
+
+/* ---------- Holiday marker ---------- */
+
+.holiday-banner {
+  border-bottom: none;
+  padding: 2px 20px 8px calc(var(--sidebar-width) + 8px);
+  display: flex;
+}
+
+.holiday-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, #d98a00 80%, var(--color-text));
+  background: color-mix(in srgb, #f5a524 16%, transparent);
+}
+
+.holiday-pill svg {
+  color: #f5a524;
+  fill: color-mix(in srgb, #f5a524 35%, transparent);
+}
