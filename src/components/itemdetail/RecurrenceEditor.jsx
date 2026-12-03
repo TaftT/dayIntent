@@ -22,6 +22,16 @@ export function RecurrenceEditor({ recurrence, defaultStartDate, onChange }) {
 
   const update = (patch) => onChange({ ...recurrence, ...patch })
 
+  // Breaks are edited as a list; an older single skipFrom/resumeOn pair shows up as the first row
+  // and is folded into the list on the first change.
+  const breaks = [
+    ...(recurrence?.breaks ?? []),
+    ...(recurrence?.skipFrom ? [{ from: recurrence.skipFrom, resumeOn: recurrence.resumeOn ?? null }] : []),
+  ]
+  const setBreaks = (next) => update({ breaks: next, skipFrom: null, resumeOn: null })
+  const setBreak = (idx, patch) => setBreaks(breaks.map((b, i) => (i === idx ? { ...b, ...patch } : b)))
+  const removeBreak = (idx) => setBreaks(breaks.filter((_, i) => i !== idx))
+
   return (
     <div className="recurrence-editor">
       <ToggleButton pressed={enabled} onChange={toggleEnabled}>
@@ -83,33 +93,38 @@ export function RecurrenceEditor({ recurrence, defaultStartDate, onChange }) {
             )}
           </div>
 
-          <div className="recurrence-row">
-            <span className="recurrence-label">Break</span>
-            <input
-              type="date"
-              className="recurrence-input"
-              aria-label="Skip from"
-              value={recurrence.skipFrom ?? ''}
-              onChange={(e) => update({ skipFrom: e.target.value || null })}
-            />
-            <span className="recurrence-label">until</span>
-            <input
-              type="date"
-              className="recurrence-input"
-              aria-label="Resume on"
-              min={recurrence.skipFrom ?? undefined}
-              value={recurrence.resumeOn ?? ''}
-              onChange={(e) => update({ resumeOn: e.target.value || null })}
-            />
-            {(recurrence.skipFrom || recurrence.resumeOn) && (
-              <button
-                type="button"
-                className="btn btn-subtle"
-                onClick={() => update({ skipFrom: null, resumeOn: null })}
-              >
-                Clear
-              </button>
-            )}
+          <div className="recurrence-breaks">
+            {breaks.map((b, idx) => (
+              <div className="recurrence-row" key={idx}>
+                <span className="recurrence-label">Break</span>
+                <input
+                  type="date"
+                  className="recurrence-input"
+                  aria-label="Skip from"
+                  value={b.from ?? ''}
+                  onChange={(e) => setBreak(idx, { from: e.target.value || null })}
+                />
+                <span className="recurrence-label">until</span>
+                <input
+                  type="date"
+                  className="recurrence-input"
+                  aria-label="Resume on"
+                  min={b.from ?? undefined}
+                  value={b.resumeOn ?? ''}
+                  onChange={(e) => setBreak(idx, { resumeOn: e.target.value || null })}
+                />
+                <button type="button" className="btn btn-subtle" onClick={() => removeBreak(idx)}>
+                  Remove
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="btn btn-subtle"
+              onClick={() => setBreaks([...breaks, { from: null, resumeOn: null }])}
+            >
+              + Add a break
+            </button>
           </div>
         </div>
       )}

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import * as repo from '../data/index.js'
 import { useAuthStore } from './useAuthStore.js'
 import { runRollover } from '../data/rollover.js'
-import { regenerateFutureInstances, topUpRecurringInstances } from '../data/recurrence.js'
+import { getBreaks, regenerateFutureInstances, topUpRecurringInstances } from '../data/recurrence.js'
 import { reorderWithinGroup } from '../utils/groupOrder.js'
 import { todayStr, addDaysStr, timeStrToMinutes } from '../utils/dateUtils.js'
 import { DEFAULT_COLOR_SWATCHES } from '../utils/colorUtils.js'
@@ -260,7 +260,7 @@ export const useEntityStore = create((set, get) => ({
       return get().updateItem(itemId, patch)
     }
 
-    const ruleShape = (r) => JSON.stringify({ f: r?.freq, i: r?.interval, w: r?.byWeekday, t: r?.time, sf: r?.skipFrom ?? null, ro: r?.resumeOn ?? null })
+    const ruleShape = (r) => JSON.stringify({ f: r?.freq, i: r?.interval, w: r?.byWeekday, t: r?.time, b: getBreaks(r) })
     const newRule = { ...(patch.recurrence ?? old.recurrence), startDate: fromDate }
     const ruleChanged = ruleShape(newRule) !== ruleShape(old.recurrence)
 

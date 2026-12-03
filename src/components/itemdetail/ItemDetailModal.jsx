@@ -13,6 +13,7 @@ import { StartTimeEditor } from './StartTimeEditor.jsx'
 import { PercentCompleteSlider } from './PercentCompleteSlider.jsx'
 import { CategoryPicker } from './CategoryPicker.jsx'
 import { RecurrenceEditor } from './RecurrenceEditor.jsx'
+import { pruneBreaks } from '../../data/recurrence.js'
 import { GroupSection } from './GroupSection.jsx'
 import { GoogleCalendarButton } from './GoogleCalendarButton.jsx'
 import { RichTextEditor } from '../shared/RichTextEditor.jsx'
@@ -215,7 +216,10 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
       categoryId: scopeToInstance ? existingItem.categoryId : categoryId,
       isAllDay: scopeToInstance ? existingItem.isAllDay : isAllDay,
       recurrence: recurrence
-        ? { ...recurrence, startDate: recurrence.startDate ?? scheduledDate, time: recurrenceTime }
+        ? pruneBreaks(
+            { ...recurrence, startDate: recurrence.startDate ?? scheduledDate, time: recurrenceTime },
+            todayStr(),
+          )
         : null,
       isHabit: recurrence ? isHabit : false,
       syncEnabled,
