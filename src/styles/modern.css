@@ -1,0 +1,407 @@
+/* Modern look — loaded after components.css, restyles by class name only.
+   No layout or behaviour is changed here, so it can be reverted by removing
+   the import in main.jsx. */
+
+body {
+  font-family: var(--font-ui);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+}
+
+/* ---------- App chrome ---------- */
+
+.top-bar {
+  border-bottom: none;
+  padding: 10px 18px;
+  background: var(--color-surface-glass);
+  backdrop-filter: saturate(1.6) blur(14px);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  position: relative;
+  z-index: 10;
+}
+
+.day-heading {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  border-radius: var(--radius-md);
+  transition: background 0.15s var(--ease);
+}
+
+.bottom-nav {
+  border-top: none;
+  background: var(--color-surface-glass);
+  backdrop-filter: saturate(1.6) blur(18px);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  box-shadow: 0 -1px 0 var(--color-border);
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0));
+  gap: 4px;
+}
+
+.bottom-nav-tab {
+  border-radius: var(--radius-md);
+  font-size: 0.68rem;
+  font-weight: 600;
+  gap: 2px;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.bottom-nav-tab:hover {
+  background: var(--color-bg-alt);
+}
+
+.bottom-nav-tab.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: transform 0.12s var(--ease), box-shadow 0.15s var(--ease), background 0.15s var(--ease),
+    filter 0.15s var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-subtle {
+  background: var(--color-bg);
+  border-color: var(--color-border);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+
+.fab {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #a06cf5));
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.fab:hover {
+  filter: none;
+  transform: translateY(-2px) scale(1.04);
+}
+
+.toggle-btn {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 500;
+  background: var(--color-bg);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.toggle-btn:hover {
+  background: var(--color-bg-alt);
+}
+
+.toggle-btn-on:hover {
+  background: var(--color-primary);
+  filter: brightness(1.06);
+}
+
+/* ---------- Inputs ---------- */
+
+input[type='text'],
+input[type='number'],
+input[type='date'],
+input[type='time'],
+input[type='search'],
+input[type='email'],
+input[type='password'],
+select,
+textarea,
+.title-input,
+.scheduled-date-input {
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.title-input:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.title-input {
+  padding: 10px 12px;
+  font-weight: 600;
+}
+
+.notes-editor {
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Day grid ---------- */
+
+.day-grid {
+  border-left-color: transparent;
+}
+
+.hour-row {
+  border-bottom-color: color-mix(in srgb, var(--color-border) 70%, transparent);
+}
+
+.hour-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.current-time-indicator {
+  height: 2px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-danger) 25%, transparent);
+}
+
+.instance-block {
+  border-radius: var(--radius-md);
+  padding: 5px 9px;
+  border-width: 1px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.instance-block:hover {
+  box-shadow: var(--shadow-raised);
+}
+
+.instance-block-title {
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.instance-block-time {
+  font-size: 0.7rem;
+}
+
+.instance-selected {
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+
+.multi-select-bar {
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---------- Backlog & cards ---------- */
+
+.backlog-page-toolbar {
+  padding: 18px 18px 0;
+}
+
+.backlog-page-toolbar h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.backlog-filters {
+  padding: 14px 18px;
+}
+
+.backlog-filters input[type='text'],
+.backlog-filters select {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.backlog-page-content {
+  padding: 0 18px 90px;
+}
+
+.backlog-list {
+  gap: 10px;
+}
+
+.backlog-section-header {
+  border-bottom: none;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  padding: 14px 4px 2px;
+}
+
+.backlog-list-item {
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.15s var(--ease), transform 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.backlog-list-item:hover {
+  box-shadow: var(--shadow-raised);
+}
+
+.backlog-item-title {
+  font-weight: 600;
+}
+
+.backlog-item-is-child {
+  background: var(--color-bg);
+  border-left: 3px solid var(--color-primary-soft);
+}
+
+.backlog-list-item.drop-target-active {
+  box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-raised);
+}
+
+.category-dot {
+  width: 9px;
+  height: 9px;
+}
+
+/* ---------- Modals & menus ---------- */
+
+.modal-overlay {
+  background: rgba(12, 14, 24, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: modern-fade-in 0.18s var(--ease);
+}
+
+.modal-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  animation: modern-pop-in 0.22s var(--ease);
+}
+
+.modal-header {
+  border-bottom-color: color-mix(in srgb, var(--color-border) 70%, transparent);
+  padding: 18px 22px;
+}
+
+.modal-header h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 18px 22px;
+}
+
+.modal-footer {
+  border-top-color: color-mix(in srgb, var(--color-border) 70%, transparent);
+  padding: 14px 22px;
+}
+
+.save-menu-list,
+.category-picker-list {
+  border-radius: var(--radius-md);
+  border-color: color-mix(in srgb, var(--color-border) 70%, transparent);
+  box-shadow: var(--shadow-modal);
+}
+
+.save-menu-list button,
+.category-picker-list button {
+  transition: background 0.12s var(--ease);
+}
+
+@media (max-width: 600px) {
+  /* Modals become bottom sheets on phones */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-card {
+    max-width: none !important;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    max-height: 92vh;
+    animation: modern-sheet-in 0.26s var(--ease);
+  }
+}
+
+/* ---------- Small pieces ---------- */
+
+.weekday-chip {
+  border-radius: 999px;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.search-result-item,
+.category-list-item {
+  border-radius: var(--radius-md);
+}
+
+.toast {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+}
+
+.split-pane-tab {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.recurrence-breaks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+@keyframes modern-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modern-pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes modern-sheet-in {
+  from { transform: translateY(40px); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keep the nav compact and centred on wide screens */
+.bottom-nav {
+  justify-content: center;
+}
+
+.bottom-nav-tab {
+  max-width: 180px;
+}
