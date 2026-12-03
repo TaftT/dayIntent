@@ -25,7 +25,7 @@ describe('saving a break', () => {
     const item = await setup()
     expect((await dates(item.id)).includes('2026-12-14')).toBe(true)
     await useEntityStore.getState().updateItem(item.id, {
-      recurrence: { ...base, skipFrom: '2026-12-12', resumeOn: '2027-01-11' },
+      recurrence: { ...base, breaks: [{ from: '2026-12-12', resumeOn: '2027-01-11' }] },
     })
     const after = await dates(item.id)
     expect(after.includes('2026-12-14')).toBe(false)
@@ -36,7 +36,7 @@ describe('saving a break', () => {
     const item = await setup()
     const inst = (await repo.getInstancesForItem(item.id)).find((i) => i.date === '2026-12-07')
     await useEntityStore.getState().splitSeriesFrom(item.id, inst.date, {
-      recurrence: { ...base, skipFrom: '2026-12-12', resumeOn: '2027-01-11' },
+      recurrence: { ...base, breaks: [{ from: '2026-12-12', resumeOn: '2027-01-11' }] },
     })
     const items = await repo.getAllItems()
     const copy = items.find((i) => i.id !== item.id)

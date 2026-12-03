@@ -62,13 +62,37 @@ export function getOccurrencesBetween(rule, rangeStart, rangeEnd) {
     }
   }
 
-  // A break: skip every occurrence from skipFrom up to (not including) resumeOn.
-  // The cadence stays anchored to startDate, so the series picks back up on its
-  // normal days once the break is over.
-  if (rule.skipFrom && rule.resumeOn) {
-    return results.filter((d) => d < rule.skipFrom || d >= rule.resumeOn)
+  // Breaks: skip every occurrence from a break's `from` up to (not including)
+  // its `resumeOn`. The cadence stays anchored to startDate, so the series
+  // picks back up on its normal days once a break is over.
+  const breaks = getBreaks(rule)
+  if (breaks.length) {
+    return results.filter((d) => !breaks.some((b) => d >= b.from && d < b.resumeOn))
   }
   return results
+}
+
+/**
+ * The rule's breaks as [{ from, resumeOn }], complete ones only. Understands
+ * the older single skipFrom/resumeOn pair so rules saved before breaks became
+ * a list keep working.
+ */
+export function getBreaks(rule) {
+  const list = Array.isArray(rule?.breaks) ? rule.breaks : []
+  const legacy = rule?.skipFrom ? [{ from: rule.skipFrom, resumeOn: rule.resumeOn }] : []
+  return [...list, ...legacy].filter((b) => b.from && b.resumeOn && b.resumeOn > b.from)
+}
+
+/**
+ * Returns the rule with breaks normalised to the list form and any break that
+ * has already ended (resumeOn on/before today) dropped — it can't affect
+ * anything still to come, and past days are already finalized history.
+ */
+export function pruneBreaks(rule, today) {
+  if (!rule) return rule
+  const { skipFrom: _f, resumeOn: _r, breaks: _b, ...rest } = rule
+  const kept = getBreaks(rule).filter((b) => b.resumeOn > today)
+  return kept.length ? { ...rest, breaks: kept } : rest
 }
 
 function buildInstance(item, date, id = generateId()) {
