@@ -260,7 +260,7 @@ export const useEntityStore = create((set, get) => ({
       return get().updateItem(itemId, patch)
     }
 
-    const ruleShape = (r) => JSON.stringify({ f: r?.freq, i: r?.interval, w: r?.byWeekday, t: r?.time })
+    const ruleShape = (r) => JSON.stringify({ f: r?.freq, i: r?.interval, w: r?.byWeekday, t: r?.time, sf: r?.skipFrom ?? null, ro: r?.resumeOn ?? null })
     const newRule = { ...(patch.recurrence ?? old.recurrence), startDate: fromDate }
     const ruleChanged = ruleShape(newRule) !== ruleShape(old.recurrence)
 
