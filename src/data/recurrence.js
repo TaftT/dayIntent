@@ -62,6 +62,12 @@ export function getOccurrencesBetween(rule, rangeStart, rangeEnd) {
     }
   }
 
+  // A break: skip every occurrence from skipFrom up to (not including) resumeOn.
+  // The cadence stays anchored to startDate, so the series picks back up on its
+  // normal days once the break is over.
+  if (rule.skipFrom && rule.resumeOn) {
+    return results.filter((d) => d < rule.skipFrom || d >= rule.resumeOn)
+  }
   return results
 }
 
