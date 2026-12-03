@@ -550,3 +550,55 @@ textarea:focus-visible,
     padding: 0;
   }
 }
+
+/* ---------- Weather modal: Home location without boxes ---------- */
+
+.weather-settings .place-search-results {
+  border: none;
+  background: var(--color-bg-alt);
+  border-radius: var(--radius-md);
+}
+
+.weather-settings .place-search-result {
+  border-bottom: none;
+  padding: 10px 12px;
+}
+
+.weather-settings .place-search-result + .place-search-result {
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+.weather-settings input[type='text'],
+.weather-settings input[type='search'],
+.weather-settings select {
+  border: none;
+  background: var(--color-bg-alt);
+  padding: 10px 12px;
+}
+
+.weather-settings input:focus-visible,
+.weather-settings select:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+.weather-subhead {
+  margin-top: 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* ---------- Journal page controls ---------- */
+
+.journal-view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 10px 20px 14px;
+  border-bottom: none;
+}
+
+.journal-view-controls .stats-range-preset {
+  padding: 7px 14px;
+  border-radius: 999px;
+}
