@@ -80,7 +80,7 @@ h1, h2, h3 {
 }
 
 .btn-primary {
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 40%, transparent);
+  box-shadow: none;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -97,16 +97,17 @@ h1, h2, h3 {
 }
 
 .fab {
-  width: 56px;
-  height: 56px;
-  background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #a06cf5));
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 45%, transparent);
-  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s var(--ease), background 0.15s var(--ease);
 }
 
 .fab:hover {
   filter: none;
-  transform: translateY(-2px) scale(1.04);
+  transform: translateY(-1px);
 }
 
 .toggle-btn {
@@ -404,4 +405,27 @@ textarea:focus-visible,
 
 .bottom-nav-tab {
   max-width: 180px;
+}
+
+/* "Get reminders?" banner — themed (it referenced an undefined --color-surface) */
+.notif-prompt {
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+}
+
+.notif-prompt-enable {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border-radius: var(--radius-sm);
+}
+
+.notif-prompt-dismiss {
+  color: var(--color-text-muted);
+}
+
+.notif-prompt-dismiss:hover {
+  color: var(--color-text);
 }
