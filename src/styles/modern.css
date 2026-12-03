@@ -664,3 +664,36 @@ textarea:focus-visible,
   color: #f5a524;
   fill: color-mix(in srgb, #f5a524 35%, transparent);
 }
+
+/* Holidays in the week view: one compact pill per day column */
+.week-holidays {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) repeat(7, minmax(0, 1fr));
+  overflow: hidden;
+  scrollbar-gutter: stable; /* same gutter as the header and body so columns line up */
+  padding-bottom: 4px;
+}
+
+.week-holiday-cell {
+  min-width: 0;
+  padding: 2px 3px 0;
+  display: flex;
+}
+
+.holiday-pill-compact {
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 8px 2px 6px;
+  gap: 4px;
+  font-size: 0.68rem;
+}
+
+.holiday-pill-compact svg {
+  flex-shrink: 0;
+}
+
+.holiday-pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
