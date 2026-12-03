@@ -6,6 +6,8 @@
  * @property {string} startDate - 'YYYY-MM-DD'
  * @property {string|null} endDate - 'YYYY-MM-DD' or null for no end
  * @property {string|null} time - 'HH:mm' or null for all-day occurrences
+ * @property {string|null} [skipFrom] - 'YYYY-MM-DD'; with resumeOn, occurrences from here are skipped (a break)
+ * @property {string|null} [resumeOn] - 'YYYY-MM-DD'; the first date the series occurs again after the break
  */
 
 /**

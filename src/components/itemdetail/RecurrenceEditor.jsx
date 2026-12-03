@@ -82,6 +82,35 @@ export function RecurrenceEditor({ recurrence, defaultStartDate, onChange }) {
               </button>
             )}
           </div>
+
+          <div className="recurrence-row">
+            <span className="recurrence-label">Break</span>
+            <input
+              type="date"
+              className="recurrence-input"
+              aria-label="Skip from"
+              value={recurrence.skipFrom ?? ''}
+              onChange={(e) => update({ skipFrom: e.target.value || null })}
+            />
+            <span className="recurrence-label">until</span>
+            <input
+              type="date"
+              className="recurrence-input"
+              aria-label="Resume on"
+              min={recurrence.skipFrom ?? undefined}
+              value={recurrence.resumeOn ?? ''}
+              onChange={(e) => update({ resumeOn: e.target.value || null })}
+            />
+            {(recurrence.skipFrom || recurrence.resumeOn) && (
+              <button
+                type="button"
+                className="btn btn-subtle"
+                onClick={() => update({ skipFrom: null, resumeOn: null })}
+              >
+                Clear
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>
