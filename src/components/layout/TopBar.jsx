@@ -66,7 +66,7 @@ export function TopBar({ date, mode = 'day' }) {
         )}
         {date && (
           <button className="icon-button" onClick={() => openModal('weather')} aria-label="Weather forecast settings" title="Weather forecast">
-            🌤️
+            <Icon name="weather" />
           </button>
         )}
         <button className="icon-button" onClick={() => openModal('search')} aria-label="Search">
@@ -84,7 +84,7 @@ export function TopBar({ date, mode = 'day' }) {
             )}
             {user && needsUnlock && (
               <button className="icon-button account-locked" onClick={() => openModal('unlock')} aria-label="Unlock cloud sync">
-                🔒 Unlock sync
+                <Icon name="lock" size={15} /> Unlock sync
               </button>
             )}
             {user && !needsUnlock && ownerMismatch && (
@@ -94,13 +94,13 @@ export function TopBar({ date, mode = 'day' }) {
                 aria-label="This device also has local data that isn't synced to this account"
                 title="Showing this account's cloud data. This device also has local data that isn't synced here."
               >
-                ⚠️ Cloud only
+                <Icon name="alert" size={15} /> Cloud only
               </button>
             )}
             {user && !needsUnlock && !ownerMismatch && (
               <>
                 <span className="account-email" title={syncing ? 'Syncing…' : user.email}>
-                  {syncing ? <span className="btn-spinner" aria-label="Syncing" /> : '☁'} {user.email}
+                  {syncing ? <span className="btn-spinner" aria-label="Syncing" /> : <Icon name="cloud" size={14} />} {user.email}
                 </span>
                 <button
                   className="icon-button"
