@@ -5,6 +5,7 @@ import { WeekView } from './weekview/WeekView.jsx'
 import { BacklogPage } from './backlog/BacklogPage.jsx'
 import { JournalViewPage } from './journal/JournalViewPage.jsx'
 import { StatsPage } from './stats/StatsPage.jsx'
+import { ProfilePage } from './profile/ProfilePage.jsx'
 
 // `location` lets the split view's second pane render the same pages for its
 // own path instead of the browser's.
@@ -17,6 +18,7 @@ export function AppRoutes({ location }) {
       <Route path="/backlog" element={<BacklogPage />} />
       <Route path="/journal" element={<JournalViewPage />} />
       <Route path="/stats" element={<StatsPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
     </Routes>
   )
 }

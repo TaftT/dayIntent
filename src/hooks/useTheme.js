@@ -13,8 +13,14 @@ export function useTheme() {
       applyTheme(null)
       setThemeState(effectiveTheme())
     }
+    // Another control (e.g. the Profile page) changed the theme.
+    const onTheme = () => setThemeState(effectiveTheme())
     mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
+    window.addEventListener('dayintent:theme', onTheme)
+    return () => {
+      mql.removeEventListener('change', onChange)
+      window.removeEventListener('dayintent:theme', onTheme)
+    }
   }, [])
 
   const toggle = useCallback(() => {

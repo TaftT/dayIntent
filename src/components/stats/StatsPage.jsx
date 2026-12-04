@@ -15,8 +15,6 @@ import { CategoryTimeSection } from './CategoryTimeSection.jsx'
 import { ScreenTimeSection } from './ScreenTimeSection.jsx'
 import { MoodSection } from './MoodSection.jsx'
 import { ScoreSection } from './ScoreSection.jsx'
-import { BackupPanel } from '../backup/BackupPanel.jsx'
-import { RecoveryKeyPanel } from '../auth/RecoveryKeyPanel.jsx'
 
 // Day colours follow the habit's category: completed is the full colour, worked
 // on a lighter tint of it, and missed a soft red so it still reads as a miss.
@@ -232,6 +230,8 @@ function HabitCard({ item }) {
   )
 }
 
+const TAB_KEY = 'dayintent.statsTab'
+
 export function StatsPage() {
   const items = useEntityStore((s) => s.items)
   // The time breakdowns only work with signed-in, synced data; habits work either way.
@@ -243,6 +243,29 @@ export function StatsPage() {
   const setRange = (next) => {
     saveStatsRange(next)
     setRangeState(next)
+  }
+
+  const tabs = [
+    ...(signedIn ? [{ id: 'time', label: 'Time' }] : []),
+    { id: 'score', label: 'Score' },
+    { id: 'mood', label: 'Mood' },
+    { id: 'habits', label: 'Habits' },
+  ]
+  const [savedTab, setSavedTab] = useState(() => {
+    try {
+      return localStorage.getItem(TAB_KEY)
+    } catch {
+      return null
+    }
+  })
+  const tab = tabs.some((t) => t.id === savedTab) ? savedTab : tabs[0].id
+  const pickTab = (id) => {
+    setSavedTab(id)
+    try {
+      localStorage.setItem(TAB_KEY, id)
+    } catch {
+      // storage unavailable: the choice just won't persist
+    }
   }
 
   useEffect(() => {
@@ -258,35 +281,51 @@ export function StatsPage() {
       <div className="stats-page-content">
         <h1>Stats</h1>
 
-        <StatsRangeControl from={range.from} to={range.to} onChange={setRange} />
-        {signedIn && (
+        <div className="stats-tabs" role="tablist" aria-label="Stats sections">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              className={`stats-tab${tab === t.id ? ' active' : ''}`}
+              onClick={() => pickTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* The date range applies to everything except habits (which show their own recent history). */}
+        {tab !== 'habits' && <StatsRangeControl from={range.from} to={range.to} onChange={setRange} />}
+
+        {tab === 'time' && signedIn && (
           <>
             <CategoryTimeSection from={range.from} to={range.to} />
             <ScreenTimeSection from={range.from} to={range.to} />
           </>
         )}
-        <ScoreSection from={range.from} to={range.to} />
-        <MoodSection from={range.from} to={range.to} />
+        {tab === 'score' && <ScoreSection from={range.from} to={range.to} />}
+        {tab === 'mood' && <MoodSection from={range.from} to={range.to} />}
 
-        <section className="stats-section stats-section-habits">
-          <div className="stats-section-header">
-            <h2>Habits</h2>
-          </div>
-          {habits.length === 0 ? (
-            <div className="empty-state">
-              No habits yet. Turn on "Track as habit" on a recurring item to see its stats here.
+        {tab === 'habits' && (
+          <section className="stats-section stats-section-habits">
+            <div className="stats-section-header">
+              <h2>Habits</h2>
             </div>
-          ) : (
-            <div className="habit-card-list">
-              {habits.map((item) => (
-                <HabitCard key={item.id} item={item} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <BackupPanel />
-        <RecoveryKeyPanel />
+            {habits.length === 0 ? (
+              <div className="empty-state">
+                No habits yet. Turn on "Track as habit" on a recurring item to see its stats here.
+              </div>
+            ) : (
+              <div className="habit-card-list">
+                {habits.map((item) => (
+                  <HabitCard key={item.id} item={item} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </div>
   )
