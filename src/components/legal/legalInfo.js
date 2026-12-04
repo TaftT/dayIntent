@@ -7,7 +7,7 @@ export const LEGAL = {
   /** Where people can send privacy and support requests. */
   contactEmail: 'topedgedev@gmail.com',
   /** Whose laws govern the terms, e.g. "the State of Utah, USA". */
-  governingLaw: '',
+  governingLaw: 'the State of Utah, USA',
   /** The operator's website. */
   website: 'https://topedgedev.com',
   websiteLabel: 'topedgedev.com',
