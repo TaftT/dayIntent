@@ -502,3 +502,57 @@ button.habit-alltime-day-edit:active {
 .profile-hero-text h2 {
   font-size: 1.02rem;
 }
+
+/* ---------- Legal pages (privacy, terms) ---------- */
+.legal {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 4px 40px;
+  line-height: 1.65;
+  color: var(--color-text);
+}
+
+.legal h1 {
+  margin: 8px 0 4px;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+
+.legal h2 {
+  margin: 28px 0 8px;
+  font-size: 1.15rem;
+}
+
+.legal h3 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+}
+
+.legal p,
+.legal ul {
+  margin: 0 0 12px;
+}
+
+.legal ul {
+  padding-left: 1.3rem;
+}
+
+.legal li {
+  margin-bottom: 6px;
+}
+
+.legal a,
+.legal-nav a {
+  color: var(--color-primary);
+}
+
+.legal-updated {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.legal-nav {
+  margin-top: 28px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}

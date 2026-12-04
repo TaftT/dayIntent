@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Modal } from '../shared/Modal.jsx'
 import { Button } from '../shared/Button.jsx'
 import { useAuthStore } from '../../store/useAuthStore.js'
@@ -114,7 +115,7 @@ export function AuthModal() {
       <div className="auth-form">
         <p className="form-hint">
           Cloud sync is optional — signing in only lets items you mark "Sync to cloud" follow you across
-          devices. Everything is encrypted with your password before it leaves this device; we never see it.
+          devices. Everything is encrypted with your password before it leaves this device; we can’t read it.
         </p>
         <input
           type="email"
@@ -140,6 +141,12 @@ export function AuthModal() {
             onChange={(e) => setConfirmPassword(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
           />
+        )}
+        {mode === 'signUp' && (
+          <p className="form-hint">
+            By creating an account you agree to the <Link to="/terms" onClick={closeModal}>Terms</Link> and{' '}
+            <Link to="/privacy" onClick={closeModal}>Privacy policy</Link>.
+          </p>
         )}
         {error && <div className="form-error">{error}</div>}
         {needsRecovery && mode === 'signIn' && (

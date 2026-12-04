@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { TopBar } from '../layout/TopBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { BackupPanel } from '../backup/BackupPanel.jsx'
@@ -225,6 +226,10 @@ export function ProfilePage() {
         <RecoveryKeyPanel />
         <ClearDevicePanel />
         <DeleteAccountPanel />
+
+        <p className="legal-nav">
+          <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link>
+        </p>
       </div>
     </div>
   )

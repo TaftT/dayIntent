@@ -874,3 +874,31 @@
 .lp-scroll {
   overflow-x: hidden;
 }
+
+/* Footer */
+.lp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.lp-footer nav {
+  display: flex;
+  gap: 18px;
+}
+
+.lp-footer a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.lp-footer a:hover {
+  color: var(--color-primary);
+}

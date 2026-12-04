@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { TopBar } from '../layout/TopBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { DayMock, BacklogMock, HabitMock, JournalMock, SyncMock } from './HomeMockups.jsx'
@@ -167,6 +167,14 @@ export function HomePage() {
             </button>
           </div>
         </section>
+
+        <footer className="lp-footer">
+          <span>DayIntent</span>
+          <nav aria-label="Legal">
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+          </nav>
+        </footer>
       </div>
     </div>
   )
