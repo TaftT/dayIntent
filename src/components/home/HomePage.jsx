@@ -175,6 +175,9 @@ export function HomePage() {
             <a href={LEGAL.website} target="_blank" rel="noopener noreferrer">{LEGAL.websiteLabel}</a>
           </span>
           <nav aria-label="Legal">
+            <a href={LEGAL.repo} target="_blank" rel="noopener noreferrer" title="View the source code on GitHub">
+              Source code
+            </a>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
           </nav>

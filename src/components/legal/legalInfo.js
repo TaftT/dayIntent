@@ -11,6 +11,8 @@ export const LEGAL = {
   /** The operator's website. */
   website: 'https://topedgedev.com',
   websiteLabel: 'topedgedev.com',
+  /** Public, view-only source code. */
+  repo: 'https://github.com/TaftT/dayIntent',
   /** Bump when either document changes in a way users should know about. */
   updated: 'December 4, 2026',
 }
