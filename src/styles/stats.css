@@ -239,7 +239,11 @@
 }
 
 .habit-heat-day.is-ghost {
-  background: color-mix(in srgb, var(--color-danger) 22%, var(--color-bg-alt));
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--habit-color, var(--color-primary)) 40%, var(--color-bg-alt)) 0 2px,
+    var(--color-bg-alt) 2px 5px
+  );
 }
 
 .habit-meter {

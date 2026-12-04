@@ -17,11 +17,14 @@ import { MoodSection } from './MoodSection.jsx'
 import { ScoreSection } from './ScoreSection.jsx'
 
 // Day colours follow the habit's category: completed is the full colour, worked
-// on a lighter tint of it, and missed a soft red so it still reads as a miss.
+// on a lighter tint of it, and missed a hatched pale shade of it so it still
+// reads as a miss without leaving the habit's colour.
 function statusColor(status, color) {
   if (status === 'completed') return color
   if (status === 'worked_on') return `color-mix(in srgb, ${color} 45%, var(--color-bg-alt))`
-  if (status === 'ghost') return 'color-mix(in srgb, var(--color-danger) 28%, var(--color-bg-alt))'
+  if (status === 'ghost') {
+    return `repeating-linear-gradient(135deg, color-mix(in srgb, ${color} 40%, var(--color-bg-alt)) 0 2px, var(--color-bg-alt) 2px 5px)`
+  }
   return 'var(--color-bg-alt)'
 }
 

@@ -41,21 +41,34 @@ export function DayMock() {
 
 export function BacklogMock() {
   const rows = [
-    { t: 'Renew passport', c: 'indigo', tag: 'Errands' },
-    { t: 'Plan weekend trip', c: 'teal', tag: 'Personal' },
-    { t: 'Reply to landlord', c: 'amber', tag: 'Home' },
+    { t: 'Renew passport', c: '#5b6df0', cat: 'Errands', len: '30m' },
+    { t: 'Plan weekend trip', c: '#14a38b', cat: 'Personal', len: '1h', drag: true },
+    { t: 'Reply to landlord', c: '#f0a020', cat: 'Home', len: '10m' },
   ]
   return (
     <div className="mock mock-backlog" aria-hidden="true">
-      <div className="mock-input">Add a task…</div>
+      <div className="mock-input">Add a task… (type to search)</div>
       {rows.map((r, i) => (
-        <div className={`mock-card${i === 1 ? ' mock-card-drag' : ''}`} key={r.t}>
-          <span className={`mock-dot mock-dot-${r.c}`} />
-          <div>
+        <div className={`mock-row${r.drag ? ' mock-row-drag' : ''}`} key={r.t}>
+          <span className="mock-handle">⋮⋮</span>
+          <span className="mock-rank">{i + 1}</span>
+          <span className="mock-check" />
+          <div className="mock-row-body">
             <strong>{r.t}</strong>
-            <small>{r.tag} · 30m</small>
+            <small>
+              <i className="mock-cat" style={{ background: r.c }} />
+              {r.cat} · {r.len}
+              {r.when && <em>{r.when}</em>}
+            </small>
           </div>
-          {i === 1 && <span className="mock-chip">Drop on Thu</span>}
+          {r.drag ? (
+            <span className="mock-chip">Drop on Thu</span>
+          ) : (
+            <span className="mock-row-actions">
+              <span><Icon name="today" size={16} /></span>
+              <span><Icon name="trash" size={16} /></span>
+            </span>
+          )}
         </div>
       ))}
     </div>
@@ -63,13 +76,13 @@ export function BacklogMock() {
 }
 
 export function HabitMock() {
-  // 5 weeks x 7 days; 0-3 = intensity
+  // 5 weeks x 7 days: 3 = completed, 2 = worked on, 0 = missed (a hatched shade of the habit's colour)
   const grid = [
     [3, 3, 2, 3, 3, 0, 2],
-    [3, 2, 3, 3, 3, 1, 3],
+    [3, 2, 3, 3, 3, 2, 3],
     [2, 3, 3, 3, 0, 3, 3],
     [3, 3, 3, 2, 3, 3, 3],
-    [3, 3, 2, 3, 3, 0, 0],
+    [3, 3, 2, 3, 3, 0, 3],
   ]
   return (
     <div className="mock mock-habit" aria-hidden="true">
@@ -97,19 +110,51 @@ export function JournalMock() {
   return (
     <div className="mock mock-journal" aria-hidden="true">
       <div className="mock-journal-head">
-        <strong>Thursday</strong>
-        <span className="mock-moods">
-          <i className="m1" />
-          <i className="m2" />
-          <i className="m3 on" />
-          <i className="m4" />
-          <i className="m5" />
-        </span>
+        <strong>Journal — Thursday, December 4</strong>
+        <span>✕</span>
       </div>
-      <p className="mock-line" style={{ width: '92%' }} />
-      <p className="mock-line" style={{ width: '78%' }} />
-      <p className="mock-line" style={{ width: '86%' }} />
-      <p className="mock-line" style={{ width: '48%' }} />
+      <div className="mock-journal-body">
+        <div className="mood-tally">
+          {[
+            ['Me', 1, 4],
+            ['Others', 0, 2],
+          ].map(([label, neg, pos]) => (
+            <div className="mood-tally-row" key={label}>
+              <span className="mood-selector-label">{label}</span>
+              <div className="mood-tally-side">
+                <span className="mood-tally-button negative">− {neg}</span>
+                <span className="mood-tally-undo">undo</span>
+              </div>
+              <div className="mood-tally-side">
+                <span className="mood-tally-button positive">+ {pos}</span>
+                <span className="mood-tally-undo">undo</span>
+              </div>
+              <span className={`mood-tally-score ${pos - neg > 0 ? 'positive' : ''}`}>= {pos - neg > 0 ? `+${pos - neg}` : pos - neg}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mock-journal-screen">
+          <b>Screen time</b>
+          <span><u>1</u> h <u>20</u> m</span>
+        </div>
+        <div className="mock-editor">
+          <div className="mock-editor-bar">
+            <b>B</b>
+            <i>I</i>
+            <u>U</u>
+            <span className="mock-swatch" style={{ background: '#d9453f' }} />
+            <span className="mock-swatch" style={{ background: '#e8a33d' }} />
+            <span className="mock-swatch" style={{ background: '#3aa675' }} />
+            <span className="mock-swatch" style={{ background: '#3b6fe0' }} />
+            <span className="mock-swatch" style={{ background: '#8a56d6' }} />
+          </div>
+          <p>
+            Good focus block this morning. <strong>Finished the draft</strong> before standup, then a long lunch walk
+            that cleared my head.
+          </p>
+          <p>Tomorrow: send the draft out and book the dentist.</p>
+        </div>
+      </div>
     </div>
   )
 }
