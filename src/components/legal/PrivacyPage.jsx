@@ -1,5 +1,6 @@
 import { LegalPage } from './LegalPage.jsx'
 import { LEGAL, orPlaceholder } from './legalInfo.js'
+import { ANALYTICS_ENABLED } from '../../utils/analytics.js'
 
 export function PrivacyPage() {
   return (
@@ -20,7 +21,11 @@ export function PrivacyPage() {
           Some technical details about synced data are <strong>not</strong> encrypted (listed below).
         </li>
         <li>Data on your device itself is stored as-is, not encrypted by the app.</li>
-        <li>No ads, no tracking, no analytics, and we never sell your data.</li>
+        <li>
+          {ANALYTICS_ENABLED
+            ? 'No ads and no tracking of what you do in the app. We only count visits to the site, without cookies. We never sell your data.'
+            : 'No ads, no tracking, no analytics, and we never sell your data.'}
+        </li>
       </ul>
 
       <h2>Who is responsible</h2>
@@ -102,7 +107,19 @@ export function PrivacyPage() {
           our servers, and only work while the app is open in a browser tab.
         </li>
       </ul>
-      <p>We don’t use advertising, analytics or tracking cookies. The app uses local storage only to remember your settings and keep you signed in.</p>
+      {ANALYTICS_ENABLED ? (
+        <>
+          <p>
+            <strong>Visit counts.</strong> To learn how many people visit, we use Cloudflare Web Analytics. It counts page
+            loads of the site and works without cookies or local storage. It doesn’t see what’s in your planner, and it
+            doesn’t run if your browser sends Do Not Track or Global Privacy Control. Cloudflare processes your IP address
+            and basic browser details to produce those aggregate counts; see Cloudflare’s privacy policy.
+          </p>
+          <p>We don’t use advertising or tracking cookies. The app uses local storage only to remember your settings and keep you signed in.</p>
+        </>
+      ) : (
+        <p>We don’t use advertising, analytics or tracking cookies. The app uses local storage only to remember your settings and keep you signed in.</p>
+      )}
 
       <h2>How long we keep data</h2>
       <p>

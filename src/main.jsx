@@ -9,9 +9,11 @@ import './styles/modern.css'
 import './styles/home.css'
 import './styles/stats.css'
 import { applyTheme, getSavedTheme } from './utils/theme.js'
+import { startAnalytics } from './utils/analytics.js'
 
 // Sync the browser/system bar colour (theme-color) with the saved or system theme on every load.
 applyTheme(getSavedTheme())
+startAnalytics()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
