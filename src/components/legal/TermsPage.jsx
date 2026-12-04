@@ -85,7 +85,7 @@ export function TermsPage() {
       <h2>Governing law and contact</h2>
       <p>
         These terms are governed by the laws of {orPlaceholder(LEGAL.governingLaw, 'governing jurisdiction')}, without
-        regard to conflict-of-law rules. DayIntent is run by {orPlaceholder(LEGAL.operator, 'operator name')}. Contact:{' '}
+        regard to conflict-of-law rules. DayIntent is a product of {orPlaceholder(LEGAL.operator, 'operator name')} (<a href={LEGAL.website} target="_blank" rel="noopener noreferrer">{LEGAL.websiteLabel}</a>). Contact:{' '}
         {orPlaceholder(LEGAL.contactEmail, 'contact email')}.
       </p>
     </LegalPage>

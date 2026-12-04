@@ -4,6 +4,7 @@ import { Icon } from '../shared/Icon.jsx'
 import { DayMock, BacklogMock, HabitMock, JournalMock, SyncMock } from './HomeMockups.jsx'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useInstancesForDate } from '../../hooks/useInstancesForDate.js'
+import { LEGAL } from '../legal/legalInfo.js'
 import { todayStr } from '../../utils/dateUtils.js'
 
 const SECTIONS = [
@@ -169,7 +170,10 @@ export function HomePage() {
         </section>
 
         <footer className="lp-footer">
-          <span>DayIntent</span>
+          <span>
+            © {new Date().getFullYear()} {LEGAL.operator} ·{' '}
+            <a href={LEGAL.website} target="_blank" rel="noopener noreferrer">{LEGAL.websiteLabel}</a>
+          </span>
           <nav aria-label="Legal">
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>

@@ -3,11 +3,14 @@
 // placeholder instead of guessing.
 export const LEGAL = {
   /** Who runs the service: a name or company, e.g. "Jane Doe" or "Acme LLC". */
-  operator: '',
+  operator: 'Top Edge Dev LLC',
   /** Where people can send privacy and support requests. */
-  contactEmail: '',
+  contactEmail: 'topedgedev@gmail.com',
   /** Whose laws govern the terms, e.g. "the State of Utah, USA". */
   governingLaw: '',
+  /** The operator's website. */
+  website: 'https://topedgedev.com',
+  websiteLabel: 'topedgedev.com',
   /** Bump when either document changes in a way users should know about. */
   updated: 'December 4, 2026',
 }
