@@ -1,0 +1,139 @@
+import { LegalPage } from './LegalPage.jsx'
+import { LEGAL, orPlaceholder } from './legalInfo.js'
+
+export function PrivacyPage() {
+  return (
+    <LegalPage title="Privacy policy">
+      <p>
+        DayIntent is a day planner that keeps your data on your own device first. Signing in and syncing are optional.
+        This policy explains exactly what is stored where, who can see it, and what you can do about it.
+      </p>
+
+      <h2>The short version</h2>
+      <ul>
+        <li>Without an account, your data never leaves your device. We don’t receive it.</li>
+        <li>
+          If you sync, the content of what you sync (titles, notes, journal text and so on) is encrypted on your device
+          before it is uploaded. We can’t read it.
+        </li>
+        <li>
+          Some technical details about synced data are <strong>not</strong> encrypted (listed below).
+        </li>
+        <li>Data on your device itself is stored as-is, not encrypted by the app.</li>
+        <li>No ads, no tracking, no analytics, and we never sell your data.</li>
+      </ul>
+
+      <h2>Who is responsible</h2>
+      <p>
+        DayIntent is run by {orPlaceholder(LEGAL.operator, 'operator name')}. Questions or requests about your data:{' '}
+        {orPlaceholder(LEGAL.contactEmail, 'contact email')}.
+      </p>
+
+      <h2>What stays on your device</h2>
+      <p>
+        Your items, schedule, journal, categories, groups, weather history and settings are saved in your browser’s
+        storage (IndexedDB and localStorage) on the device you use. If you never create an account, this is the only
+        copy and it is never sent to us. The app does not encrypt this local copy, so your device’s lock screen and disk
+        encryption are what protect it. Clearing your browser data, or using <em>Clear this device</em> on the Profile
+        page, removes it. Without a backup or a cloud copy it can’t be recovered.
+      </p>
+
+      <h2>If you create an account</h2>
+      <h3>What we store about your account</h3>
+      <p>
+        Your email address and a password credential are handled by Firebase Authentication (a Google service). We also
+        see account metadata such as when the account was created and last used. Your password is sent to Firebase to
+        sign you in, as with any sign-in form. We don’t see or store it ourselves.
+      </p>
+
+      <h3>What is encrypted</h3>
+      <p>
+        Items you choose to sync, their scheduled occurrences, your journal entries (including mood tallies, screen
+        time and sleep details), categories and groups are encrypted on your device with a key derived from your
+        password. Only the encrypted result is uploaded. The key itself is never sent to us. You choose per item whether
+        it syncs. Categories and journal entries sync whenever you’re signed in.
+      </p>
+
+      <h3>What is not encrypted</h3>
+      <p>The cloud copy also contains technical details that we and our hosting provider can see:</p>
+      <ul>
+        <li>Random record IDs, and the time each record was last changed.</li>
+        <li>Which item each scheduled occurrence belongs to (an ID, not its title).</li>
+        <li>The date of each journal entry, and how many records you have of each kind.</li>
+        <li>Markers (an ID and a time) for items and occurrences you deleted, so deletions sync between devices.</li>
+        <li>
+          The values needed to unlock your data: a random salt, an encrypted check value, and your encryption key
+          wrapped (encrypted) by your recovery key and/or password.
+        </li>
+        <li>
+          If you turn on weather history sync: the date and approximate location (rounded to about 1 km) in each weather
+          record’s ID.
+        </li>
+      </ul>
+
+      <h3>Forgetting your password</h3>
+      <p>
+        Because we can’t read your data, we can’t recover it for you. A password reset email lets you sign in again but
+        does not by itself unlock existing synced data. Create a recovery key on the Profile page and keep it safe. It
+        is shown once and never stored by us. If you lose both your password and your recovery key, the synced data
+        can’t be recovered by anyone.
+      </p>
+
+      <h2>Services we use</h2>
+      <ul>
+        <li>
+          <strong>Google Firebase</strong> (Authentication, Realtime Database, Hosting) stores account details and the
+          encrypted data above, and serves the app. Google receives standard connection information such as your IP
+          address when you load the app or sync. Our database is in the United States. See Google’s privacy policy for
+          how it handles that information.
+        </li>
+        <li>
+          <strong>Weather (optional, off by default).</strong> If you turn it on, your location, rounded to about 1 km,
+          is sent to the US National Weather Service to get forecasts. If you search for a place by name, the text you
+          type is sent to Open-Meteo’s geocoding service. “Use my location” asks your browser for permission and uses it
+          only for this.
+        </li>
+        <li>
+          <strong>Google Calendar (only if you click it).</strong> “Add to Google Calendar” opens a Google Calendar link
+          containing that event’s details, which then go to Google.
+        </li>
+        <li>
+          <strong>Notifications.</strong> Reminders are created on your device by your browser. They are not sent through
+          our servers, and only work while the app is open in a browser tab.
+        </li>
+      </ul>
+      <p>We don’t use advertising, analytics or tracking cookies. The app uses local storage only to remember your settings and keep you signed in.</p>
+
+      <h2>How long we keep data</h2>
+      <p>
+        Cloud data stays until you delete it. Deleting an item removes its cloud copy. <em>Delete account</em> on the
+        Profile page removes your account and everything stored for it in the cloud straight away; your data on the
+        device you do it from is kept. Google may keep routine backups and logs for a limited time under its own
+        policies. Other devices keep their local copies until you sign out of them or clear them.
+      </p>
+
+      <h2>Your choices and rights</h2>
+      <p>
+        You can download a full backup, correct or delete your data inside the app, delete your account, and use the app
+        without one. Depending on where you live (for example under the GDPR or the CCPA), you may also have the right to
+        access, correct, delete or move your data, to object to or limit processing, and to complain to your data
+        protection authority. Because we can’t read encrypted content, the in-app tools are the fastest way to do
+        these. For anything else, contact {orPlaceholder(LEGAL.contactEmail, 'contact email')}. We don’t sell personal
+        information or share it for advertising.
+      </p>
+
+      <h2>Security</h2>
+      <p>
+        Synced content is encrypted on your device with AES-256 and a key derived from your password, and traffic to the
+        cloud uses HTTPS. No system is perfectly secure, and the protection on your own device is up to you: keep it
+        locked and updated, and use a strong, unique password.
+      </p>
+
+      <h2>Children</h2>
+      <p>DayIntent isn’t directed at children under 13 (or under 16 where local law sets that age), and we don’t knowingly collect their data.</p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes in a meaningful way we’ll update the date above and, where it matters, tell you in the app.</p>
+    </LegalPage>
+  )
+}
