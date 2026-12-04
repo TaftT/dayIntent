@@ -206,7 +206,7 @@ export function TopBar({ date, mode = 'day' }) {
                       role="menuitem"
                       className="topbar-menu-item"
                       disabled={syncing}
-                      title="Force a full resync — use this if a change on another device hasn't shown up here"
+                      title="Re-check everything against the cloud: upload local changes and download changes from other devices"
                       onClick={() => {
                         close()
                         resync()
@@ -226,7 +226,7 @@ export function TopBar({ date, mode = 'day' }) {
                     }}
                   >
                     <Icon name="user" size={18} />
-                    Profile &amp; backup
+                    Profile
                   </button>
                   {themeItem(close)}
                   {user && (

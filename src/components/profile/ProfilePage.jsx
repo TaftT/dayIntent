@@ -109,6 +109,13 @@ export function ProfilePage() {
                 encrypted.
               </p>
             )}
+            {user && !needsUnlock && !ownerMismatch && (
+              <p className="stats-section-hint">
+                Resync now re-checks everything against the cloud: it uploads changes made here and downloads changes
+                from your other devices. Sync already runs automatically, so use it when something you changed on
+                another device hasn’t shown up here.
+              </p>
+            )}
             {!firebaseEnabled && (
               <p className="stats-section-hint">Cloud sync isn’t set up in this copy of the app. Everything stays on this device.</p>
             )}
@@ -131,7 +138,7 @@ export function ProfilePage() {
                 </button>
               )}
               {user && !needsUnlock && !ownerMismatch && (
-                <button className="btn btn-subtle" onClick={resync} disabled={syncing} title="Force a full resync">
+                <button className="btn btn-subtle" onClick={resync} disabled={syncing} title="Re-check everything against the cloud: upload local changes and download changes from other devices">
                   Resync now
                 </button>
               )}
