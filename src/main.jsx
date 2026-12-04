@@ -6,6 +6,10 @@ import { ErrorBoundary } from './components/shared/ErrorBoundary.jsx'
 import './styles/global.css'
 import './styles/components.css'
 import './styles/modern.css'
+import { applyTheme, getSavedTheme } from './utils/theme.js'
+
+// Sync the browser/system bar colour (theme-color) with the saved or system theme on every load.
+applyTheme(getSavedTheme())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
