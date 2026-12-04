@@ -48,8 +48,8 @@ const SECTIONS = [
 ]
 
 const HIGHLIGHTS = [
-  { icon: 'lock', title: 'Private by design', body: 'Everything is stored on your device first. Cloud sync is optional.' },
-  { icon: 'cloud', title: 'Encrypted sync', body: 'Opt in per item. Data is encrypted on your device before it leaves, with a key derived from your password.' },
+  { icon: 'lock', title: 'Private by design', body: 'Everything is stored on your device first, and cloud sync is optional. On your device it isn’t encrypted, so your device’s own lock screen and disk encryption protect it.' },
+  { icon: 'cloud', title: 'Encrypted in the cloud', body: 'Opt in per item. What you sync is encrypted on your device before it leaves, with a key derived from your password, so the cloud only ever holds the encrypted copy.' },
   { icon: 'today', title: 'Works offline', body: 'Plan on a plane, in a tunnel, anywhere. Install it like an app on your phone or computer.' },
 ]
 
@@ -128,7 +128,7 @@ export function HomePage() {
         <section className="lp-privacy">
           <div className="lp-privacy-head">
             <h2>Your plans stay yours</h2>
-            <p>Local-first, so it’s fast and private. Sync only when you want it, and only what you choose.</p>
+            <p>Local-first, so it’s fast and private. Sync only when you want it, and only what you choose. Your data is encrypted in the cloud, not on your device.</p>
           </div>
           <div className="lp-privacy-art">
             <SyncMock />

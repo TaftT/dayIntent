@@ -192,6 +192,11 @@ export function ProfilePage() {
               {storage.persisted == null ? 'Unknown' : storage.persisted ? 'Yes' : 'No — keep a backup'}
             </Row>
           </div>
+          <p className="stats-section-hint">
+            Data on this device is stored in your browser as-is, not encrypted. Only what you sync is encrypted, before
+            it leaves the device, so the cloud copy is unreadable without your password. A device lock screen and disk
+            encryption are what protect the copy here.
+          </p>
         </section>
 
         {/* Appearance */}

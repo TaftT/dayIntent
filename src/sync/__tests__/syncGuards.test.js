@@ -163,3 +163,30 @@ describe('key verifier', () => {
     await expect(start(UID, masterKey)).resolves.toBeUndefined()
   })
 })
+
+describe('clearing this device', () => {
+  const synced = ['items', 'instances', 'categories', 'journals', 'deletedItems', 'deletedInstances']
+  const cloudData = () => JSON.stringify(synced.map((k) => fake.read(`users/${UID}/${k}`)))
+
+  it('never removes anything from the cloud, and the next sync brings the data back', async () => {
+    const item = await localRepo.saveItem({ title: 'Task', syncEnabled: true })
+    await localRepo.saveInstance({ itemId: item.id, date: '2026-11-01' })
+    await localRepo.saveCategory({ name: 'Health', color: '#fff' })
+    await localRepo.saveJournal({ date: '2026-11-01', content: '<p>hi</p>' })
+    await start(UID, masterKey) // first sync pushes everything up
+    stop()
+    const cloudBefore = cloudData()
+    expect(fake.read(`users/${UID}/items/${item.id}`)).not.toBeNull()
+
+    await localRepo.clearAllLocalData()
+    expect(await localRepo.getAllItems()).toHaveLength(0)
+
+    await start(UID, masterKey) // sign-in / unlock / resync after the wipe
+    expect(cloudData()).toBe(cloudBefore) // not a single cloud record changed or was removed
+    expect(fake.read(`users/${UID}/deletedItems`)).toBeNull() // and no delete was recorded
+    expect((await localRepo.getAllItems()).map((i) => i.title)).toEqual(['Task'])
+    expect(await localRepo.getAllInstances()).toHaveLength(1)
+    expect(await localRepo.getAllCategories()).toHaveLength(1)
+    expect(await localRepo.getAllJournals()).toHaveLength(1)
+  })
+})
