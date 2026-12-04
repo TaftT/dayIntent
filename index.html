@@ -8,6 +8,13 @@
     <meta name="theme-color" content="#3b6fe0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="DayIntent" />
+    <script>
+      // Apply a saved light/dark choice before first paint (see src/utils/theme.js).
+      try {
+        var t = localStorage.getItem('dayintent.theme')
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t)
+      } catch (e) {}
+    </script>
     <title>DayIntent</title>
   </head>
   <body>

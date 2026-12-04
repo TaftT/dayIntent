@@ -17,8 +17,6 @@ export function WeatherModal() {
   const status = useWeatherStore((s) => (homeKey ? s.status[homeKey] : null))
   const error = useWeatherStore((s) => (homeKey ? s.errors[homeKey] : null))
   const refresh = useWeatherStore((s) => s.refresh)
-  const [lat, setLat] = useState(settings.location?.lat ?? '')
-  const [lon, setLon] = useState(settings.location?.lon ?? '')
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState(null)
   const signedIn = useAuthStore((s) => Boolean(s.user))
@@ -28,13 +26,11 @@ export function WeatherModal() {
 
   const setLocation = (latN, lonN, label) => {
     updateSettings({ location: { lat: roundCoord(latN), lon: roundCoord(lonN), label } })
-    setLat(roundCoord(latN))
-    setLon(roundCoord(lonN))
   }
 
   const useMyLocation = () => {
     if (!navigator.geolocation) {
-      setLocError('This browser can’t share its location. Enter coordinates instead.')
+      setLocError('This browser can’t share its location. Search for a place instead.')
       return
     }
     setLocating(true)
@@ -46,21 +42,10 @@ export function WeatherModal() {
       },
       () => {
         setLocating(false)
-        setLocError('Couldn’t get your location. Allow location access, or enter coordinates instead.')
+        setLocError('Couldn’t get your location. Allow location access, or search for a place instead.')
       },
       { timeout: 10000, maximumAge: 600000 },
     )
-  }
-
-  const applyManual = () => {
-    const latN = Number(lat)
-    const lonN = Number(lon)
-    if (lat === '' || lon === '' || !Number.isFinite(latN) || !Number.isFinite(lonN) || Math.abs(latN) > 90 || Math.abs(lonN) > 180) {
-      setLocError('Enter a latitude between −90 and 90 and a longitude between −180 and 180.')
-      return
-    }
-    setLocError(null)
-    setLocation(latN, lonN, 'Custom location')
   }
 
   return (
@@ -95,23 +80,10 @@ export function WeatherModal() {
         <Button onClick={useMyLocation} loading={locating}>
           Use my location
         </Button>
-        <div className="weather-coords">
-          <label className="weather-field">
-            <span>Latitude</span>
-            <input type="number" step="0.01" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="40.71" />
-          </label>
-          <label className="weather-field">
-            <span>Longitude</span>
-            <input type="number" step="0.01" value={lon} onChange={(e) => setLon(e.target.value)} placeholder="-74.01" />
-          </label>
-          <Button variant="subtle" onClick={applyManual}>
-            Set
-          </Button>
-        </div>
         {locError && <p className="weather-error">{locError}</p>}
         {settings.location && (
           <p className="stats-section-hint">
-            Using {settings.location.label || 'saved location'} ({settings.location.lat}, {settings.location.lon}).
+            Using {settings.location.label || 'saved location'}.
           </p>
         )}
 

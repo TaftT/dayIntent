@@ -1,6 +1,7 @@
 import { usePaneNavigate } from '../../hooks/usePane.jsx'
 import { useCanShowWeek } from '../../hooks/useIsWide.js'
-import { addDaysStr, todayStr, formatDayHeading, formatRangeHeading, isTodayStr } from '../../utils/dateUtils.js'
+import { addDaysStr, formatDayHeadingShort, formatRangeHeading, isTodayStr, todayStr } from '../../utils/dateUtils.js'
+import { Icon } from '../shared/Icon.jsx'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 
@@ -17,6 +18,8 @@ export function DayNavControls({ date, mode = 'day' }) {
   const unit = isWeek ? 'week' : 'day'
   const goTo = (d) => navigate(`/${unit}/${d}`)
   const atToday = isTodayStr(date)
+  // Week view: highlight whenever today is somewhere in the shown week.
+  const showsToday = isWeek ? todayStr() >= date && todayStr() <= addDaysStr(date, 6) : atToday
   // Seven columns don't fit beside a split view, so the toggle is hidden then.
   const showToggle = canShowWeek && !splitOpen
 
@@ -30,8 +33,12 @@ export function DayNavControls({ date, mode = 'day' }) {
       <button className="icon-button" onClick={() => goTo(addDaysStr(date, -1))} aria-label={isWeek ? 'Start one day earlier' : 'Previous day'}>
         ‹
       </button>
-      <button className="btn btn-subtle today-button" onClick={() => goTo(todayStr())} disabled={atToday}>
-        Today
+      <button
+        className={showsToday ? 'day-heading day-heading-today' : 'day-heading'}
+        onClick={() => openModal('datePicker', { date, onPick: goTo })}
+        aria-label="Jump to date"
+      >
+        {isWeek ? formatRangeHeading(date) : formatDayHeadingShort(date)}
       </button>
       <button className="icon-button" onClick={() => goTo(addDaysStr(date, 1))} aria-label={isWeek ? 'Start one day later' : 'Next day'}>
         ›
@@ -41,13 +48,12 @@ export function DayNavControls({ date, mode = 'day' }) {
           »
         </button>
       )}
-      <button
-        className="day-heading"
-        onClick={() => openModal('datePicker', { date, onPick: goTo })}
-        aria-label="Jump to date"
-      >
-        {isWeek ? formatRangeHeading(date) : formatDayHeading(date)}
-      </button>
+      {!showsToday && (
+        <button className="btn btn-subtle today-button" onClick={() => goTo(todayStr())} aria-label="Go to today">
+          <Icon name="today" size={16} className="today-icon" />
+          <span className="today-label">Today</span>
+        </button>
+      )}
       {canUndoMove && (
         <button
           type="button"

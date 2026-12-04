@@ -5,6 +5,7 @@ import App from './App.jsx'
 import { ErrorBoundary } from './components/shared/ErrorBoundary.jsx'
 import './styles/global.css'
 import './styles/components.css'
+import './styles/modern.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

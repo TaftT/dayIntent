@@ -187,7 +187,10 @@ export function DayView() {
       <TopBar date={date} />
       {holiday && (
         <div className="holiday-banner" role="note">
-          <span aria-hidden="true">🎉</span> {holiday}
+          <span className="holiday-pill">
+            <Icon name="holiday" size={14} />
+            {holiday}
+          </span>
         </div>
       )}
       <DndContext

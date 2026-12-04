@@ -8,6 +8,7 @@ import { AllDayRow } from '../dayview/AllDayRow.jsx'
 import { StatusCircle } from '../dayview/StatusCircle.jsx'
 import { CurrentTimeIndicator } from '../dayview/CurrentTimeIndicator.jsx'
 import { Icon } from '../shared/Icon.jsx'
+import { getHoliday } from '../../utils/holidays.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
@@ -319,6 +320,24 @@ export function WeekView() {
           </button>
         ))}
       </div>
+      {days.some((d) => getHoliday(d)) && (
+        <div className="week-holidays">
+          <div className="week-gutter" />
+          {days.map((d) => {
+            const holiday = getHoliday(d)
+            return (
+              <div key={d} className="week-holiday-cell">
+                {holiday && (
+                  <span className="holiday-pill holiday-pill-compact" title={holiday}>
+                    <Icon name="holiday" size={12} />
+                    <span className="holiday-pill-text">{holiday}</span>
+                  </span>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
       <div className="week-allday">
         <div className="week-gutter" />
         {days.map((d) => (
