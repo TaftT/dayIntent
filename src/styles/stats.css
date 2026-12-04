@@ -291,9 +291,15 @@
       'actions';
   }
 
+  /* fill the card's width instead of leaving a gap on the right */
   .habit-heat {
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    max-width: 260px;
+    max-width: none;
+  }
+
+  .habit-heat-day,
+  .habit-heat-pad {
+    aspect-ratio: 1.7 / 1;
   }
 
   .stats-section {
@@ -309,8 +315,29 @@
   white-space: nowrap;
 }
 
-@media (max-width: 480px) {
-  .habit-heat {
-    max-width: 220px;
-  }
+
+/* All-time view: days you can click to correct */
+.habit-alltime-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+button.habit-alltime-day-edit {
+  color: var(--color-text);
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: transform 0.1s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+button.habit-alltime-day-edit:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+button.habit-alltime-day-edit:active {
+  transform: scale(0.95);
 }

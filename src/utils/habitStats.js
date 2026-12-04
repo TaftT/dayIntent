@@ -139,12 +139,47 @@ export function computeHabitStats(habitItem, allItems, allInstances) {
 
   // Every day from the first tracked one through today (untracked days are
   // null) for the all-time view.
+  // `instances` lists every occurrence (any matching item) on that day, so the
+  // all-time view can let you correct a day by clicking it.
+  const instancesByDate = new Map()
+  for (const inst of mine) {
+    if (inst.date > today) continue
+    if (!instancesByDate.has(inst.date)) instancesByDate.set(inst.date, [])
+    instancesByDate.get(inst.date).push({
+      id: inst.id,
+      itemId: inst.itemId,
+      percentComplete: inst.percentComplete ?? 0,
+      percentBeforeComplete: inst.percentBeforeComplete ?? null,
+    })
+  }
   const allHistory = []
   if (dates.length > 0) {
     for (let d = dates[0]; d <= today; d = addDaysStr(d, 1)) {
-      allHistory.push({ date: d, status: statusByDate.get(d) ?? null })
+      allHistory.push({ date: d, status: statusByDate.get(d) ?? null, instances: instancesByDate.get(d) ?? [] })
     }
   }
 
   return { totalOccurrences, completedCount, completionRate, currentStreak, longestStreak, history, allHistory }
+}
+
+/**
+ * What clicking a day in the all-time view should do. A completed day is
+ * marked not complete: every occurrence that is complete goes back to where it
+ * stood before completion (never itself 100). Any other day gets its
+ * occurrence marked complete — the habit's own item first, else any one
+ * matching occurrence. Days with no occurrence can't be changed.
+ * @param {{ status: string|null, instances: {id:string,itemId:string,percentComplete:number,percentBeforeComplete:number|null}[] }} day
+ * @param {string} habitItemId
+ * @returns {{ instanceId: string, percent: number }[]}
+ */
+export function planHabitDayToggle(day, habitItemId) {
+  const instances = day.instances ?? []
+  if (instances.length === 0) return []
+  if (day.status === 'completed') {
+    return instances
+      .filter((i) => i.percentComplete >= 100)
+      .map((i) => ({ instanceId: i.id, percent: Math.min(i.percentBeforeComplete ?? 0, 99) }))
+  }
+  const target = instances.find((i) => i.itemId === habitItemId) ?? instances[0]
+  return [{ instanceId: target.id, percent: 100 }]
 }

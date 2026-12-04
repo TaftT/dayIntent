@@ -6,7 +6,7 @@ import { TopBar } from '../layout/TopBar.jsx'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
 import { useCategoryById } from '../../hooks/useCategories.js'
-import { computeHabitStats, getHabitPredecessors, getVisibleHabits } from '../../utils/habitStats.js'
+import { computeHabitStats, getHabitPredecessors, getVisibleHabits, planHabitDayToggle } from '../../utils/habitStats.js'
 import { addDaysStr, todayStr, formatShortDate, fromDateStr } from '../../utils/dateUtils.js'
 import { loadStatsRange, saveStatsRange } from '../../utils/statsRangeStorage.js'
 import { UNCATEGORIZED_COLOR } from '../../utils/colorUtils.js'
@@ -47,7 +47,7 @@ function HabitHeatGrid({ history }) {
 
 // All-time tracking: one calendar grid per month, weekday-aligned, with every
 // day from the first tracked one through today.
-function HabitAllTime({ history }) {
+function HabitAllTime({ history, onToggleDay }) {
   const months = []
   for (const day of history) {
     const key = day.date.slice(0, 7)
@@ -63,6 +63,7 @@ function HabitAllTime({ history }) {
   if (months.length === 0) return <p className="habit-alltime-empty">Nothing tracked yet.</p>
   return (
     <div className="habit-alltime">
+      <p className="habit-alltime-hint">Click a day to mark it complete or not complete.</p>
       <div className="habit-alltime-legend">
         <span><i style={{ background: STATUS_COLOR.completed }} /> Completed</span>
         <span><i style={{ background: STATUS_COLOR.worked_on }} /> Worked on</span>
@@ -73,16 +74,30 @@ function HabitAllTime({ history }) {
           <div className="habit-alltime-month-label">{monthLabel(m.key)}</div>
           <div className="habit-alltime-grid">
             {Array.from({ length: m.offset }, (_, i) => <span key={`o${i}`} />)}
-            {m.days.map((day) => (
-              <div
-                key={day.date}
-                className="habit-alltime-day"
-                style={{ background: day.status ? STATUS_COLOR[day.status] : 'var(--color-bg-alt)' }}
-                title={`${formatShortDate(day.date)}${day.status ? `: ${day.status.replace('_', ' ')}` : ''}`}
-              >
-                {Number(day.date.slice(8))}
-              </div>
-            ))}
+            {m.days.map((day) => {
+              const label = `${formatShortDate(day.date)}${day.status ? `: ${day.status.replace('_', ' ')}` : ''}`
+              const style = { background: day.status ? STATUS_COLOR[day.status] : 'var(--color-bg-alt)' }
+              if (!day.instances?.length) {
+                return (
+                  <div key={day.date} className="habit-alltime-day" style={style} title={label}>
+                    {Number(day.date.slice(8))}
+                  </div>
+                )
+              }
+              return (
+                <button
+                  key={day.date}
+                  type="button"
+                  className="habit-alltime-day habit-alltime-day-edit"
+                  style={style}
+                  title={`${label} — click to mark ${day.status === 'completed' ? 'not complete' : 'complete'}`}
+                  aria-label={`${label}. Mark ${day.status === 'completed' ? 'not complete' : 'complete'}`}
+                  onClick={() => onToggleDay(day)}
+                >
+                  {Number(day.date.slice(8))}
+                </button>
+              )
+            })}
           </div>
         </div>
       ))}
@@ -95,6 +110,8 @@ function HabitCard({ item }) {
   const allInstances = useEntityStore((s) => s.allInstances)
   const items = useEntityStore((s) => s.items)
   const updateItem = useEntityStore((s) => s.updateItem)
+  const setInstancePercentComplete = useEntityStore((s) => s.setInstancePercentComplete)
+  const refreshAllInstances = useEntityStore((s) => s.refreshAllInstances)
   const deleteFutureSeries = useEntityStore((s) => s.deleteFutureSeries)
   // 'untrack' keeps the recurring item on the calendar and only drops it from
   // this page; 'delete' ends the series after today — past occurrences stay
@@ -102,6 +119,14 @@ function HabitCard({ item }) {
   const [confirming, setConfirming] = useState(null)
   const [showAllTime, setShowAllTime] = useState(false)
   const stats = computeHabitStats(item, items, allInstances)
+
+  // Clicking a day in the all-time view corrects it (see planHabitDayToggle).
+  const toggleDay = async (day) => {
+    for (const { instanceId, percent } of planHabitDayToggle(day, item.id)) {
+      await setInstancePercentComplete(instanceId, percent)
+    }
+    await refreshAllInstances()
+  }
 
   return (
     <div
@@ -154,7 +179,7 @@ function HabitCard({ item }) {
       {showAllTime && (
         <div onClick={(e) => e.stopPropagation()}>
           <Modal title={`${item.title} — all time`} onClose={() => setShowAllTime(false)}>
-            <HabitAllTime history={stats.allHistory} />
+            <HabitAllTime history={stats.allHistory} onToggleDay={toggleDay} />
           </Modal>
         </div>
       )}
