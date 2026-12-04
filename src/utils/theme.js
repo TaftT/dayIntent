@@ -41,4 +41,5 @@ export function setTheme(theme) {
     // storage unavailable: the choice just won't persist
   }
   applyTheme(theme)
+  window.dispatchEvent(new Event('dayintent:theme'))
 }

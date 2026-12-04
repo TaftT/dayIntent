@@ -4,7 +4,7 @@ import { firebaseEnabled } from '../../firebase/config.js'
 import { DayNavControls } from '../dayview/DayNavControls.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { useLocation } from 'react-router-dom'
-import { usePane } from '../../hooks/usePane.jsx'
+import { usePane, usePaneNavigate } from '../../hooks/usePane.jsx'
 import { useIsWide } from '../../hooks/useIsWide.js'
 import { useJournal } from '../../hooks/useJournal.js'
 import { isRichTextEmpty } from '../../utils/richText.js'
@@ -22,6 +22,7 @@ export function TopBar({ date, mode = 'day' }) {
   const wide = useIsWide()
   const toggleJournal = useAppStore((s) => s.toggleJournal)
   const { theme, toggle: toggleTheme } = useTheme()
+  const paneNavigate = usePaneNavigate()
   const authReady = useAuthStore((s) => s.ready)
   const user = useAuthStore((s) => s.user)
   const needsUnlock = useAuthStore((s) => s.needsUnlock)
@@ -215,6 +216,18 @@ export function TopBar({ date, mode = 'day' }) {
                       Resync now
                     </button>
                   )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="topbar-menu-item"
+                    onClick={() => {
+                      close()
+                      paneNavigate('/profile')
+                    }}
+                  >
+                    <Icon name="user" size={18} />
+                    Profile &amp; backup
+                  </button>
                   {themeItem(close)}
                   {user && (
                     <button
