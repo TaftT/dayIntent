@@ -12,7 +12,7 @@ const SECTIONS = [
     icon: 'day',
     eyebrow: 'Day view',
     title: 'See your whole day at a glance',
-    body: 'A visual timeline instead of a flat to-do list. Drag blocks to reschedule, track progress as you go, and let overnight items like sleep flow naturally into the next day.',
+    body: "A visual timeline instead of a flat to-do list. Drag blocks to reschedule, use the hourly weather to help you plan activities, track progress as you go, and view a history of what you've completed.",
     points: ['Drag and drop to reschedule', 'Per-day progress, never lost', 'Weather beside each hour'],
     mock: <DayMock />,
   },
@@ -21,7 +21,7 @@ const SECTIONS = [
     icon: 'backlog',
     eyebrow: 'Backlog',
     title: 'Capture now, schedule when you’re ready',
-    body: 'Keep unscheduled tasks in a holding area and drag them onto a day whenever it makes sense. Nothing has to be scheduled the moment you think of it.',
+    body: 'Keep unscheduled tasks in a holding area and add them to a day whenever it makes sense. Nothing has to be scheduled the moment you think of it.',
     points: ['Quick add in one line', 'Group related tasks', 'Unfinished work returns here, never vanishes'],
     mock: <BacklogMock />,
     flip: true,
@@ -31,8 +31,8 @@ const SECTIONS = [
     icon: 'repeat',
     eyebrow: 'Habits & recurring tasks',
     title: 'Build routines that stick',
-    body: 'Set up daily, weekly or monthly routines once. Every occurrence is tracked on its own, and the Stats page shows your streaks and completion rate. Taking a break? Skip a stretch and pick up right where you left off.',
-    points: ['Current and longest streaks', 'Skip breaks like school holidays', 'Completion rate over time'],
+    body: 'Set up daily, weekly or monthly routines once. Every occurrence is tracked on its own, and the Stats page shows your streaks and completion rate.',
+    points: ['Current and longest streaks', 'Skip breaks like holidays', 'Completion rate over time'],
     mock: <HabitMock />,
   },
   {
@@ -48,8 +48,8 @@ const SECTIONS = [
 ]
 
 const HIGHLIGHTS = [
-  { icon: 'lock', title: 'Private by design', body: 'Everything is stored on your device first. Cloud sync is optional.' },
-  { icon: 'cloud', title: 'Encrypted sync', body: 'Opt in per item. Data is encrypted on your device before it leaves, with a key derived from your password.' },
+  { icon: 'lock', title: 'Private by design', body: 'Everything is stored on your device first, and cloud sync is optional. On your device it isn’t encrypted, so your device’s own lock screen and disk encryption protect it.' },
+  { icon: 'cloud', title: 'Encrypted in the cloud', body: 'Opt in per item. What you sync is encrypted on your device before it leaves, with a key derived from your password, so the cloud only ever holds the encrypted copy.' },
   { icon: 'today', title: 'Works offline', body: 'Plan on a plane, in a tunnel, anywhere. Install it like an app on your phone or computer.' },
 ]
 
@@ -128,7 +128,7 @@ export function HomePage() {
         <section className="lp-privacy">
           <div className="lp-privacy-head">
             <h2>Your plans stay yours</h2>
-            <p>Local-first, so it’s fast and private. Sync only when you want it, and only what you choose.</p>
+            <p>Local-first, so it’s fast and private. Sync only when you want it, and only what you choose. Your data is encrypted in the cloud, not on your device.</p>
           </div>
           <div className="lp-privacy-art">
             <SyncMock />

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { TopBar } from '../layout/TopBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { BackupPanel } from '../backup/BackupPanel.jsx'
+import { ClearDevicePanel } from '../backup/ClearDevicePanel.jsx'
 import { RecoveryKeyPanel } from '../auth/RecoveryKeyPanel.jsx'
+import { AccountSecurityPanel, DeleteAccountPanel } from '../auth/AccountSecurityPanel.jsx'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
@@ -168,6 +170,8 @@ export function ProfilePage() {
           </section>
         )}
 
+        <AccountSecurityPanel />
+
         {/* Your data */}
         <section className="stats-section">
           <div className="stats-section-header">
@@ -188,6 +192,11 @@ export function ProfilePage() {
               {storage.persisted == null ? 'Unknown' : storage.persisted ? 'Yes' : 'No — keep a backup'}
             </Row>
           </div>
+          <p className="stats-section-hint">
+            Data on this device is stored in your browser as-is, not encrypted. Only what you sync is encrypted, before
+            it leaves the device, so the cloud copy is unreadable without your password. A device lock screen and disk
+            encryption are what protect the copy here.
+          </p>
         </section>
 
         {/* Appearance */}
@@ -214,6 +223,8 @@ export function ProfilePage() {
         {/* Backup and recovery (moved here from Stats) */}
         <BackupPanel />
         <RecoveryKeyPanel />
+        <ClearDevicePanel />
+        <DeleteAccountPanel />
       </div>
     </div>
   )

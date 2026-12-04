@@ -14,7 +14,7 @@
 //
 // Cloud records are never re-encrypted: they stay under the original master key.
 
-import { ref, get, set, runTransaction } from 'firebase/database'
+import { ref, get, set, remove, runTransaction } from 'firebase/database'
 import { rtdb } from '../firebase/config.js'
 import {
   deriveMasterKey,
@@ -111,4 +111,37 @@ export async function redeemRecoveryKey(uid, recoveryKey, newPassword) {
   const keyWrap = await wrapRaw(raw, passwordKey)
   await runTransaction(ref(rtdb, keyWrapPath(uid)), () => keyWrap, { applyLocally: false })
   return masterKey
+}
+
+/**
+ * Changes the account password without re-encrypting anything. The master key's
+ * bytes stay the same; only the keyWrap that the password opens is rewritten.
+ * `updateAuthPassword` performs the Firebase password change. The new keyWrap is
+ * stored first and put back if that change fails, so a failure never leaves the
+ * password and the key wrap disagreeing.
+ */
+export async function changePasswordKeys(uid, currentPassword, newPassword, updateAuthPassword) {
+  const raw = await rawMasterFor(uid, currentPassword)
+  if (!raw) throw new WrongKeyError()
+  await verifyMasterKey(uid, await importMasterKey(raw))
+
+  const previous = (await get(ref(rtdb, keyWrapPath(uid)))).val()
+  const salt = await getOrCreateSalt(uid)
+  await set(ref(rtdb, keyWrapPath(uid)), await wrapRaw(raw, await deriveMasterKey(newPassword, salt)))
+  try {
+    await updateAuthPassword()
+  } catch (err) {
+    try {
+      if (previous) await set(ref(rtdb, keyWrapPath(uid)), previous)
+      else await remove(ref(rtdb, keyWrapPath(uid)))
+    } catch {
+      /* best effort: the original error is the one to report */
+    }
+    throw err
+  }
+}
+
+/** Removes everything this account has in the cloud (all encrypted records and key metadata). */
+export async function deleteCloudData(uid) {
+  await remove(ref(rtdb, `users/${uid}`))
 }

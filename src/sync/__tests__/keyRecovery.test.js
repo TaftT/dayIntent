@@ -62,6 +62,8 @@ import {
   hasRecoveryKey,
   BadRecoveryKeyError,
   NoRecoveryKeyError,
+  changePasswordKeys,
+  deleteCloudData,
 } from '../keyRecovery.js'
 
 const UID = 'u1'
@@ -146,6 +148,67 @@ describe('forgotten-password recovery', () => {
     const second = await createRecoveryKey(UID, 'old-pass')
     await expect(redeemRecoveryKey(UID, first, 'x-pass-1')).rejects.toBeInstanceOf(BadRecoveryKeyError)
     await expect(redeemRecoveryKey(UID, second, 'x-pass-1')).resolves.toBeTruthy()
+  })
+})
+
+describe('change password', () => {
+  async function accountWithData(password) {
+    const key = await resolveMasterKey(UID, password)
+    fake.write(`users/${UID}/categories/c1`, await seal({ name: 'Health' }, key))
+    fake.write(`users/${UID}/meta/verifier`, await seal({ check: 'dayintent-key-check' }, key))
+  }
+
+  it('the new password opens the same data and the old one no longer does', async () => {
+    await accountWithData('old-pass')
+    let authPassword = 'old-pass'
+    await changePasswordKeys(UID, 'old-pass', 'new-pass-1', async () => {
+      authPassword = 'new-pass-1'
+    })
+    expect(authPassword).toBe('new-pass-1')
+    const key = await resolveMasterKey(UID, 'new-pass-1')
+    expect(await open(fake.read(`users/${UID}/categories/c1`), key)).toEqual({ name: 'Health' })
+    await expect(resolveMasterKey(UID, 'old-pass')).rejects.toBeInstanceOf(WrongKeyError)
+    // and it can be changed again
+    await changePasswordKeys(UID, 'new-pass-1', 'new-pass-2', async () => {})
+    expect(await open(fake.read(`users/${UID}/categories/c1`), await resolveMasterKey(UID, 'new-pass-2'))).toEqual({ name: 'Health' })
+  })
+
+  it('a wrong current password changes nothing', async () => {
+    await accountWithData('old-pass')
+    const update = vi.fn()
+    await expect(changePasswordKeys(UID, 'nope', 'new-pass-1', update)).rejects.toBeInstanceOf(WrongKeyError)
+    expect(update).not.toHaveBeenCalled()
+    expect(fake.read(`users/${UID}/meta/keyWrap`)).toBeNull()
+  })
+
+  it('puts the old key wrap back when the account password change fails', async () => {
+    await accountWithData('old-pass')
+    await expect(
+      changePasswordKeys(UID, 'old-pass', 'new-pass-1', async () => {
+        throw new Error('network down')
+      }),
+    ).rejects.toThrow('network down')
+    expect(fake.read(`users/${UID}/meta/keyWrap`)).toBeNull()
+    const key = await resolveMasterKey(UID, 'old-pass')
+    expect(await open(fake.read(`users/${UID}/categories/c1`), key)).toEqual({ name: 'Health' })
+  })
+
+  it('a recovery key still works after a password change', async () => {
+    await accountWithData('old-pass')
+    const recoveryKey = await createRecoveryKey(UID, 'old-pass')
+    await changePasswordKeys(UID, 'old-pass', 'new-pass-1', async () => {})
+    const key = await redeemRecoveryKey(UID, recoveryKey, 'reset-pass-1')
+    expect(await open(fake.read(`users/${UID}/categories/c1`), key)).toEqual({ name: 'Health' })
+  })
+})
+
+describe('account deletion', () => {
+  it('removes everything under the account', async () => {
+    fake.write(`users/${UID}/categories/c1`, { a: 1 })
+    fake.write(`users/other/categories/c1`, { a: 2 })
+    await deleteCloudData(UID)
+    expect(fake.read(`users/${UID}`)).toBeNull()
+    expect(fake.read('users/other/categories/c1')).toEqual({ a: 2 })
   })
 })
 

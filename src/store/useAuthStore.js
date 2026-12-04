@@ -15,6 +15,12 @@ import { useEntityStore } from './useEntityStore.js'
 // password" prompt.
 let listenerAttached = false
 
+async function refreshEntities() {
+  const e = useEntityStore.getState()
+  await Promise.all([e.refreshCategories(), e.refreshGroups(), e.refreshItems(), e.refreshAllInstances(), e.refreshAllJournals()])
+  await e.reloadLoadedDates()
+}
+
 export const useAuthStore = create((set, get) => ({
   ready: false, // true once the initial Firebase auth state has resolved
   user: null, // { uid, email } | null
@@ -120,6 +126,7 @@ export const useAuthStore = create((set, get) => ({
 
   signUp: async (email, password) => {
     const user = await fbAuth.signUp(email, password)
+    fbAuth.sendVerificationEmail().catch(() => {}) // best effort; the Profile page can resend it
     const masterKey = await keyRecovery.resolveMasterKey(user.uid, password)
     await get()._completeSignIn(user.uid, user.email, masterKey)
   },
@@ -205,6 +212,60 @@ export const useAuthStore = create((set, get) => ({
     // get().user is already cleared so its wasSignedIn guard is false — do the
     // purge here where we know a sign-out actually happened.
     await get()._purgeSyncedOnSignOut()
+  },
+
+  // Changes the account password. The encryption key is the same afterwards,
+  // only re-wrapped for the new password (see keyRecovery.changePasswordKeys).
+  changePassword: async (currentPassword, newPassword) => {
+    const { user } = get()
+    if (!user) throw new Error('Sign in first.')
+    await fbAuth.reauthenticate(currentPassword)
+    await keyRecovery.changePasswordKeys(user.uid, currentPassword, newPassword, () =>
+      fbAuth.updateAccountPassword(newPassword),
+    )
+  },
+
+  // Permanently deletes the cloud data and the sign-in. Whatever was synced stays
+  // on this device as local-only items, so the user keeps their planner.
+  deleteAccount: async (password) => {
+    const { user, masterKey } = get()
+    if (!user) throw new Error('Sign in first.')
+    await fbAuth.reauthenticate(password)
+    syncEngine.stop() // no listener or push may touch the cloud, or this device's data, from here on
+    try {
+      await keyRecovery.deleteCloudData(user.uid)
+    } catch (err) {
+      if (masterKey) get()._completeSignIn(user.uid, user.email, masterKey).catch(() => {})
+      throw err
+    }
+    await repo.detachSyncedItems()
+    syncEngine.clearLocalDataOwner()
+    await fbAuth.deleteAuthAccount()
+    await clearMasterKeys()
+    set({ user: null, masterKey: null, needsUnlock: false, ownerMismatch: false, pendingMasterKey: null })
+    const entities = useEntityStore.getState()
+    await entities.refreshItems()
+    await entities.refreshAllInstances()
+    await entities.reloadLoadedDates()
+  },
+
+  // Wipes everything stored on this device. Nothing is deleted in the cloud (the
+  // wipe bypasses the sync layer). If sync is unlocked, the synced data is pulled
+  // straight back down; otherwise it returns after the next unlock or sign-in.
+  clearDeviceData: async () => {
+    const { user, masterKey } = get()
+    syncEngine.stop()
+    try {
+      await repo.clearAllLocalData()
+      syncEngine.clearLocalDataOwner()
+    } finally {
+      useEntityStore.setState({ instancesByDate: {}, journalsByDate: {} })
+      await refreshEntities()
+    }
+    if (user && masterKey) {
+      await get()._completeSignIn(user.uid, user.email, masterKey)
+      await refreshEntities()
+    }
   },
 
   resetPassword: (email) => fbAuth.resetPassword(email),
