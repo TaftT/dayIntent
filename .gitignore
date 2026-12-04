@@ -9,3 +9,7 @@ coverage
 # git-timelapse.cjs output
 timelapse-shots
 timelapse*.mp4
+
+# Private planning notes
+LAUNCH_READINESS_REVIEW.md
+DAY_VERSIONS_PLAN.md
