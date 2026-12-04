@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { SiteFooter } from '../layout/SiteFooter.jsx'
 import { TopBar } from '../layout/TopBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { BackupPanel } from '../backup/BackupPanel.jsx'
@@ -227,9 +227,7 @@ export function ProfilePage() {
         <ClearDevicePanel />
         <DeleteAccountPanel />
 
-        <p className="legal-nav">
-          <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link>
-        </p>
+        <SiteFooter showHome />
       </div>
     </div>
   )
