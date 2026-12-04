@@ -12,7 +12,7 @@ const SECTIONS = [
     icon: 'day',
     eyebrow: 'Day view',
     title: 'See your whole day at a glance',
-    body: 'A visual timeline instead of a flat to-do list. Drag blocks to reschedule, track progress as you go, and let overnight items like sleep flow naturally into the next day.',
+    body: "A visual timeline instead of a flat to-do list. Drag blocks to reschedule, track progress as you go, view a history of what you've completed and use the hourly weather to help you plan activities.",
     points: ['Drag and drop to reschedule', 'Per-day progress, never lost', 'Weather beside each hour'],
     mock: <DayMock />,
   },

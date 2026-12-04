@@ -179,6 +179,19 @@ export async function purgeSyncedItems() {
   await tx.done
 }
 
+/**
+ * Turns every synced item into a local-only one, keeping its updatedAt. Used when
+ * the account is deleted: the cloud copy is gone, but the user keeps their data here.
+ */
+export async function detachSyncedItems() {
+  const db = await getDb()
+  const tx = db.transaction('items', 'readwrite')
+  for (const item of await tx.store.getAll()) {
+    if (item.syncEnabled) await tx.store.put({ ...item, syncEnabled: false })
+  }
+  await tx.done
+}
+
 // ---------------------------------------------------------------------------
 // Categories
 // ---------------------------------------------------------------------------

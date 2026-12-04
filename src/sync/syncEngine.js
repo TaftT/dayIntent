@@ -815,6 +815,15 @@ function setLocalDataOwnerUid(uid) {
   }
 }
 
+/** Forgets which account this browser's data belongs to (after that account is deleted). */
+export function clearLocalDataOwner() {
+  try {
+    localStorage.removeItem(LOCAL_OWNER_KEY)
+  } catch {
+    /* nothing to clear */
+  }
+}
+
 export class OwnerMismatchError extends Error {
   constructor() {
     super("This device's local data was last synced under a different account.")

@@ -3,6 +3,7 @@ import { TopBar } from '../layout/TopBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { BackupPanel } from '../backup/BackupPanel.jsx'
 import { RecoveryKeyPanel } from '../auth/RecoveryKeyPanel.jsx'
+import { AccountSecurityPanel, DeleteAccountPanel } from '../auth/AccountSecurityPanel.jsx'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
@@ -168,6 +169,8 @@ export function ProfilePage() {
           </section>
         )}
 
+        <AccountSecurityPanel />
+
         {/* Your data */}
         <section className="stats-section">
           <div className="stats-section-header">
@@ -214,6 +217,7 @@ export function ProfilePage() {
         {/* Backup and recovery (moved here from Stats) */}
         <BackupPanel />
         <RecoveryKeyPanel />
+        <DeleteAccountPanel />
       </div>
     </div>
   )
