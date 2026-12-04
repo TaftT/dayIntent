@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useVisualViewport } from '../../hooks/useVisualViewport.js'
 
 // Modals can stack (e.g. a "new group" dialog over the item form). Escape and
 // the browser/phone Back button should only close the topmost one, so mounted
@@ -35,6 +36,7 @@ export function Modal({ title, onClose, children, footer, headerAction, width = 
   // lambdas; re-running would push a new history entry every render).
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  useVisualViewport()
 
   useEffect(() => {
     const token = { id: ++modalIdCounter, popped: false, close: () => onCloseRef.current() }
