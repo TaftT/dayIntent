@@ -1090,3 +1090,35 @@ textarea,
     justify-content: flex-end;
   }
 }
+
+/* Narrow screens: row 1 = ‹ Today › … icons (no empty gap), row 2 = the date.
+   The wrappers are flattened so the pieces can be re-ordered as flex items. */
+@media (max-width: 720px) {
+  .top-bar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 10px 14px 4px;
+  }
+
+  .top-bar-left,
+  .day-nav-controls {
+    display: contents;
+  }
+
+  .top-bar .day-heading {
+    order: 3;
+    flex: 1 0 100%;
+    margin: 0;
+    padding: 2px 4px;
+    text-align: left;
+  }
+
+  .top-bar-right {
+    order: 2;
+    width: auto;
+    margin-left: auto;
+    flex-shrink: 0;
+    justify-content: flex-end;
+  }
+}
