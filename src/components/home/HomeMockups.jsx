@@ -61,14 +61,10 @@ export function BacklogMock() {
               {r.when && <em>{r.when}</em>}
             </small>
           </div>
-          {r.drag ? (
-            <span className="mock-chip">Drop on Thu</span>
-          ) : (
-            <span className="mock-row-actions">
-              <span><Icon name="today" size={16} /></span>
-              <span><Icon name="trash" size={16} /></span>
-            </span>
-          )}
+          <span className="mock-row-actions">
+            <span><Icon name="today" size={16} /></span>
+            <span><Icon name="trash" size={16} /></span>
+          </span>
         </div>
       ))}
     </div>
