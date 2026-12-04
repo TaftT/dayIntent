@@ -1,10 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { TopBar } from '../layout/TopBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { DayMock, BacklogMock, HabitMock, JournalMock, SyncMock } from './HomeMockups.jsx'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useInstancesForDate } from '../../hooks/useInstancesForDate.js'
-import { LEGAL } from '../legal/legalInfo.js'
+import { SiteFooter } from '../layout/SiteFooter.jsx'
 import { todayStr } from '../../utils/dateUtils.js'
 
 const SECTIONS = [
@@ -169,19 +169,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <footer className="lp-footer">
-          <span>
-            © {new Date().getFullYear()} {LEGAL.operator} ·{' '}
-            <a href={LEGAL.website} target="_blank" rel="noopener noreferrer">{LEGAL.websiteLabel}</a>
-          </span>
-          <nav aria-label="Legal">
-            <a href={LEGAL.repo} target="_blank" rel="noopener noreferrer" title="View the source code on GitHub">
-              Source code
-            </a>
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/terms">Terms</Link>
-          </nav>
-        </footer>
+        <SiteFooter />
       </div>
     </div>
   )
