@@ -43,6 +43,24 @@ export function TopBar({ date, mode = 'day' }) {
         journal.screenTimeMinutes != null)
   )
 
+  const hasProfile = firebaseEnabled && authReady
+  // Something the user should notice shows as a dot on the profile button.
+  const attention = user && needsUnlock ? 'locked' : user && ownerMismatch ? 'warn' : null
+  const themeItem = (close) => (
+    <button
+      type="button"
+      role="menuitem"
+      className="topbar-menu-item"
+      onClick={() => {
+        close()
+        toggleTheme()
+      }}
+    >
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+      {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+    </button>
+  )
+
   return (
     <header className="top-bar">
       <div className="top-bar-left">{date && <DayNavControls date={date} mode={mode} />}</div>
@@ -106,65 +124,82 @@ export function TopBar({ date, mode = 'day' }) {
                 <Icon name="categories" size={18} />
                 Categories &amp; groups
               </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="topbar-menu-item"
-                onClick={() => {
-                  close()
-                  toggleTheme()
-                }}
-              >
-                <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
-                {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              </button>
+              {!hasProfile && themeItem(close)}
             </>
           )}
         </TopBarMenu>
 
-        {firebaseEnabled && authReady && (
+        {hasProfile && (
           <div className="account-controls">
-            {!user && (
-              <button className="account-chip" onClick={() => openModal('auth')}>
-                Sign in
-              </button>
-            )}
-            {user && needsUnlock && (
-              <button className="account-chip account-locked" onClick={() => openModal('unlock')} aria-label="Unlock cloud sync">
-                <Icon name="lock" size={14} /> Unlock sync
-              </button>
-            )}
-            {user && !needsUnlock && ownerMismatch && (
-              <button
-                className="account-chip account-warn"
-                onClick={() => openModal('syncMismatch')}
-                aria-label="This device also has local data that isn't synced to this account"
-                title="Showing this account's cloud data. This device also has local data that isn't synced here."
-              >
-                <Icon name="alert" size={14} /> Cloud only
-              </button>
-            )}
-            {user && !needsUnlock && !ownerMismatch && (
-              <TopBarMenu
-                label="Account"
-                title={syncing ? 'Syncing…' : user.email}
-                triggerClassName="account-avatar"
-                trigger={
-                  syncing ? (
-                    <span className="btn-spinner" aria-label="Syncing" />
-                  ) : (
-                    (user.email ?? '?').charAt(0).toUpperCase()
-                  )
-                }
-              >
-                {(close) => (
-                  <>
+            <TopBarMenu
+              label="Profile"
+              title={user ? (syncing ? 'Syncing…' : user.email) : 'Profile'}
+              triggerClassName={`account-avatar${attention ? ` account-avatar-${attention}` : ''}`}
+              trigger={
+                user && syncing ? (
+                  <span className="btn-spinner" aria-label="Syncing" />
+                ) : user ? (
+                  (user.email ?? '?').charAt(0).toUpperCase()
+                ) : (
+                  <Icon name="user" size={17} />
+                )
+              }
+            >
+              {(close) => (
+                <>
+                  {user && (
                     <div className="topbar-menu-header">
                       <span className="topbar-menu-email">{user.email}</span>
                       <span className="topbar-menu-status">
-                        <Icon name="cloud" size={13} /> {syncing ? 'Syncing…' : 'Synced'}
+                        <Icon name="cloud" size={13} />{' '}
+                        {needsUnlock ? 'Locked' : syncing ? 'Syncing…' : ownerMismatch ? 'Cloud only' : 'Synced'}
                       </span>
                     </div>
+                  )}
+                  {!user && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="topbar-menu-item"
+                      onClick={() => {
+                        close()
+                        openModal('auth')
+                      }}
+                    >
+                      <Icon name="user" size={18} />
+                      Sign in
+                    </button>
+                  )}
+                  {user && needsUnlock && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="topbar-menu-item topbar-menu-item-danger"
+                      onClick={() => {
+                        close()
+                        openModal('unlock')
+                      }}
+                    >
+                      <Icon name="lock" size={18} />
+                      Unlock sync
+                    </button>
+                  )}
+                  {user && !needsUnlock && ownerMismatch && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="topbar-menu-item topbar-menu-item-warn"
+                      title="Showing this account's cloud data. This device also has local data that isn't synced here."
+                      onClick={() => {
+                        close()
+                        openModal('syncMismatch')
+                      }}
+                    >
+                      <Icon name="alert" size={18} />
+                      This device has unsynced data
+                    </button>
+                  )}
+                  {user && !needsUnlock && !ownerMismatch && (
                     <button
                       type="button"
                       role="menuitem"
@@ -176,8 +211,12 @@ export function TopBar({ date, mode = 'day' }) {
                         resync()
                       }}
                     >
+                      <Icon name="cloud" size={18} />
                       Resync now
                     </button>
+                  )}
+                  {themeItem(close)}
+                  {user && (
                     <button
                       type="button"
                       role="menuitem"
@@ -189,10 +228,10 @@ export function TopBar({ date, mode = 'day' }) {
                     >
                       Sign out
                     </button>
-                  </>
-                )}
-              </TopBarMenu>
-            )}
+                  )}
+                </>
+              )}
+            </TopBarMenu>
           </div>
         )}
       </div>

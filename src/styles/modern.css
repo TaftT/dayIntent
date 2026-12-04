@@ -1016,3 +1016,77 @@ textarea,
 .account-avatar:hover {
   background: color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
+
+/* Profile button: always a menu; a dot flags a state that needs attention */
+.account-avatar {
+  position: relative;
+}
+
+.account-avatar-locked::after,
+.account-avatar-warn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--color-canvas);
+}
+
+.account-avatar-locked::after {
+  background: var(--color-danger);
+}
+
+.account-avatar-warn::after {
+  background: #f5a524;
+}
+
+.topbar-menu-item-danger,
+.topbar-menu-item-danger svg {
+  color: var(--color-danger);
+}
+
+.topbar-menu-item-warn,
+.topbar-menu-item-warn svg {
+  color: color-mix(in srgb, #d98a00 80%, var(--color-text));
+}
+
+.topbar-menu-item + .topbar-menu-item:last-child:not(:first-child) {
+  margin-top: 0;
+}
+
+/* Keep the icons on the same line as the date. Only on narrow screens, where
+   the two can't fit side by side, the icons move to a row above the date. */
+.top-bar {
+  flex-wrap: nowrap;
+}
+
+.top-bar-left {
+  min-width: 0;
+}
+
+.top-bar .day-heading {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-bar-right {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .top-bar {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .top-bar-right {
+    order: -1;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
