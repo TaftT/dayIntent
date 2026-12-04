@@ -1292,34 +1292,3 @@ textarea,
     height: 34px;
   }
 }
-
-/* ---------- Phone bottom sheets: fill the space that's actually visible ---------- */
-
-@media (max-width: 600px) {
-  .modal-overlay {
-    /* Track the visual viewport (see useVisualViewport) so the sheet sits right
-       above the keyboard instead of leaving a gap or hiding behind it. */
-    inset: auto;
-    left: 0;
-    right: 0;
-    top: var(--vv-top, 0px);
-    height: var(--vv-height, 100dvh);
-    overflow: hidden;
-    padding: 0;
-  }
-
-  .modal-card {
-    max-height: calc(100% - 24px);
-  }
-
-  /* The quick-add form reserves room for its category list; give it back while typing */
-  :root[data-keyboard] .quick-add-form {
-    min-height: 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .quick-add-form {
-    min-height: 230px;
-  }
-}
