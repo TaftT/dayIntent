@@ -88,7 +88,7 @@ export async function saveItem(item, { preserveTimestamp = false } = {}) {
     isAllDay: false,
     isHabit: false,
     archived: false,
-    order: Date.now(),
+    order: nextOrder(),
     syncEnabled: true,
     createdAt: nowIso(),
     ...existing,
@@ -224,6 +224,15 @@ export async function getAllCategories() {
  * @param {{preserveTimestamp?: boolean}} [opts] - see saveItem
  * @returns {Promise<import('./types.js').Category>}
  */
+// Default sort order for new items, categories and groups: the clock, but never equal to or lower
+// than the last one handed out, so two created in the same millisecond keep
+// the order they were created in.
+let lastOrder = 0
+function nextOrder() {
+  lastOrder = Math.max(Date.now(), lastOrder + 1)
+  return lastOrder
+}
+
 export async function saveCategory(category, { preserveTimestamp = false } = {}) {
   const db = await getDb()
   const existing = category.id ? await db.get('categories', category.id) : null
@@ -231,7 +240,7 @@ export async function saveCategory(category, { preserveTimestamp = false } = {})
     id: category.id ?? generateId(),
     name: '',
     color: '#3b6fe0',
-    order: Date.now(),
+    order: nextOrder(),
     createdAt: nowIso(),
     ...existing,
     ...category,
@@ -282,7 +291,7 @@ export async function saveGroup(group, { preserveTimestamp = false } = {}) {
     id: group.id ?? generateId(),
     name: '',
     color: '#3b6fe0',
-    order: Date.now(),
+    order: nextOrder(),
     createdAt: nowIso(),
     ...existing,
     ...group,
