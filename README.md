@@ -85,3 +85,7 @@ src/
 ## Deployment
 
 Hosted on Firebase Hosting (`firebase.json`). `npm run deploy` builds and deploys in one step.
+
+## License
+
+The source is public so you can read it, but it is not open source. Copyright © 2026 Top Edge Dev LLC. All rights reserved. You may view the code and run it locally for personal, non-commercial evaluation. You may not copy, modify, redistribute, host, or reuse it without permission. See [LICENSE](LICENSE) for the full terms.

@@ -1,0 +1,47 @@
+DayIntent Source-Available License (View Only)
+
+Copyright (c) 2026 Top Edge Dev LLC. All rights reserved.
+https://topedgedev.com
+
+This source code is published so that people can read it. It is not open-source
+software. Except for the limited permission below, no rights are granted.
+
+1. What you may do
+   You may view and read this source code, and run it locally, for personal,
+   non-commercial evaluation, learning, and security review.
+
+2. What you may not do
+   Without prior written permission from Top Edge Dev LLC, you may not:
+   a. copy, reproduce, or reuse any part of this code, in source or compiled
+      form, in your own projects, products, or services;
+   b. modify it or create derivative works from it;
+   c. distribute, publish, sublicense, sell, rent, or lend it;
+   d. host it, or run it as a service for yourself or anyone else;
+   e. use it, or anything derived from it, for any commercial purpose;
+   f. use it to train, fine-tune, or evaluate machine-learning models;
+   g. remove or alter this notice or any copyright notice.
+
+3. Names and branding
+   "DayIntent", its logo, icons, and artwork are the property of Top Edge Dev
+   LLC and are not licensed for any use.
+
+4. Third-party software
+   This project depends on third-party packages that remain under their own
+   licenses. This license does not change those licenses.
+
+5. Hosting platform terms
+   If this repository is hosted on a platform whose terms of service give users
+   specific rights over public repositories (for example viewing or forking
+   within that platform), those rights apply as those terms provide. They do
+   not extend to anything this license prohibits outside the platform.
+
+6. No warranty
+   THE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. TOP EDGE DEV LLC IS NOT LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY ARISING FROM OR IN CONNECTION WITH THE CODE OR ITS USE.
+
+7. Termination
+   Any use outside this license ends the permission in section 1
+   automatically.
+
+For permission requests or security reports, contact topedgedev@gmail.com.
