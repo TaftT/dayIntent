@@ -1,6 +1,6 @@
 // Tests database.rules.json against the Firebase emulator. Run from a scratch folder that has
 // @firebase/rules-unit-testing and firebase installed:
-//   firebase emulators:exec --only database --project demo-rules "node database.rules.test.mjs database.rules.json"
+//   firebase emulators:exec --only database --project demo-rules "node database.rules.check.mjs database.rules.json"
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing'
 import { ref, set, update, remove, get } from 'firebase/database'
 import fs from 'fs'
