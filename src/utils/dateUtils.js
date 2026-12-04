@@ -85,6 +85,11 @@ export function formatDayHeading(dateStr) {
   return format(fromDateStr(dateStr), 'EEEE, MMMM d')
 }
 
+/** @param {string} dateStr @returns {string} e.g. 'Thu, Dec 3' */
+export function formatDayHeadingShort(dateStr) {
+  return format(fromDateStr(dateStr), 'EEE, MMM d')
+}
+
 export function isTodayStr(dateStr) {
   return isSameDay(fromDateStr(dateStr), new Date())
 }

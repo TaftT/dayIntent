@@ -3,7 +3,7 @@ import { format, isSameMonth } from 'date-fns'
 import { Modal } from '../shared/Modal.jsx'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useMonthGridDays } from '../../hooks/useMonthGridDays.js'
-import { toDateStr, isTodayStr } from '../../utils/dateUtils.js'
+import { toDateStr, todayStr, isTodayStr } from '../../utils/dateUtils.js'
 
 export function DatePickerModal({ date, onPick }) {
   const closeModal = useAppStore((s) => s.closeModal)
@@ -54,6 +54,14 @@ export function DatePickerModal({ date, onPick }) {
             )
           })}
         </div>
+        <button
+          type="button"
+          className="btn btn-primary mini-calendar-today"
+          onClick={() => goToDate(todayStr())}
+          disabled={date === todayStr()}
+        >
+          Today
+        </button>
       </div>
     </Modal>
   )

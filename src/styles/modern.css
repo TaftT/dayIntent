@@ -1122,3 +1122,33 @@ textarea,
     justify-content: flex-end;
   }
 }
+
+/* ---------- Date heading is the calendar selector ---------- */
+
+.top-bar .day-heading {
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.top-bar .day-heading-today {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.top-bar .day-heading-today:hover {
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.mini-calendar-today {
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  /* the heading spans its own row here, so tint the text, not a full-width bar */
+  .top-bar .day-heading-today,
+  .top-bar .day-heading-today:hover {
+    background: transparent;
+  }
+}
