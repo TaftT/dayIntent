@@ -185,7 +185,7 @@
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.05em;
-  color: var(--color-primary);
+  color: var(--habit-color, var(--color-primary));
 }
 
 .habit-streak span {
@@ -231,11 +231,11 @@
 }
 
 .habit-heat-day.is-completed {
-  background: var(--color-primary);
+  background: var(--habit-color, var(--color-primary));
 }
 
 .habit-heat-day.is-worked_on {
-  background: color-mix(in srgb, var(--color-primary) 50%, var(--color-bg-alt));
+  background: color-mix(in srgb, var(--habit-color, var(--color-primary)) 45%, var(--color-bg-alt));
 }
 
 .habit-heat-day.is-ghost {
@@ -263,7 +263,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--color-primary);
+  background: var(--habit-color, var(--color-primary));
 }
 
 .habit-meter b {
@@ -299,7 +299,7 @@
 
   .habit-heat-day,
   .habit-heat-pad {
-    aspect-ratio: 1.7 / 1;
+    aspect-ratio: 1;
   }
 
   .stats-section {

@@ -9,7 +9,7 @@ import { useCategoryById } from '../../hooks/useCategories.js'
 import { computeHabitStats, getHabitPredecessors, getVisibleHabits, planHabitDayToggle } from '../../utils/habitStats.js'
 import { addDaysStr, todayStr, formatShortDate, fromDateStr } from '../../utils/dateUtils.js'
 import { loadStatsRange, saveStatsRange } from '../../utils/statsRangeStorage.js'
-import { UNCATEGORIZED_COLOR } from '../../utils/colorUtils.js'
+import { UNCATEGORIZED_COLOR, contrastTextColor } from '../../utils/colorUtils.js'
 import { StatsRangeControl } from './StatsRangeControl.jsx'
 import { CategoryTimeSection } from './CategoryTimeSection.jsx'
 import { ScreenTimeSection } from './ScreenTimeSection.jsx'
@@ -18,10 +18,13 @@ import { ScoreSection } from './ScoreSection.jsx'
 import { BackupPanel } from '../backup/BackupPanel.jsx'
 import { RecoveryKeyPanel } from '../auth/RecoveryKeyPanel.jsx'
 
-const STATUS_COLOR = {
-  completed: 'var(--color-primary)',
-  worked_on: '#e0973b',
-  ghost: 'var(--color-ghost)',
+// Day colours follow the habit's category: completed is the full colour, worked
+// on a lighter tint of it, and missed a soft red so it still reads as a miss.
+function statusColor(status, color) {
+  if (status === 'completed') return color
+  if (status === 'worked_on') return `color-mix(in srgb, ${color} 45%, var(--color-bg-alt))`
+  if (status === 'ghost') return 'color-mix(in srgb, var(--color-danger) 28%, var(--color-bg-alt))'
+  return 'var(--color-bg-alt)'
 }
 
 // Recent days as a calendar heat grid: seven columns (Sun-Sat), the first day
@@ -47,7 +50,7 @@ function HabitHeatGrid({ history }) {
 
 // All-time tracking: one calendar grid per month, weekday-aligned, with every
 // day from the first tracked one through today.
-function HabitAllTime({ history, onToggleDay }) {
+function HabitAllTime({ history, color, onToggleDay }) {
   const months = []
   for (const day of history) {
     const key = day.date.slice(0, 7)
@@ -65,9 +68,9 @@ function HabitAllTime({ history, onToggleDay }) {
     <div className="habit-alltime">
       <p className="habit-alltime-hint">Click a day to mark it complete or not complete.</p>
       <div className="habit-alltime-legend">
-        <span><i style={{ background: STATUS_COLOR.completed }} /> Completed</span>
-        <span><i style={{ background: STATUS_COLOR.worked_on }} /> Worked on</span>
-        <span><i style={{ background: STATUS_COLOR.ghost }} /> Missed</span>
+        <span><i style={{ background: statusColor('completed', color) }} /> Completed</span>
+        <span><i style={{ background: statusColor('worked_on', color) }} /> Worked on</span>
+        <span><i style={{ background: statusColor('ghost', color) }} /> Missed</span>
       </div>
       {[...months].reverse().map((m) => (
         <div key={m.key} className="habit-alltime-month">
@@ -76,7 +79,15 @@ function HabitAllTime({ history, onToggleDay }) {
             {Array.from({ length: m.offset }, (_, i) => <span key={`o${i}`} />)}
             {m.days.map((day) => {
               const label = `${formatShortDate(day.date)}${day.status ? `: ${day.status.replace('_', ' ')}` : ''}`
-              const style = { background: day.status ? STATUS_COLOR[day.status] : 'var(--color-bg-alt)' }
+              const style = {
+                background: statusColor(day.status, color),
+                color:
+                  day.status === 'completed'
+                    ? color.startsWith('#')
+                      ? contrastTextColor(color)
+                      : 'var(--color-primary-contrast)'
+                    : undefined,
+              }
               if (!day.instances?.length) {
                 return (
                   <div key={day.date} className="habit-alltime-day" style={style} title={label}>
@@ -107,6 +118,8 @@ function HabitAllTime({ history, onToggleDay }) {
 
 function HabitCard({ item }) {
   const category = useCategoryById(item.categoryId)
+  // No category: use the app accent rather than the pale 'uncategorized' grey, which would barely show.
+  const habitColor = category?.color ?? 'var(--color-primary)'
   const allInstances = useEntityStore((s) => s.allInstances)
   const items = useEntityStore((s) => s.items)
   const updateItem = useEntityStore((s) => s.updateItem)
@@ -131,6 +144,7 @@ function HabitCard({ item }) {
   return (
     <div
       className="habit-card"
+      style={{ '--habit-color': habitColor }}
       role="button"
       tabIndex={0}
       title="See all-time tracking"
@@ -179,7 +193,7 @@ function HabitCard({ item }) {
       {showAllTime && (
         <div onClick={(e) => e.stopPropagation()}>
           <Modal title={`${item.title} — all time`} onClose={() => setShowAllTime(false)}>
-            <HabitAllTime history={stats.allHistory} onToggleDay={toggleDay} />
+            <HabitAllTime history={stats.allHistory} color={habitColor} onToggleDay={toggleDay} />
           </Modal>
         </div>
       )}
