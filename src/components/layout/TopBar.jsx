@@ -10,6 +10,7 @@ import { useJournal } from '../../hooks/useJournal.js'
 import { isRichTextEmpty } from '../../utils/richText.js'
 import { hasTally } from '../../utils/moodTally.js'
 import { useTheme } from '../../hooks/useTheme.js'
+import { TopBarMenu } from './TopBarMenu.jsx'
 
 export function TopBar({ date, mode = 'day' }) {
   const openModal = useAppStore((s) => s.openModal)
@@ -51,80 +52,146 @@ export function TopBar({ date, mode = 'day' }) {
             className={hasJournalEntry ? 'icon-button icon-button-journal-has-entry' : 'icon-button'}
             onClick={toggleJournal}
             aria-label={hasJournalEntry ? 'Journal (entry saved for this day)' : 'Journal'}
+            title="Journal"
           >
             <Icon name="journal" />
           </button>
         )}
-        {wide && !isSecondaryPane && (
-          <button
-            className={splitOpen ? 'icon-button icon-button-on' : 'icon-button'}
-            onClick={() => (splitOpen ? closeSplit() : openSplit(pathname.replace(/^\/week\//, '/day/')))}
-            aria-pressed={splitOpen}
-            aria-label={splitOpen ? 'Close split view' : 'Open split view'}
-            title={splitOpen ? 'Close split view' : 'Open a second page side by side'}
-          >
-            <Icon name="split" />
-          </button>
-        )}
-        {date && (
-          <button className="icon-button" onClick={() => openModal('weather')} aria-label="Weather forecast settings" title="Weather forecast">
-            <Icon name="weather" />
-          </button>
-        )}
-        <button
-          className="icon-button"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-        >
-          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-        </button>
-        <button className="icon-button" onClick={() => openModal('search')} aria-label="Search">
+        <button className="icon-button" onClick={() => openModal('search')} aria-label="Search" title="Search">
           <Icon name="search" />
         </button>
-        <button className="icon-button" onClick={() => openModal('categoryManager')} aria-label="Organize categories and groups">
-          <Icon name="categories" />
-        </button>
+
+        <TopBarMenu label="More" trigger={<Icon name="more" />}>
+          {(close) => (
+            <>
+              {wide && !isSecondaryPane && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="topbar-menu-item"
+                  aria-pressed={splitOpen}
+                  onClick={() => {
+                    close()
+                    if (splitOpen) closeSplit()
+                    else openSplit(pathname.replace(/^\/week\//, '/day/'))
+                  }}
+                >
+                  <Icon name="split" size={18} />
+                  {splitOpen ? 'Close split view' : 'Split view'}
+                </button>
+              )}
+              {date && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="topbar-menu-item"
+                  onClick={() => {
+                    close()
+                    openModal('weather')
+                  }}
+                >
+                  <Icon name="weather" size={18} />
+                  Weather forecast
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                className="topbar-menu-item"
+                onClick={() => {
+                  close()
+                  openModal('categoryManager')
+                }}
+              >
+                <Icon name="categories" size={18} />
+                Categories &amp; groups
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="topbar-menu-item"
+                onClick={() => {
+                  close()
+                  toggleTheme()
+                }}
+              >
+                <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+                {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              </button>
+            </>
+          )}
+        </TopBarMenu>
+
         {firebaseEnabled && authReady && (
           <div className="account-controls">
             {!user && (
-              <button className="icon-button" onClick={() => openModal('auth')} aria-label="Sign in">
+              <button className="account-chip" onClick={() => openModal('auth')}>
                 Sign in
               </button>
             )}
             {user && needsUnlock && (
-              <button className="icon-button account-locked" onClick={() => openModal('unlock')} aria-label="Unlock cloud sync">
-                <Icon name="lock" size={15} /> Unlock sync
+              <button className="account-chip account-locked" onClick={() => openModal('unlock')} aria-label="Unlock cloud sync">
+                <Icon name="lock" size={14} /> Unlock sync
               </button>
             )}
             {user && !needsUnlock && ownerMismatch && (
               <button
-                className="icon-button account-locked"
+                className="account-chip account-warn"
                 onClick={() => openModal('syncMismatch')}
                 aria-label="This device also has local data that isn't synced to this account"
                 title="Showing this account's cloud data. This device also has local data that isn't synced here."
               >
-                <Icon name="alert" size={15} /> Cloud only
+                <Icon name="alert" size={14} /> Cloud only
               </button>
             )}
             {user && !needsUnlock && !ownerMismatch && (
-              <>
-                <span className="account-email" title={syncing ? 'Syncing…' : user.email}>
-                  {syncing ? <span className="btn-spinner" aria-label="Syncing" /> : <Icon name="cloud" size={14} />} {user.email}
-                </span>
-                <button
-                  className="icon-button"
-                  onClick={resync}
-                  disabled={syncing}
-                  aria-label="Resync now"
-                  title="Force a full resync — use this if a change on another device hasn't shown up here"
-                >
-                  ⟳
-                </button>
-                <button className="icon-button" onClick={signOut} aria-label="Sign out">
-                  Sign out
-                </button>
-              </>
+              <TopBarMenu
+                label="Account"
+                title={syncing ? 'Syncing…' : user.email}
+                triggerClassName="account-avatar"
+                trigger={
+                  syncing ? (
+                    <span className="btn-spinner" aria-label="Syncing" />
+                  ) : (
+                    (user.email ?? '?').charAt(0).toUpperCase()
+                  )
+                }
+              >
+                {(close) => (
+                  <>
+                    <div className="topbar-menu-header">
+                      <span className="topbar-menu-email">{user.email}</span>
+                      <span className="topbar-menu-status">
+                        <Icon name="cloud" size={13} /> {syncing ? 'Syncing…' : 'Synced'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="topbar-menu-item"
+                      disabled={syncing}
+                      title="Force a full resync — use this if a change on another device hasn't shown up here"
+                      onClick={() => {
+                        close()
+                        resync()
+                      }}
+                    >
+                      Resync now
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="topbar-menu-item"
+                      onClick={() => {
+                        close()
+                        signOut()
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  </>
+                )}
+              </TopBarMenu>
             )}
           </div>
         )}
