@@ -6,10 +6,10 @@ import { TopBar } from '../layout/TopBar.jsx'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
 import { useCategoryById } from '../../hooks/useCategories.js'
-import { computeHabitStats, getHabitPredecessors, getVisibleHabits } from '../../utils/habitStats.js'
+import { computeHabitStats, getHabitPredecessors, getVisibleHabits, planHabitDayToggle } from '../../utils/habitStats.js'
 import { addDaysStr, todayStr, formatShortDate, fromDateStr } from '../../utils/dateUtils.js'
 import { loadStatsRange, saveStatsRange } from '../../utils/statsRangeStorage.js'
-import { UNCATEGORIZED_COLOR } from '../../utils/colorUtils.js'
+import { UNCATEGORIZED_COLOR, contrastTextColor } from '../../utils/colorUtils.js'
 import { StatsRangeControl } from './StatsRangeControl.jsx'
 import { CategoryTimeSection } from './CategoryTimeSection.jsx'
 import { ScreenTimeSection } from './ScreenTimeSection.jsx'
@@ -18,20 +18,29 @@ import { ScoreSection } from './ScoreSection.jsx'
 import { BackupPanel } from '../backup/BackupPanel.jsx'
 import { RecoveryKeyPanel } from '../auth/RecoveryKeyPanel.jsx'
 
-const STATUS_COLOR = {
-  completed: 'var(--color-primary)',
-  worked_on: '#e0973b',
-  ghost: 'var(--color-ghost)',
+// Day colours follow the habit's category: completed is the full colour, worked
+// on a lighter tint of it, and missed a soft red so it still reads as a miss.
+function statusColor(status, color) {
+  if (status === 'completed') return color
+  if (status === 'worked_on') return `color-mix(in srgb, ${color} 45%, var(--color-bg-alt))`
+  if (status === 'ghost') return 'color-mix(in srgb, var(--color-danger) 28%, var(--color-bg-alt))'
+  return 'var(--color-bg-alt)'
 }
 
-function HabitHistoryStrip({ history }) {
+// Recent days as a calendar heat grid: seven columns (Sun-Sat), the first day
+// placed under its weekday so each column is the same day of the week.
+function HabitHeatGrid({ history }) {
+  if (history.length === 0) return null
+  const offset = fromDateStr(history[0].date).getDay()
   return (
-    <div className="habit-history-strip">
+    <div className="habit-heat" aria-label="Recent days">
+      {Array.from({ length: offset }, (_, i) => (
+        <span key={`o${i}`} className="habit-heat-pad" />
+      ))}
       {history.map((day) => (
-        <div
+        <i
           key={day.date}
-          className="habit-history-dot"
-          style={{ background: day.status ? STATUS_COLOR[day.status] : 'var(--color-bg-alt)' }}
+          className={`habit-heat-day${day.status ? ` is-${day.status}` : ''}`}
           title={`${formatShortDate(day.date)}${day.status ? `: ${day.status.replace('_', ' ')}` : ''}`}
         />
       ))}
@@ -41,7 +50,7 @@ function HabitHistoryStrip({ history }) {
 
 // All-time tracking: one calendar grid per month, weekday-aligned, with every
 // day from the first tracked one through today.
-function HabitAllTime({ history }) {
+function HabitAllTime({ history, color, onToggleDay }) {
   const months = []
   for (const day of history) {
     const key = day.date.slice(0, 7)
@@ -57,26 +66,49 @@ function HabitAllTime({ history }) {
   if (months.length === 0) return <p className="habit-alltime-empty">Nothing tracked yet.</p>
   return (
     <div className="habit-alltime">
+      <p className="habit-alltime-hint">Click a day to mark it complete or not complete.</p>
       <div className="habit-alltime-legend">
-        <span><i style={{ background: STATUS_COLOR.completed }} /> Completed</span>
-        <span><i style={{ background: STATUS_COLOR.worked_on }} /> Worked on</span>
-        <span><i style={{ background: STATUS_COLOR.ghost }} /> Missed</span>
+        <span><i style={{ background: statusColor('completed', color) }} /> Completed</span>
+        <span><i style={{ background: statusColor('worked_on', color) }} /> Worked on</span>
+        <span><i style={{ background: statusColor('ghost', color) }} /> Missed</span>
       </div>
       {[...months].reverse().map((m) => (
         <div key={m.key} className="habit-alltime-month">
           <div className="habit-alltime-month-label">{monthLabel(m.key)}</div>
           <div className="habit-alltime-grid">
             {Array.from({ length: m.offset }, (_, i) => <span key={`o${i}`} />)}
-            {m.days.map((day) => (
-              <div
-                key={day.date}
-                className="habit-alltime-day"
-                style={{ background: day.status ? STATUS_COLOR[day.status] : 'var(--color-bg-alt)' }}
-                title={`${formatShortDate(day.date)}${day.status ? `: ${day.status.replace('_', ' ')}` : ''}`}
-              >
-                {Number(day.date.slice(8))}
-              </div>
-            ))}
+            {m.days.map((day) => {
+              const label = `${formatShortDate(day.date)}${day.status ? `: ${day.status.replace('_', ' ')}` : ''}`
+              const style = {
+                background: statusColor(day.status, color),
+                color:
+                  day.status === 'completed'
+                    ? color.startsWith('#')
+                      ? contrastTextColor(color)
+                      : 'var(--color-primary-contrast)'
+                    : undefined,
+              }
+              if (!day.instances?.length) {
+                return (
+                  <div key={day.date} className="habit-alltime-day" style={style} title={label}>
+                    {Number(day.date.slice(8))}
+                  </div>
+                )
+              }
+              return (
+                <button
+                  key={day.date}
+                  type="button"
+                  className="habit-alltime-day habit-alltime-day-edit"
+                  style={style}
+                  title={`${label} — click to mark ${day.status === 'completed' ? 'not complete' : 'complete'}`}
+                  aria-label={`${label}. Mark ${day.status === 'completed' ? 'not complete' : 'complete'}`}
+                  onClick={() => onToggleDay(day)}
+                >
+                  {Number(day.date.slice(8))}
+                </button>
+              )
+            })}
           </div>
         </div>
       ))}
@@ -86,9 +118,13 @@ function HabitAllTime({ history }) {
 
 function HabitCard({ item }) {
   const category = useCategoryById(item.categoryId)
+  // No category: use the app accent rather than the pale 'uncategorized' grey, which would barely show.
+  const habitColor = category?.color ?? 'var(--color-primary)'
   const allInstances = useEntityStore((s) => s.allInstances)
   const items = useEntityStore((s) => s.items)
   const updateItem = useEntityStore((s) => s.updateItem)
+  const setInstancePercentComplete = useEntityStore((s) => s.setInstancePercentComplete)
+  const refreshAllInstances = useEntityStore((s) => s.refreshAllInstances)
   const deleteFutureSeries = useEntityStore((s) => s.deleteFutureSeries)
   // 'untrack' keeps the recurring item on the calendar and only drops it from
   // this page; 'delete' ends the series after today — past occurrences stay
@@ -97,9 +133,18 @@ function HabitCard({ item }) {
   const [showAllTime, setShowAllTime] = useState(false)
   const stats = computeHabitStats(item, items, allInstances)
 
+  // Clicking a day in the all-time view corrects it (see planHabitDayToggle).
+  const toggleDay = async (day) => {
+    for (const { instanceId, percent } of planHabitDayToggle(day, item.id)) {
+      await setInstancePercentComplete(instanceId, percent)
+    }
+    await refreshAllInstances()
+  }
+
   return (
     <div
       className="habit-card"
+      style={{ '--habit-color': habitColor }}
       role="button"
       tabIndex={0}
       title="See all-time tracking"
@@ -115,25 +160,32 @@ function HabitCard({ item }) {
         <span className="category-dot" style={{ background: category?.color ?? UNCATEGORIZED_COLOR }} />
         <span className="habit-card-title">{item.title}</span>
       </div>
-      <div className="habit-card-stats">
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.currentStreak}</span>
-          <span className="habit-stat-label">Current streak</span>
+      <div className="habit-hero">
+        <div className="habit-streak">
+          <b>{stats.currentStreak}</b>
+          <span>day streak</span>
         </div>
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.longestStreak}</span>
-          <span className="habit-stat-label">Longest streak</span>
-        </div>
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.completionRate}%</span>
-          <span className="habit-stat-label">Completion rate</span>
-        </div>
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.completedCount}/{stats.totalOccurrences}</span>
-          <span className="habit-stat-label">Completed</span>
+        <div className="habit-sub">
+          <div>
+            <b>{stats.longestStreak}</b>
+            <span>Longest streak</span>
+          </div>
+          <div>
+            <b>
+              {stats.completedCount}/{stats.totalOccurrences}
+            </b>
+            <span>Completed</span>
+          </div>
         </div>
       </div>
-      <HabitHistoryStrip history={stats.history} />
+      <HabitHeatGrid history={stats.history} />
+      <div className="habit-meter">
+        <span>Completion</span>
+        <div>
+          <i style={{ width: `${stats.completionRate}%` }} />
+        </div>
+        <b>{stats.completionRate}%</b>
+      </div>
       <div className="habit-card-actions" onClick={(e) => e.stopPropagation()}>
         <Button variant="subtle" onClick={() => setConfirming('untrack')}>Stop tracking</Button>
         <Button variant="subtle" onClick={() => setConfirming('delete')}>Delete</Button>
@@ -141,7 +193,7 @@ function HabitCard({ item }) {
       {showAllTime && (
         <div onClick={(e) => e.stopPropagation()}>
           <Modal title={`${item.title} — all time`} onClose={() => setShowAllTime(false)}>
-            <HabitAllTime history={stats.allHistory} />
+            <HabitAllTime history={stats.allHistory} color={habitColor} onToggleDay={toggleDay} />
           </Modal>
         </div>
       )}
@@ -216,7 +268,7 @@ export function StatsPage() {
         <ScoreSection from={range.from} to={range.to} />
         <MoodSection from={range.from} to={range.to} />
 
-        <section className="stats-section">
+        <section className="stats-section stats-section-habits">
           <div className="stats-section-header">
             <h2>Habits</h2>
           </div>

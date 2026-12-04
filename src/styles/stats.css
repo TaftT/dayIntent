@@ -1,0 +1,343 @@
+/* Stats page: card layout, big numbers, heat-grid habit cards */
+
+.stats-page-content {
+  padding-top: 8px;
+  padding-bottom: 96px;
+}
+
+.stats-page-content h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 4px 0 14px;
+}
+
+/* ---------- Sections become cards ---------- */
+
+.stats-section {
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+
+.stats-section-header h2 {
+  font-size: 1.1rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+
+.stats-section-total {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.stats-section-hint {
+  line-height: 1.5;
+}
+
+/* Range control: one tidy toolbar card */
+.stats-range {
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  gap: 12px 16px;
+}
+
+.stats-range-nav {
+  margin: 0;
+}
+
+/* ---------- Big-number tiles ---------- */
+
+.stat-tile-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.stat-tile {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  gap: 4px;
+}
+
+.stat-tile-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.stat-tile-label {
+  font-size: 0.76rem;
+}
+
+/* ---------- Bars ---------- */
+
+.category-time-list {
+  gap: 12px;
+}
+
+.category-time-extras {
+  border-top: 1px solid var(--color-border);
+}
+
+.category-time-bar-track {
+  height: 14px;
+}
+
+.category-time-bar {
+  min-width: 2.4em;
+}
+
+.category-time-bar-label {
+  font-size: 0.64rem;
+  padding: 0 7px;
+  text-shadow: none;
+}
+
+.category-time-value {
+  font-weight: 650;
+  color: var(--color-text);
+}
+
+.screen-time-strip-bar,
+.screen-time-strip-fill {
+  border-radius: 6px;
+}
+
+/* ---------- Habits ---------- */
+
+.stats-section-habits {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.stats-section-habits .stats-section-header {
+  padding: 0 2px 10px;
+}
+
+.habit-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.habit-card {
+  background: var(--color-bg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'header header'
+    'hero heat'
+    'meter meter'
+    'actions actions';
+  gap: 16px 20px;
+  align-items: center;
+  transition: box-shadow 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.habit-card:hover {
+  box-shadow: var(--shadow-raised);
+  border-color: var(--color-primary-soft);
+}
+
+.habit-card-header {
+  grid-area: header;
+}
+
+.habit-card-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.habit-hero {
+  grid-area: hero;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.habit-streak {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.habit-streak b {
+  font-size: 3.2rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--habit-color, var(--color-primary));
+}
+
+.habit-streak span {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.habit-sub {
+  display: flex;
+  gap: 22px;
+}
+
+.habit-sub div {
+  display: flex;
+  flex-direction: column;
+}
+
+.habit-sub b {
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.habit-sub span {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.habit-heat {
+  grid-area: heat;
+  display: grid;
+  grid-template-columns: repeat(7, 22px);
+  gap: 5px;
+}
+
+.habit-heat-day,
+.habit-heat-pad {
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+
+.habit-heat-day {
+  background: var(--color-bg-alt);
+}
+
+.habit-heat-day.is-completed {
+  background: var(--habit-color, var(--color-primary));
+}
+
+.habit-heat-day.is-worked_on {
+  background: color-mix(in srgb, var(--habit-color, var(--color-primary)) 45%, var(--color-bg-alt));
+}
+
+.habit-heat-day.is-ghost {
+  background: color-mix(in srgb, var(--color-danger) 22%, var(--color-bg-alt));
+}
+
+.habit-meter {
+  grid-area: meter;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.habit-meter > div {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  overflow: hidden;
+}
+
+.habit-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--habit-color, var(--color-primary));
+}
+
+.habit-meter b {
+  color: var(--color-text);
+  min-width: 2.6em;
+  text-align: right;
+}
+
+.habit-card-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 480px) {
+  .habit-card {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'header'
+      'hero'
+      'heat'
+      'meter'
+      'actions';
+  }
+
+  /* fill the card's width instead of leaving a gap on the right */
+  .habit-heat {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  .habit-heat-day,
+  .habit-heat-pad {
+    aspect-ratio: 1;
+  }
+
+  .stats-section {
+    padding: 16px;
+  }
+}
+
+.stats-range-presets {
+  flex-wrap: wrap;
+}
+
+.stats-range-preset {
+  white-space: nowrap;
+}
+
+
+/* All-time view: days you can click to correct */
+.habit-alltime-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+button.habit-alltime-day-edit {
+  color: var(--color-text);
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: transform 0.1s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+button.habit-alltime-day-edit:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+button.habit-alltime-day-edit:active {
+  transform: scale(0.95);
+}
