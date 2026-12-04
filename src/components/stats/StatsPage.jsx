@@ -24,14 +24,20 @@ const STATUS_COLOR = {
   ghost: 'var(--color-ghost)',
 }
 
-function HabitHistoryStrip({ history }) {
+// Recent days as a calendar heat grid: seven columns (Sun-Sat), the first day
+// placed under its weekday so each column is the same day of the week.
+function HabitHeatGrid({ history }) {
+  if (history.length === 0) return null
+  const offset = fromDateStr(history[0].date).getDay()
   return (
-    <div className="habit-history-strip">
+    <div className="habit-heat" aria-label="Recent days">
+      {Array.from({ length: offset }, (_, i) => (
+        <span key={`o${i}`} className="habit-heat-pad" />
+      ))}
       {history.map((day) => (
-        <div
+        <i
           key={day.date}
-          className="habit-history-dot"
-          style={{ background: day.status ? STATUS_COLOR[day.status] : 'var(--color-bg-alt)' }}
+          className={`habit-heat-day${day.status ? ` is-${day.status}` : ''}`}
           title={`${formatShortDate(day.date)}${day.status ? `: ${day.status.replace('_', ' ')}` : ''}`}
         />
       ))}
@@ -115,25 +121,32 @@ function HabitCard({ item }) {
         <span className="category-dot" style={{ background: category?.color ?? UNCATEGORIZED_COLOR }} />
         <span className="habit-card-title">{item.title}</span>
       </div>
-      <div className="habit-card-stats">
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.currentStreak}</span>
-          <span className="habit-stat-label">Current streak</span>
+      <div className="habit-hero">
+        <div className="habit-streak">
+          <b>{stats.currentStreak}</b>
+          <span>day streak</span>
         </div>
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.longestStreak}</span>
-          <span className="habit-stat-label">Longest streak</span>
-        </div>
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.completionRate}%</span>
-          <span className="habit-stat-label">Completion rate</span>
-        </div>
-        <div className="habit-stat">
-          <span className="habit-stat-value">{stats.completedCount}/{stats.totalOccurrences}</span>
-          <span className="habit-stat-label">Completed</span>
+        <div className="habit-sub">
+          <div>
+            <b>{stats.longestStreak}</b>
+            <span>Longest streak</span>
+          </div>
+          <div>
+            <b>
+              {stats.completedCount}/{stats.totalOccurrences}
+            </b>
+            <span>Completed</span>
+          </div>
         </div>
       </div>
-      <HabitHistoryStrip history={stats.history} />
+      <HabitHeatGrid history={stats.history} />
+      <div className="habit-meter">
+        <span>Completion</span>
+        <div>
+          <i style={{ width: `${stats.completionRate}%` }} />
+        </div>
+        <b>{stats.completionRate}%</b>
+      </div>
       <div className="habit-card-actions" onClick={(e) => e.stopPropagation()}>
         <Button variant="subtle" onClick={() => setConfirming('untrack')}>Stop tracking</Button>
         <Button variant="subtle" onClick={() => setConfirming('delete')}>Delete</Button>
@@ -216,7 +229,7 @@ export function StatsPage() {
         <ScoreSection from={range.from} to={range.to} />
         <MoodSection from={range.from} to={range.to} />
 
-        <section className="stats-section">
+        <section className="stats-section stats-section-habits">
           <div className="stats-section-header">
             <h2>Habits</h2>
           </div>

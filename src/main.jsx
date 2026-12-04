@@ -7,6 +7,7 @@ import './styles/global.css'
 import './styles/components.css'
 import './styles/modern.css'
 import './styles/home.css'
+import './styles/stats.css'
 import { applyTheme, getSavedTheme } from './utils/theme.js'
 
 // Sync the browser/system bar colour (theme-color) with the saved or system theme on every load.
