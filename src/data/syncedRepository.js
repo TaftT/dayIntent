@@ -16,8 +16,21 @@ export async function saveItem(itemPartial, opts) {
 }
 
 export async function deleteItem(id) {
+  const before = await raw.getInstancesForItem(id)
   await raw.deleteItem(id)
-  syncEngine.deleteItemRemote(id).catch(() => {})
+  // An item with finalized history is archived locally, not removed, so its
+  // finalized instances survive. Mirror exactly that to the cloud: tombstone
+  // only the instances that were really deleted and push the archived item.
+  // A full remote delete here would wipe the history on every other device.
+  const kept = await raw.getItem(id)
+  if (kept) {
+    syncEngine.pushItem(kept).catch(() => {})
+    for (const inst of before.filter((i) => !i.finalized)) {
+      syncEngine.deleteInstanceRemote(inst.id).catch(() => {})
+    }
+  } else {
+    syncEngine.deleteItemRemote(id).catch(() => {})
+  }
 }
 
 export async function saveInstance(instancePartial, opts) {
