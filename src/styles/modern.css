@@ -876,3 +876,9 @@ textarea,
   border-color: transparent;
   border-radius: var(--radius-md);
 }
+
+/* The journal controls row centres its items; toggle buttons default to flex-start. */
+.journal-view-controls .toggle-btn {
+  align-self: center;
+  margin: 0;
+}
