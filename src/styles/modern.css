@@ -1152,3 +1152,89 @@ textarea,
     background: transparent;
   }
 }
+
+/* Narrow screens, take 2: one row — ‹ date › [Today] … icons — like desktop.
+   Everything is compacted so it fits a ~360px phone; if it still can't, the
+   icons wrap below, right-aligned. */
+@media (max-width: 720px) {
+  .top-bar {
+    gap: 2px 4px;
+    padding: 8px 10px 4px;
+  }
+
+  .top-bar-left {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .day-nav-controls {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .top-bar .day-heading {
+    order: 0;
+    flex: 0 1 auto;
+    font-size: 1.05rem;
+    padding: 2px 8px;
+    min-width: 0;
+  }
+
+  .top-bar .icon-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .top-bar .account-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .top-bar .today-button {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+  }
+
+  .top-bar-right {
+    order: 0;
+    width: auto;
+    margin-left: auto;
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+
+  .top-bar .account-controls {
+    margin-left: 2px;
+  }
+}
+
+.today-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.today-icon {
+  display: none;
+}
+
+/* Very small phones: the Today pill becomes an icon so everything stays on one row */
+@media (max-width: 380px) {
+  .top-bar .today-button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .today-icon {
+    display: block;
+  }
+
+  .today-label {
+    display: none;
+  }
+}
