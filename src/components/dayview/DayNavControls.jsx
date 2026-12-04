@@ -47,6 +47,11 @@ export function DayNavControls({ date, mode = 'day' }) {
           »
         </button>
       )}
+      {!showsToday && (
+        <button className="btn btn-subtle today-button" onClick={() => goTo(todayStr())}>
+          Today
+        </button>
+      )}
       {canUndoMove && (
         <button
           type="button"
