@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<title>DayIntent admin</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --text:#161a2b; --muted:#5d6482; --border:#e2e5f0; --primary:#4f5bd5; --danger:#d03a3a; --ok:#14876f; --warn:#b7791f; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1116; --card:#181b24; --text:#eceef7; --muted:#9aa1bd; --border:#2a2f3f; --primary:#8b95ff; --danger:#ff6b6b; --ok:#3ecfae; --warn:#e8b04a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:1360px; margin:0 auto; padding:24px 20px 60px; }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  h1 { font-size:1.5rem; margin:0; letter-spacing:-.02em; }
+  .badge { padding:2px 10px; border-radius:99px; background:color-mix(in srgb,var(--warn) 18%,transparent); color:var(--warn); font-weight:600; font-size:.78rem; }
+  .spacer { flex:1; }
+  button { font:inherit; cursor:pointer; padding:7px 14px; border-radius:9px; border:1px solid var(--border); background:var(--card); color:var(--text); }
+  button:hover:not(:disabled) { border-color:var(--primary); }
+  button.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+  button.danger { color:var(--danger); border-color:color-mix(in srgb,var(--danger) 45%,var(--border)); }
+  button.danger.solid { background:var(--danger); border-color:var(--danger); color:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  input[type=search], input[type=text], select { font:inherit; padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--card); color:var(--text); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-bottom:14px; }
+  .tile, .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+  .tile b { display:block; font-size:1.65rem; letter-spacing:-.03em; line-height:1.15; }
+  .tile span { color:var(--muted); font-size:.82rem; }
+  .panel { margin-bottom:14px; }
+  .panel h2 { font-size:1rem; margin:0 0 10px; }
+  .bar { height:10px; border-radius:99px; background:var(--bg); overflow:hidden; border:1px solid var(--border); }
+  .bar i { display:block; height:100%; background:var(--primary); min-width:2px; }
+  .muted { color:var(--muted); }
+  .note { color:var(--muted); font-size:.84rem; margin:8px 0 0; }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  th { font-size:.76rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; white-space:nowrap; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.detail td { background:var(--bg); font-size:.84rem; color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  .email { font-weight:600; }
+  .uid { font:12px ui-monospace,Consolas,monospace; color:var(--muted); }
+  .chip { display:inline-block; padding:1px 8px; border-radius:99px; font-size:.74rem; font-weight:600; margin-right:4px; }
+  .chip.ok { background:color-mix(in srgb,var(--ok) 16%,transparent); color:var(--ok); }
+  .chip.warn { background:color-mix(in srgb,var(--warn) 16%,transparent); color:var(--warn); }
+  .chip.bad { background:color-mix(in srgb,var(--danger) 16%,transparent); color:var(--danger); }
+  .minibar { width:90px; height:6px; border-radius:99px; background:var(--bg); overflow:hidden; display:inline-block; vertical-align:middle; margin-left:8px; border:1px solid var(--border); }
+  .minibar i { display:block; height:100%; background:var(--primary); }
+  .actions { text-align:right; min-width:230px; }
+  .actions button { padding:4px 10px; font-size:.82rem; margin:2px 0 2px 4px; }
+  #error { color:var(--danger); margin:8px 0; }
+  dialog { border:1px solid var(--border); border-radius:16px; background:var(--card); color:var(--text); padding:22px; max-width:480px; width:calc(100% - 32px); }
+  dialog::backdrop { background:rgba(0,0,0,.5); }
+  dialog h3 { margin:0 0 8px; }
+  dialog input[type=text] { width:100%; margin:10px 0; }
+  .row { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>DayIntent admin</h1>
+    <span id="project" class="muted"></span>
+    <span id="demo" class="badge" hidden>DEMO – fake data</span>
+    <span class="spacer"></span>
+    <span id="stamp" class="muted"></span>
+    <button class="primary" id="refresh">Refresh</button>
+  </header>
+  <div id="error"></div>
+  <section class="tiles" id="tiles"></section>
+
+  <section class="panel">
+    <h2>Database storage</h2>
+    <div class="bar"><i id="quotaBar" style="width:0"></i></div>
+    <p class="note" id="quotaText"></p>
+    <p class="note">User data is end-to-end encrypted: this dashboard shows counts, sizes and account details only, never content. Refreshing reads every user's synced data, which counts toward your database download quota.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Users</h2>
+    <div class="toolbar">
+      <input type="search" id="filter" placeholder="Search email or id" />
+      <select id="sort">
+        <option value="storage">Sort: most storage</option>
+        <option value="recent">Sort: last sign-in</option>
+        <option value="created">Sort: newest</option>
+        <option value="email">Sort: email</option>
+      </select>
+    </div>
+    <div class="scroll"><table id="users"></table></div>
+  </section>
+
+  <section class="panel" id="orphanPanel" hidden>
+    <h2>Data with no account</h2>
+    <p class="note" style="margin-top:0">Cloud data left behind with no matching sign-in. Safe to remove if you don't recognise it.</p>
+    <div class="scroll"><table id="orphans"></table></div>
+  </section>
+</main>
+
+<dialog id="confirm">
+  <h3 id="cTitle"></h3>
+  <p id="cBody"></p>
+  <p class="muted" id="cHint"></p>
+  <input type="text" id="cInput" autocomplete="off" />
+  <div id="cError" style="color:var(--danger)"></div>
+  <div class="row">
+    <button id="cCancel">Cancel</button>
+    <button class="danger solid" id="cGo" disabled>Delete permanently</button>
+  </div>
+</dialog>
+
+<script>
+const params = new URLSearchParams(location.search)
+const TOKEN = params.get('token') || sessionStorage.getItem('adminToken') || ''
+if (params.get('token')) { sessionStorage.setItem('adminToken', TOKEN); history.replaceState(null, '', location.pathname) }
+
+let state = null
+const $ = (id) => document.getElementById(id)
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') n.className = v
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v)
+    else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v)
+  }
+  for (const kid of kids.flat()) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)))
+  return n
+}
+const api = async (path, body) => {
+  const res = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Admin-Token': TOKEN, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`)
+  return json
+}
+const fmtBytes = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(2)} MB` : `${(n / 1073741824).toFixed(2)} GB`
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'
+const ago = (iso) => { if (!iso) return 'never'; const d = Math.floor((Date.now() - Date.parse(iso)) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago` }
+
+function renderTiles(t) {
+  const items = [
+    [t.users, 'Users'], [t.active7, 'Active (7 days)'], [t.active30, 'Active (30 days)'], [t.new7, 'New (7 days)'], [t.new30, 'New (30 days)'],
+    [t.verified, 'Email verified'], [t.withData, 'With synced data'], [t.withRecoveryKey, 'Set up a recovery key'], [t.disabled, 'Disabled'],
+    [t.orphans, 'Data, no account'], [fmtBytes(t.bytes), 'Total stored'], [t.records.toLocaleString(), 'Synced records'],
+  ]
+  $('tiles').replaceChildren(...items.map(([v, l]) => el('div', { class: 'tile' }, el('b', {}, v), el('span', {}, l))))
+}
+
+function dataCells(u, maxBytes) {
+  const d = u.data
+  return [
+    el('td', { class: 'num' }, d.records.toLocaleString()),
+    el('td', { class: 'num' }, fmtBytes(d.bytes), el('span', { class: 'minibar' }, el('i', { style: `width:${maxBytes ? Math.max(2, (d.bytes / maxBytes) * 100) : 0}%` }))),
+    el('td', {}, d.lastActivity ? ago(d.lastActivity) : '—'),
+  ]
+}
+
+const detailText = (d) => `Items ${d.counts.items} · Occurrences ${d.counts.instances} · Journal days ${d.counts.journals} · Categories ${d.counts.categories} · Groups ${d.counts.groups} · Weather days ${d.counts.weatherDays} · Delete markers ${d.counts.deletedItems + d.counts.deletedInstances} · Recovery key: ${d.hasRecoveryKey ? 'yes' : 'no'}`
+
+function renderUsers() {
+  const q = $('filter').value.trim().toLowerCase()
+  const sort = $('sort').value
+  let rows = state.users.filter((u) => !q || (u.email || '').toLowerCase().includes(q) || u.uid.toLowerCase().includes(q))
+  const by = { storage: (a, b) => b.data.bytes - a.data.bytes, recent: (a, b) => (b.lastSignIn || '').localeCompare(a.lastSignIn || ''), created: (a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''), email: (a, b) => (a.email || '').localeCompare(b.email || '') }
+  rows = rows.sort(by[sort])
+  const maxBytes = Math.max(0, ...state.users.map((u) => u.data.bytes))
+  const head = el('tr', {}, ...['User', 'Status', 'Created', 'Last sign-in'].map((h) => el('th', {}, h)), el('th', { class: 'num' }, 'Records'), el('th', { class: 'num' }, 'Storage'), el('th', {}, 'Last sync activity'), el('th', {}, ''))
+  const body = rows.flatMap((u) => {
+    const detail = el('tr', { class: 'detail', hidden: true }, el('td', { colspan: 8 }, detailText(u.data)))
+    const main = el('tr', {},
+      el('td', {}, el('div', { class: 'email' }, u.email || '(no email)'), el('div', { class: 'uid' }, u.uid)),
+      el('td', {}, el('span', { class: `chip ${u.emailVerified ? 'ok' : 'warn'}` }, u.emailVerified ? 'verified' : 'unverified'), u.disabled ? el('span', { class: 'chip bad' }, 'disabled') : ''),
+      el('td', {}, fmtDate(u.createdAt)),
+      el('td', {}, ago(u.lastSignIn)),
+      ...dataCells(u, maxBytes),
+      el('td', { class: 'actions' },
+        el('button', { onclick: () => { detail.hidden = !detail.hidden } }, 'Details'),
+        el('button', { onclick: () => toggleDisabled(u) }, u.disabled ? 'Enable' : 'Disable'),
+        el('button', { class: 'danger', onclick: () => askDelete(u, 'data') }, 'Delete data'),
+        el('button', { class: 'danger', onclick: () => askDelete(u, 'account') }, 'Delete account')),
+    )
+    return [main, detail]
+  })
+  $('users').replaceChildren(head, ...(body.length ? body : [el('tr', {}, el('td', { colspan: 8, class: 'muted' }, 'No users match.'))]))
+}
+
+function renderOrphans() {
+  $('orphanPanel').hidden = state.orphans.length === 0
+  const maxBytes = Math.max(0, ...state.orphans.map((u) => u.data.bytes))
+  $('orphans').replaceChildren(
+    el('tr', {}, el('th', {}, 'User id'), el('th', { class: 'num' }, 'Records'), el('th', { class: 'num' }, 'Storage'), el('th', {}, 'Last sync activity'), el('th', {}, '')),
+    ...state.orphans.map((u) => el('tr', {}, el('td', { class: 'uid' }, u.uid), ...dataCells(u, maxBytes), el('td', { class: 'actions' }, el('button', { class: 'danger', onclick: () => askDelete(u, 'data') }, 'Delete data')))),
+  )
+}
+
+async function load() {
+  $('error').textContent = ''
+  $('refresh').disabled = true
+  $('refresh').textContent = 'Loading…'
+  try {
+    state = await api('/api/overview')
+    $('project').textContent = state.project
+    $('demo').hidden = !state.demo
+    $('stamp').textContent = `Updated ${new Date(state.generatedAt).toLocaleTimeString()}`
+    renderTiles(state.totals)
+    const pct = (state.totals.bytes / state.quotaBytes) * 100
+    $('quotaBar').style.width = `${Math.min(100, Math.max(0.3, pct))}%`
+    $('quotaText').textContent = `${fmtBytes(state.totals.bytes)} of ${fmtBytes(state.quotaBytes)} (${pct < 0.01 ? '<0.01' : pct.toFixed(2)}% of the free-plan database storage limit, shown for scale)`
+    renderUsers()
+    renderOrphans()
+  } catch (err) {
+    $('error').textContent = err.message
+  } finally {
+    $('refresh').disabled = false
+    $('refresh').textContent = 'Refresh'
+  }
+}
+
+async function toggleDisabled(u) {
+  try { await api('/api/users/disable', { uid: u.uid, disabled: !u.disabled }); await load() } catch (err) { $('error').textContent = err.message }
+}
+
+let pending = null
+function askDelete(u, mode) {
+  pending = { uid: u.uid, mode, expected: (u.email || u.uid) }
+  const label = u.email || u.uid
+  $('cTitle').textContent = mode === 'account' ? 'Delete account and data' : 'Delete synced data'
+  $('cBody').textContent = mode === 'account'
+    ? `This permanently deletes the sign-in for ${label} and all of their cloud data (${fmtBytes(u.data.bytes)}). It cannot be undone.`
+    : `This permanently deletes all cloud data stored for ${label} (${fmtBytes(u.data.bytes)}). ${u.email ? 'Their sign-in is kept, and the data on their devices is untouched.' : ''} It cannot be undone.`
+  $('cHint').textContent = `Type ${u.email || 'the user id'} to confirm:`
+  $('cInput').value = ''
+  $('cError').textContent = ''
+  $('cGo').disabled = true
+  $('confirm').showModal()
+  $('cInput').focus()
+}
+$('cInput').addEventListener('input', () => { $('cGo').disabled = $('cInput').value.trim().toLowerCase() !== pending.expected.toLowerCase() })
+$('cCancel').addEventListener('click', () => $('confirm').close())
+$('cGo').addEventListener('click', async () => {
+  $('cGo').disabled = true
+  try {
+    await api('/api/users/delete', { uid: pending.uid, mode: pending.mode, confirm: $('cInput').value })
+    $('confirm').close()
+    await load()
+  } catch (err) {
+    $('cError').textContent = err.message
+    $('cGo').disabled = false
+  }
+})
+$('refresh').addEventListener('click', load)
+$('filter').addEventListener('input', () => state && renderUsers())
+$('sort').addEventListener('change', () => state && renderUsers())
+load()
+</script>
+</body>
+</html>

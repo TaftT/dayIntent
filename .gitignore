@@ -13,3 +13,8 @@ timelapse*.mp4
 # Private planning notes
 LAUNCH_READINESS_REVIEW.md
 DAY_VERSIONS_PLAN.md
+
+# Admin dashboard credentials and logs - never commit these
+admin/serviceAccount*.json
+*-firebase-adminsdk-*.json
+admin/audit.log
