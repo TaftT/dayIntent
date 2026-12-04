@@ -9,6 +9,7 @@ import { useIsWide } from '../../hooks/useIsWide.js'
 import { useJournal } from '../../hooks/useJournal.js'
 import { isRichTextEmpty } from '../../utils/richText.js'
 import { hasTally } from '../../utils/moodTally.js'
+import { useTheme } from '../../hooks/useTheme.js'
 
 export function TopBar({ date, mode = 'day' }) {
   const openModal = useAppStore((s) => s.openModal)
@@ -19,6 +20,7 @@ export function TopBar({ date, mode = 'day' }) {
   const isSecondaryPane = usePane()?.id === 'secondary'
   const wide = useIsWide()
   const toggleJournal = useAppStore((s) => s.toggleJournal)
+  const { theme, toggle: toggleTheme } = useTheme()
   const authReady = useAuthStore((s) => s.ready)
   const user = useAuthStore((s) => s.user)
   const needsUnlock = useAuthStore((s) => s.needsUnlock)
@@ -69,6 +71,14 @@ export function TopBar({ date, mode = 'day' }) {
             <Icon name="weather" />
           </button>
         )}
+        <button
+          className="icon-button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+        </button>
         <button className="icon-button" onClick={() => openModal('search')} aria-label="Search">
           <Icon name="search" />
         </button>

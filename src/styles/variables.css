@@ -5,6 +5,7 @@
   --color-canvas: #f6f7fb;
   --color-surface-glass: rgba(255, 255, 255, 0.78);
   --color-border: #e8eaf0;
+  --color-border-strong: #d2d7e2;
   --color-text: #14161c;
   --color-text-muted: #6a7080;
   --color-primary: #4f6df5;
@@ -31,13 +32,39 @@
     Inter, Roboto, Helvetica, Arial, sans-serif;
 }
 
+:root {
+  color-scheme: light;
+}
+
+/* Dark: picked explicitly (data-theme="dark"), or by the system when nothing
+   is picked (no data-theme). data-theme="light" always stays light. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #181a21;
+  --color-bg-alt: #22252e;
+  --color-canvas: #0f1116;
+  --color-surface-glass: rgba(24, 26, 33, 0.78);
+  --color-border: #2a2d38;
+  --color-border-strong: #3b4050;
+  --color-text: #eef0f5;
+  --color-text-muted: #9097a8;
+  --color-primary: #7b92ff;
+  --color-primary-soft: rgba(123, 146, 255, 0.16);
+  --color-primary-contrast: #0b1020;
+  --color-ghost: #4a4f5c;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-raised: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
+    color-scheme: dark;
     --color-bg: #181a21;
     --color-bg-alt: #22252e;
     --color-canvas: #0f1116;
     --color-surface-glass: rgba(24, 26, 33, 0.78);
     --color-border: #2a2d38;
+    --color-border-strong: #3b4050;
     --color-text: #eef0f5;
     --color-text-muted: #9097a8;
     --color-primary: #7b92ff;
