@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { TopBar } from '../layout/TopBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { BackupPanel } from '../backup/BackupPanel.jsx'
+import { ClearDevicePanel } from '../backup/ClearDevicePanel.jsx'
 import { RecoveryKeyPanel } from '../auth/RecoveryKeyPanel.jsx'
 import { AccountSecurityPanel, DeleteAccountPanel } from '../auth/AccountSecurityPanel.jsx'
 import { useEntityStore } from '../../store/useEntityStore.js'
@@ -217,6 +218,7 @@ export function ProfilePage() {
         {/* Backup and recovery (moved here from Stats) */}
         <BackupPanel />
         <RecoveryKeyPanel />
+        <ClearDevicePanel />
         <DeleteAccountPanel />
       </div>
     </div>

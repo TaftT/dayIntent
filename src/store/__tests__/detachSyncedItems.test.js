@@ -28,3 +28,19 @@ describe('detachSyncedItems', () => {
     expect(await repo.getItem(synced.id)).toBeTruthy()
   })
 })
+
+describe('clearAllLocalData', () => {
+  it('empties every store on the device', async () => {
+    const item = await repo.saveItem({ title: 'A', syncEnabled: true })
+    await repo.saveInstance({ itemId: item.id, date: '2026-09-08' })
+    await repo.saveJournal({ date: '2026-09-08', content: '<p>hi</p>' })
+    await repo.saveCategory({ name: 'Health', color: '#fff' })
+
+    await repo.clearAllLocalData()
+
+    expect(await repo.getAllItems()).toHaveLength(0)
+    expect(await repo.getAllInstances()).toHaveLength(0)
+    expect(await repo.getAllJournals()).toHaveLength(0)
+    expect(await repo.getAllCategories()).toHaveLength(0)
+  })
+})

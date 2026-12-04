@@ -180,6 +180,18 @@ export async function purgeSyncedItems() {
 }
 
 /**
+ * Empties every store on this device. Goes straight to IndexedDB (never the synced
+ * wrapper), so nothing is pushed to the cloud and no delete is recorded there.
+ */
+export async function clearAllLocalData() {
+  const db = await getDb()
+  const names = [...db.objectStoreNames]
+  const tx = db.transaction(names, 'readwrite')
+  for (const name of names) await tx.objectStore(name).clear()
+  await tx.done
+}
+
+/**
  * Turns every synced item into a local-only one, keeping its updatedAt. Used when
  * the account is deleted: the cloud copy is gone, but the user keeps their data here.
  */

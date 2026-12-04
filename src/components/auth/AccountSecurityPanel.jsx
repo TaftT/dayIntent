@@ -22,30 +22,30 @@ function useSignedInUnlocked() {
   return { user, unlocked }
 }
 
-/** Email verification status. */
+/** Email verification status. Re-checks by itself whenever you come back to this tab. */
 function EmailVerification() {
   const [verified, setVerified] = useState(() => auth?.currentUser?.emailVerified ?? null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const check = async () => {
-    try {
-      setBusy(true)
-      const ok = await refreshEmailVerified()
-      setVerified(ok)
-      setMessage(ok ? '' : 'Not verified yet. Open the link in the email we sent, then check again.')
-    } catch (err) {
-      setMessage(accountError(err))
-    } finally {
-      setBusy(false)
+  useEffect(() => {
+    if (verified) return undefined
+    const check = () => refreshEmailVerified().then(setVerified).catch(() => {})
+    check()
+    const onVisible = () => document.visibilityState === 'visible' && check()
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', check)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', check)
     }
-  }
+  }, [verified])
 
   const send = async () => {
     try {
       setBusy(true)
       await sendVerificationEmail()
-      setMessage('Verification email sent. Check your inbox (and spam).')
+      setMessage('Verification email sent. Open the link in it, then come back here. This page updates by itself.')
     } catch (err) {
       setMessage(accountError(err))
     } finally {
@@ -63,9 +63,6 @@ function EmailVerification() {
       <div className="backup-actions">
         <Button variant="primary" onClick={send} disabled={busy}>
           Send verification email
-        </Button>
-        <Button variant="subtle" onClick={check} disabled={busy}>
-          I’ve verified it
         </Button>
       </div>
       {message && <p className="stats-section-hint" role="status">{message}</p>}

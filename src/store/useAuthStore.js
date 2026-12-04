@@ -15,6 +15,12 @@ import { useEntityStore } from './useEntityStore.js'
 // password" prompt.
 let listenerAttached = false
 
+async function refreshEntities() {
+  const e = useEntityStore.getState()
+  await Promise.all([e.refreshCategories(), e.refreshGroups(), e.refreshItems(), e.refreshAllInstances(), e.refreshAllJournals()])
+  await e.reloadLoadedDates()
+}
+
 export const useAuthStore = create((set, get) => ({
   ready: false, // true once the initial Firebase auth state has resolved
   user: null, // { uid, email } | null
@@ -241,6 +247,25 @@ export const useAuthStore = create((set, get) => ({
     await entities.refreshItems()
     await entities.refreshAllInstances()
     await entities.reloadLoadedDates()
+  },
+
+  // Wipes everything stored on this device. Nothing is deleted in the cloud (the
+  // wipe bypasses the sync layer). If sync is unlocked, the synced data is pulled
+  // straight back down; otherwise it returns after the next unlock or sign-in.
+  clearDeviceData: async () => {
+    const { user, masterKey } = get()
+    syncEngine.stop()
+    try {
+      await repo.clearAllLocalData()
+      syncEngine.clearLocalDataOwner()
+    } finally {
+      useEntityStore.setState({ instancesByDate: {}, journalsByDate: {} })
+      await refreshEntities()
+    }
+    if (user && masterKey) {
+      await get()._completeSignIn(user.uid, user.email, masterKey)
+      await refreshEntities()
+    }
   },
 
   resetPassword: (email) => fbAuth.resetPassword(email),
