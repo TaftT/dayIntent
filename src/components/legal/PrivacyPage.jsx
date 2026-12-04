@@ -25,7 +25,7 @@ export function PrivacyPage() {
 
       <h2>Who is responsible</h2>
       <p>
-        DayIntent is run by {orPlaceholder(LEGAL.operator, 'operator name')}. Questions or requests about your data:{' '}
+        DayIntent is a product of {orPlaceholder(LEGAL.operator, 'operator name')} (<a href={LEGAL.website} target="_blank" rel="noopener noreferrer">{LEGAL.websiteLabel}</a>). Questions or requests about your data:{' '}
         {orPlaceholder(LEGAL.contactEmail, 'contact email')}.
       </p>
 

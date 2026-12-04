@@ -15,6 +15,10 @@ export function LegalPage({ title, children }) {
           <p className="legal-nav">
             <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of use</Link> · <Link to="/">Home</Link>
           </p>
+          <p className="legal-nav">
+            © {new Date().getFullYear()} {LEGAL.operator} · DayIntent is a product of{' '}
+            <a href={LEGAL.website} target="_blank" rel="noopener noreferrer">{LEGAL.websiteLabel}</a>
+          </p>
         </article>
       </div>
     </div>
