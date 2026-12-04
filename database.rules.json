@@ -3,7 +3,211 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "auth != null && auth.uid === $uid",
+        "items": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.hasChildren(['updatedAt','wrappedKey','keyIv','ciphertext','iv'])",
+            "updatedAt": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "wrappedKey": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "keyIv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "ciphertext": {
+              ".validate": "newData.isString() && newData.val().length <= 1000000"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "instances": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.hasChildren(['updatedAt','wrappedKey','keyIv','ciphertext','iv'])",
+            "updatedAt": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "wrappedKey": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "keyIv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "ciphertext": {
+              ".validate": "newData.isString() && newData.val().length <= 1000000"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "itemId": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "categories": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.hasChildren(['updatedAt','wrappedKey','keyIv','ciphertext','iv'])",
+            "updatedAt": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "wrappedKey": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "keyIv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "ciphertext": {
+              ".validate": "newData.isString() && newData.val().length <= 1000000"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "groups": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.hasChildren(['updatedAt','wrappedKey','keyIv','ciphertext','iv'])",
+            "updatedAt": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "wrappedKey": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "keyIv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "ciphertext": {
+              ".validate": "newData.isString() && newData.val().length <= 1000000"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "journals": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.hasChildren(['updatedAt','wrappedKey','keyIv','ciphertext','iv'])",
+            "updatedAt": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "wrappedKey": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "keyIv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "ciphertext": {
+              ".validate": "newData.isString() && newData.val().length <= 1000000"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "weatherDays": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.hasChildren(['updatedAt','wrappedKey','keyIv','ciphertext','iv'])",
+            "updatedAt": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "wrappedKey": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "keyIv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "ciphertext": {
+              ".validate": "newData.isString() && newData.val().length <= 1000000"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "deletedItems": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.isString() && newData.val().length <= 40"
+          }
+        },
+        "deletedInstances": {
+          "$id": {
+            ".validate": "$id.length <= 128 && newData.isString() && newData.val().length <= 40"
+          }
+        },
+        "meta": {
+          "salt": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "verifier": {
+            ".validate": "newData.hasChildren(['wrappedKey','keyIv','ciphertext','iv'])",
+            "wrappedKey": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "keyIv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "ciphertext": {
+              ".validate": "newData.isString() && newData.val().length <= 1000000"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "recovery": {
+            ".validate": "newData.hasChildren(['wrapped','iv'])",
+            "wrapped": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "keyWrap": {
+            ".validate": "newData.hasChildren(['wrapped','iv'])",
+            "wrapped": {
+              ".validate": "newData.isString() && newData.val().length <= 256"
+            },
+            "iv": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "$other": {
