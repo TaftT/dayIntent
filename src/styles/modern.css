@@ -333,18 +333,14 @@ textarea:focus-visible,
 }
 
 @media (max-width: 600px) {
-  /* Modals become bottom sheets on phones */
+  /* Modals stay regular centred cards on phones (no bottom sheet), just with
+     tighter margins so they use the width. */
   .modal-overlay {
-    align-items: flex-end;
-    padding: 0;
+    padding: 16px 10px;
   }
 
   .modal-card {
-    max-width: none !important;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    max-height: 92vh;
-    animation: modern-sheet-in 0.26s var(--ease);
+    max-height: calc(100dvh - 32px);
   }
 }
 
@@ -384,11 +380,6 @@ textarea:focus-visible,
 @keyframes modern-pop-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
   to { opacity: 1; transform: none; }
-}
-
-@keyframes modern-sheet-in {
-  from { transform: translateY(40px); opacity: 0.6; }
-  to { transform: none; opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
