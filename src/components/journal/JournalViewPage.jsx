@@ -69,11 +69,32 @@ export function JournalViewPage() {
 
   const printable = useMemo(() => entries.filter(hasPrintableContent), [entries])
 
-  // Land on the newest entry whenever the page opens or the range changes.
+  // Arriving from search: show that day's month, then scroll to and flash it.
+  const focusDate = useAppStore((s) => s.journalFocusDate)
+  const setFocusDate = useAppStore((s) => s.setJournalFocusDate)
+  useLayoutEffect(() => {
+    if (focusDate && (focusDate < range.from || focusDate > range.to)) {
+      setRange(monthRangeOf(fromDateStr(focusDate)))
+    }
+  }, [focusDate, range])
+
+  // Land on the newest entry whenever the page opens or the range changes —
+  // unless search sent us to a specific day.
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [range, entries.length])
+    if (!el) return
+    const target = focusDate && el.querySelector(`[data-date="${focusDate}"]`)
+    if (target) {
+      target.scrollIntoView({ block: 'start' })
+      target.classList.add('highlight-flash')
+      const t = setTimeout(() => {
+        target.classList.remove('highlight-flash')
+        setFocusDate(null)
+      }, 3000)
+      return () => clearTimeout(t)
+    }
+    if (!focusDate) el.scrollTop = el.scrollHeight
+  }, [range, entries.length, focusDate, setFocusDate])
 
   const stepMonth = (n) => setRange(monthRangeOf(addMonths(fromDateStr(range.from), n)))
   const thisMonth = monthRangeOf(new Date())
@@ -135,7 +156,7 @@ export function JournalViewPage() {
           <p className="journal-view-empty">No journal entries in this range.</p>
         ) : (
           entries.map((j) => (
-            <article key={j.date} className={`journal-view-entry ${j.hiddenFromView ? 'hidden-entry' : ''}`}>
+            <article key={j.date} data-date={j.date} className={`journal-view-entry ${j.hiddenFromView ? 'hidden-entry' : ''}`}>
               <header className="journal-view-entry-header">
                 <a
                   href={`/day/${j.date}`}
