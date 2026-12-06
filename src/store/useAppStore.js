@@ -99,6 +99,10 @@ export const useAppStore = create((set, get) => ({
     highlightTimer = setTimeout(() => set({ highlightItemId: null }), 3000)
   },
 
+  // Set by search to make the journal page scroll to (and flash) one day's entry.
+  journalFocusDate: null,
+  setJournalFocusDate: (date) => set({ journalFocusDate: date }),
+
   backlogFilters: {
     tab: 'todo', // 'todo' | 'scheduled' | 'recurring' | 'progress' | 'done'
     view: readStoredView(), // To do tab only: 'list' (flat, by priority) | 'grouped'

@@ -1574,6 +1574,12 @@
 }
 
 .journal-editor {
+  /* The panel is a flex column; without this the box shrinks to its min-height
+     and clips longer text (the editor has overflow: hidden). */
+  flex: 0 0 auto;
+}
+
+.journal-editor .rsw-ce {
   min-height: 160px;
 }
 
