@@ -78,23 +78,26 @@ export function JournalViewPage() {
     }
   }, [focusDate, range])
 
-  // Land on the newest entry whenever the page opens or the range changes —
-  // unless search sent us to a specific day.
+  // Search sent us to a specific day: scroll to it and flash it.
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (!el) return
-    const target = focusDate && el.querySelector(`[data-date="${focusDate}"]`)
-    if (target) {
-      target.scrollIntoView({ block: 'start' })
-      target.classList.add('highlight-flash')
-      const t = setTimeout(() => {
-        target.classList.remove('highlight-flash')
-        setFocusDate(null)
-      }, 3000)
-      return () => clearTimeout(t)
-    }
-    if (!focusDate) el.scrollTop = el.scrollHeight
-  }, [range, entries.length, focusDate, setFocusDate])
+    const target = focusDate && el?.querySelector(`[data-date="${focusDate}"]`)
+    if (!target) return
+    target.scrollIntoView({ block: 'start' })
+    target.classList.add('highlight-flash')
+    const t = setTimeout(() => {
+      target.classList.remove('highlight-flash')
+      setFocusDate(null)
+    }, 3000)
+    return () => clearTimeout(t)
+  }, [focusDate, entries, setFocusDate])
+
+  // Land on the newest entry whenever the page opens or the range changes
+  // (not while a search jump is in progress, and not when it finishes).
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (el && !useAppStore.getState().journalFocusDate) el.scrollTop = el.scrollHeight
+  }, [range, entries.length])
 
   const stepMonth = (n) => setRange(monthRangeOf(addMonths(fromDateStr(range.from), n)))
   const thisMonth = monthRangeOf(new Date())
