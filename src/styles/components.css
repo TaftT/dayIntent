@@ -3492,9 +3492,16 @@
 }
 
 .journal-view-scroll {
-  /* Room to scroll the last entry up about half a screen, so the on-screen
-     keyboard never has to cover the box being typed in. */
-  padding-bottom: 50vh;
+  padding-bottom: 0;
+}
+
+/* A real spacer (not just padding) so the page can always be scrolled up by
+   half the screen — enough to lift the box being typed in above the keyboard. */
+.journal-view-scroll::after {
+  content: '';
+  display: block;
+  flex: none;
+  height: 50vh;
 }
 
 .journal-view-entry.hidden-entry {
