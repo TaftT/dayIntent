@@ -194,7 +194,7 @@ export function InstanceBlock({ instance, date, overlapIndex = 0 }) {
           <span className="instance-sync-badge" title="Synced to cloud">☁</span>
         )}
       </div>
-      {height > 32 && <div className="instance-block-time">{formatTimeLabel(instance.time)}</div>}
+      {height > 46 && <div className="instance-block-time">{formatTimeLabel(instance.time)}</div>}
     </div>
   )
 }
