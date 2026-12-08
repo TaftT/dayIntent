@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { sanitizeHtml } from '../../utils/sanitizeHtml.js'
 import { usePaneNavigate } from '../../hooks/usePane.jsx'
 import { endOfMonth, startOfMonth, addMonths, format } from 'date-fns'
@@ -102,6 +102,64 @@ export function JournalViewPage() {
     if (last) last.scrollIntoView({ block: 'end' })
     else el.scrollTop = el.scrollHeight
   }, [range, entries.length])
+
+  // Keep the line being typed above the on-screen keyboard. The keyboard
+  // shrinks the *visual* viewport (not the page), so after it opens — or after
+  // returning from a screen lock — nudge the scroll area until the caret is in
+  // the visible part, with some of the text below it showing too.
+  useEffect(() => {
+    const vv = window.visualViewport
+    let frame = 0
+    const reveal = () => {
+      const el = scrollRef.current
+      const active = document.activeElement
+      if (!el || !active || !el.contains(active) || !active.isContentEditable) return
+      const sel = window.getSelection()
+      let rect = null
+      if (sel && sel.rangeCount) {
+        const range = sel.getRangeAt(0)
+        rect = range.getClientRects()[0] ?? null
+        if (!rect || (rect.height === 0 && rect.width === 0)) {
+          const node = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement
+          rect = node?.getBoundingClientRect?.() ?? null
+        }
+      }
+      if (!rect) rect = active.getBoundingClientRect()
+      const viewTop = vv ? vv.offsetTop : 0
+      const viewHeight = vv ? vv.height : window.innerHeight
+      // Only act when the keyboard is really covering part of the screen.
+      if (window.innerHeight - viewHeight < 80) return
+      const margin = Math.min(120, viewHeight * 0.2)
+      const limit = viewTop + viewHeight - margin
+      if (rect.bottom > limit) el.scrollTop += rect.bottom - limit
+      else if (rect.top < viewTop + 60) el.scrollTop -= viewTop + 60 - rect.top
+    }
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(reveal)
+    }
+    // The keyboard animates in after focus / unlock, so check again once it has.
+    const later = () => {
+      schedule()
+      setTimeout(schedule, 300)
+      setTimeout(schedule, 700)
+    }
+    vv?.addEventListener('resize', later)
+    vv?.addEventListener('scroll', schedule)
+    document.addEventListener('selectionchange', schedule)
+    document.addEventListener('focusin', later)
+    document.addEventListener('visibilitychange', later)
+    window.addEventListener('focus', later)
+    return () => {
+      cancelAnimationFrame(frame)
+      vv?.removeEventListener('resize', later)
+      vv?.removeEventListener('scroll', schedule)
+      document.removeEventListener('selectionchange', schedule)
+      document.removeEventListener('focusin', later)
+      document.removeEventListener('visibilitychange', later)
+      window.removeEventListener('focus', later)
+    }
+  }, [])
 
   const stepMonth = (n) => setRange(monthRangeOf(addMonths(fromDateStr(range.from), n)))
   const thisMonth = monthRangeOf(new Date())
