@@ -227,7 +227,7 @@ export function WeekView() {
   const journalOpen = useAppStore((s) => s.journalOpen)
   const instancesByDate = useEntityStore((s) => s.instancesByDate)
   const loadInstancesForDate = useEntityStore((s) => s.loadInstancesForDate)
-  const items = useEntityStore((s) => s.items)
+  const items = useEntityStore((s) => s.itemsWithHistory)
   const categories = useEntityStore((s) => s.categories)
   const hideSynced = useAuthStore((s) => Boolean(s.user) && s.needsUnlock)
   const sensors = usePlannerSensors()

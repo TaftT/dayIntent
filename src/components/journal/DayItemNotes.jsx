@@ -13,7 +13,7 @@ import { isRichTextEmpty } from '../../utils/richText.js'
  * can be toggled back in. */
 export function DayItemNotes({ date }) {
   const instances = useInstancesForDate(date)
-  const items = useEntityStore((s) => s.items)
+  const items = useEntityStore((s) => s.itemsWithHistory)
   const setExcluded = useEntityStore((s) => s.setInstanceJournalExcluded)
 
   const entries = instances

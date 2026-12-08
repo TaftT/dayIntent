@@ -3492,7 +3492,9 @@
 }
 
 .journal-view-scroll {
-  padding-bottom: 120px;
+  /* Room to scroll the last entry up about half a screen, so the on-screen
+     keyboard never has to cover the box being typed in. */
+  padding-bottom: 50vh;
 }
 
 .journal-view-entry.hidden-entry {
