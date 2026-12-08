@@ -74,6 +74,9 @@ export const useEntityStore = create((set, get) => ({
   categories: [],
   groups: [], // backlog groups, in the user's chosen order
   items: [],
+  // items + archived ones: deleting an item keeps its finalized days on the
+  // calendar/journal, so those days still need their parent for display.
+  itemsWithHistory: [],
   instancesByDate: {}, // date -> ScheduledInstance[]
   allInstances: [], // every instance, regardless of date — backs "has a future/past instance" checks
   journalsByDate: {}, // date -> DayJournal|null
@@ -106,8 +109,8 @@ export const useEntityStore = create((set, get) => ({
   },
 
   refreshItems: async () => {
-    const items = await repo.getAllItems()
-    set({ items })
+    const [items, itemsWithHistory] = await Promise.all([repo.getAllItems(), repo.getAllItemsWithHistory()])
+    set({ items, itemsWithHistory })
   },
 
   refreshAllInstances: async () => {

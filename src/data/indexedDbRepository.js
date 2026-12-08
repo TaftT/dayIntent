@@ -31,6 +31,17 @@ export async function getAllItems() {
 }
 
 /**
+ * Every item including archived ones (deleted items that kept finalized
+ * history). Only for looking up the parent of an instance that is still shown
+ * on its day; never for lists the user picks from.
+ * @returns {Promise<import('./types.js').Item[]>}
+ */
+export async function getAllItemsWithHistory() {
+  const db = await getDb()
+  return (await db.getAll('items')).map(fromItemRecord)
+}
+
+/**
  * @param {{categoryId?: string, isRecurring?: boolean, hasNotes?: boolean, searchText?: string}} [filter]
  * @returns {Promise<import('./types.js').Item[]>}
  */

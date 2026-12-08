@@ -21,7 +21,7 @@ export function DayGrid({ instances, date, continuations = [] }) {
   const openModal = useAppStore((s) => s.openModal)
   const selectedInstanceIds = useAppStore((s) => s.selectedInstanceIds)
   const clearInstanceSelection = useAppStore((s) => s.clearInstanceSelection)
-  const items = useEntityStore((s) => s.items)
+  const items = useEntityStore((s) => s.itemsWithHistory)
   const allInstances = useEntityStore((s) => s.allInstances)
   const eventLocations = useMemo(
     () => hourLocationsForDay(date, instances, allInstances, items),

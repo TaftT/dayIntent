@@ -23,7 +23,7 @@ const monthRangeOf = (date) => ({ from: toDateStr(startOfMonth(date)), to: toDat
 export function JournalViewPage() {
   const allJournals = useEntityStore((s) => s.allJournals)
   const allInstances = useEntityStore((s) => s.allInstances)
-  const items = useEntityStore((s) => s.items)
+  const items = useEntityStore((s) => s.itemsWithHistory)
   const [range, setRange] = useState(() => monthRangeOf(new Date()))
   const [showHidden, setShowHidden] = useState(false)
   const saveJournalForDate = useEntityStore((s) => s.saveJournalForDate)
@@ -96,7 +96,11 @@ export function JournalViewPage() {
   // (not while a search jump is in progress, and not when it finishes).
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (el && !useAppStore.getState().journalFocusDate) el.scrollTop = el.scrollHeight
+    if (!el || useAppStore.getState().journalFocusDate) return
+    // Show the newest entry's end (the spare space below it is for the keyboard).
+    const last = el.querySelector('.journal-view-entry:last-of-type')
+    if (last) last.scrollIntoView({ block: 'end' })
+    else el.scrollTop = el.scrollHeight
   }, [range, entries.length])
 
   const stepMonth = (n) => setRange(monthRangeOf(addMonths(fromDateStr(range.from), n)))

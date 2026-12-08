@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useEntityStore } from '../store/useEntityStore.js'
 
 export function useItem(itemId) {
-  return useEntityStore((s) => s.items.find((i) => i.id === itemId) ?? null)
+  return useEntityStore((s) => s.itemsWithHistory.find((i) => i.id === itemId) ?? s.items.find((i) => i.id === itemId) ?? null)
 }
 
 // The item as shown for one specific occurrence: a recurring instance can
