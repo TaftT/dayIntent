@@ -523,6 +523,7 @@
 }
 
 .instance-block-title {
+  flex-shrink: 0; /* never squeezed by the time line below it */
   font-size: 0.8rem;
   font-weight: 600;
   padding-right: 26px;
