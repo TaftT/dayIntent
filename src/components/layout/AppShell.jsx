@@ -27,6 +27,7 @@ export function AppShell({ children }) {
   const init = useEntityStore((s) => s.init)
   const initialized = useEntityStore((s) => s.initialized)
   const topUpRecurring = useEntityStore((s) => s.topUpRecurring)
+  const rolloverNow = useEntityStore((s) => s.rolloverNow)
   const items = useEntityStore((s) => s.items)
   const activeModal = useAppStore((s) => s.activeModal)
   const initAuth = useAuthStore((s) => s.init)
@@ -63,14 +64,21 @@ export function AppShell({ children }) {
   useEffect(() => {
     if (!initialized) return undefined
     const check = () => topUpRecurring().catch(() => {})
-    const onVisible = () => document.visibilityState === 'visible' && check()
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      check()
+      rolloverNow().catch(() => {})
+    }
     document.addEventListener('visibilitychange', onVisible)
     const timer = setInterval(check, 60 * 60 * 1000)
+    // Items that just ended turn ghost and move to the backlog within a minute.
+    const rolloverTimer = setInterval(() => rolloverNow().catch(() => {}), 60 * 1000)
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
       clearInterval(timer)
+      clearInterval(rolloverTimer)
     }
-  }, [initialized, topUpRecurring])
+  }, [initialized, topUpRecurring, rolloverNow])
 
   if (initError) {
     return <CrashScreen error={initError} title="DayIntent couldn’t open its storage" />

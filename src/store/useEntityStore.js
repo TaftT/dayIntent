@@ -134,6 +134,15 @@ export const useEntityStore = create((set, get) => ({
     return created
   },
 
+  // Re-runs rollover as the clock moves (an item that just ended turns ghost and
+  // drops into the backlog) and refreshes what's on screen if anything changed.
+  rolloverNow: async () => {
+    if (!(await runRollover(todayStr()))) return
+    await get().refreshItems()
+    await get().reloadLoadedDates()
+    await get().refreshAllInstances()
+  },
+
   loadInstancesForDate: async (date) => {
     await runRollover(todayStr())
     const instances = await repo.getInstancesForDate(date)
@@ -657,6 +666,21 @@ export const useEntityStore = create((set, get) => ({
   // its other instances are untouched. Distinct from unscheduleInstance,
   // which is for a non-recurring item and puts it back in the backlog;
   // a recurring series has no single "the item" state to return to.
+  // "Delete" on a non-recurring item opened from a specific day: removes that
+  // day's occurrence (even a finalized past one), and the item itself once no
+  // occurrence is left. Distinct from deleteItem (backlog delete), which keeps
+  // finalized days as history.
+  deleteInstanceAndOrphan: async (instanceId) => {
+    const inst = await repo.getInstance(instanceId)
+    if (!inst) return
+    await repo.deleteInstance(instanceId)
+    const remaining = await repo.getInstancesForItem(inst.itemId)
+    if (remaining.length === 0) await repo.deleteItem(inst.itemId)
+    await get().refreshItems()
+    await get().loadInstancesForDate(inst.date)
+    await get().refreshAllInstances()
+  },
+
   deleteInstanceOnly: async (instanceId) => {
     const inst = await repo.getInstance(instanceId)
     await repo.deleteInstance(instanceId)
