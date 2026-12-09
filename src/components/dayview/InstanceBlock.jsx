@@ -5,6 +5,7 @@ import { useCategoryById } from '../../hooks/useCategories.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
+import { useMinuteTick } from '../../hooks/useMinuteTick.js'
 import { getDisplayStatus } from '../../data/rollover.js'
 import { formatTimeLabel, timeStrToMinutes } from '../../utils/dateUtils.js'
 import { StatusCircle } from './StatusCircle.jsx'
@@ -17,7 +18,8 @@ const REMINDER_LABEL_HEIGHT = 18
 // so a busy cluster doesn't shrink blocks down to nothing on a narrow screen.
 const MAX_OVERLAP_STAGGER = 6
 
-export function InstanceBlock({ instance, date, overlapIndex = 0 }) {
+export function InstanceBlock({ instance, date, overlapIndex = 0, sideBySide = null }) {
+  useMinuteTick() // re-evaluate "has it ended?" as the clock moves (before any early return)
   const item = useInstanceItem(instance)
   const category = useCategoryById(item?.categoryId)
   const markInstanceComplete = useEntityStore((s) => s.markInstanceComplete)
@@ -65,9 +67,23 @@ export function InstanceBlock({ instance, date, overlapIndex = 0 }) {
   if (isLocked) return null
 
   const cappedStagger = Math.min(overlapIndex, MAX_OVERLAP_STAGGER)
-  const staggerStyle = cappedStagger > 0 ? { left: 6 + overlapLeftOffset(cappedStagger), right: 6 + overlapRightInset(cappedStagger) } : null
+  const bandLeft = 6 + overlapLeftOffset(cappedStagger)
+  const bandRight = 6 + overlapRightInset(cappedStagger)
+  // Near-simultaneous overlaps share the band side by side (equal columns,
+  // 3px apart); otherwise a block just takes the whole band.
+  const cols = sideBySide?.cols ?? 1
+  const staggerStyle =
+    cols > 1
+      ? {
+          left: `calc(${bandLeft}px + (100% - ${bandLeft + bandRight}px) * ${sideBySide.col / cols})`,
+          width: `calc((100% - ${bandLeft + bandRight}px) / ${cols} - 3px)`,
+          right: 'auto',
+        }
+      : cappedStagger > 0
+        ? { left: bandLeft, right: bandRight }
+        : null
 
-  const status = getDisplayStatus(instance)
+  const status = getDisplayStatus(instance, instance.durationMinutes ?? item.durationMinutes ?? 0)
   // durationMinutes is null when the item is a reminder with no duration —
   // that's a deliberate state, not missing data, so no fallback to a block size.
   const durationMinutes = instance.durationMinutes ?? item.durationMinutes ?? null

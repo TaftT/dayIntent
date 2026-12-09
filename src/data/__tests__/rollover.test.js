@@ -223,3 +223,22 @@ describe('partial progress is never lost at end of day', () => {
     expect(getDisplayStatus({ finalized: false, percentComplete: 0, startPercent: null })).toBe('pending')
   })
 })
+
+describe('getDisplayStatus: ghost once the end time passes', () => {
+  const at = (h, m) => new Date(2026, 11, 9, h, m)
+  const inst = { finalized: false, date: '2026-12-09', time: '10:00', percentComplete: 0, startPercent: null }
+
+  it('is pending before the end and ghost after', () => {
+    expect(getDisplayStatus(inst, 30, at(10, 29))).toBe('pending')
+    expect(getDisplayStatus(inst, 30, at(10, 30))).toBe('ghost')
+  })
+
+  it('stays in progress / completed when there was progress', () => {
+    expect(getDisplayStatus({ ...inst, percentComplete: 40 }, 30, at(12, 0))).toBe('in_progress')
+    expect(getDisplayStatus({ ...inst, percentComplete: 100 }, 30, at(12, 0))).toBe('completed')
+  })
+
+  it('leaves later days alone', () => {
+    expect(getDisplayStatus({ ...inst, date: '2026-12-10' }, 30, at(23, 0))).toBe('pending')
+  })
+})

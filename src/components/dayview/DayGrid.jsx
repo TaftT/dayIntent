@@ -4,7 +4,7 @@ import { InstanceBlock } from './InstanceBlock.jsx'
 import { OvernightContinuationBlock } from './OvernightContinuationBlock.jsx'
 import { CurrentTimeIndicator } from './CurrentTimeIndicator.jsx'
 import { DAY_HEIGHT } from './gridConstants.js'
-import { computeOverlapIndices } from './overlapLayout.js'
+import { computeOverlapLayout } from './overlapLayout.js'
 import { pxOffsetToTimeStr } from '../../utils/dnd/timeFromPointer.js'
 import { isTodayStr, timeStrToMinutes } from '../../utils/dateUtils.js'
 import { useAppStore } from '../../store/useAppStore.js'
@@ -56,7 +56,7 @@ export function DayGrid({ instances, date, continuations = [] }) {
       return { id: i.id, start, end: start + durationMinutes }
     })
     .filter(Boolean)
-  const overlapIndexById = computeOverlapIndices(blocks)
+  const overlapLayout = computeOverlapLayout(blocks)
 
   const handleGridClick = (e) => {
     if (e.target.closest('.instance-block')) return
@@ -91,7 +91,8 @@ export function DayGrid({ instances, date, continuations = [] }) {
           key={instance.id}
           instance={instance}
           date={date}
-          overlapIndex={overlapIndexById.get(instance.id) ?? 0}
+          overlapIndex={overlapLayout.get(instance.id)?.index ?? 0}
+          sideBySide={overlapLayout.get(instance.id) ?? null}
         />
       ))}
     </div>
