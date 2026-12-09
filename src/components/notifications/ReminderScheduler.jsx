@@ -59,6 +59,27 @@ export function ReminderScheduler() {
     }
   }
 
+  // A reminder that's on screen disappears as soon as its item is completed
+  // (from anywhere — the toast's own button, the day view, the backlog, sync).
+  useEffect(() => {
+    const dropCompleted = () => {
+      const { toasts, removeToast } = useAppStore.getState()
+      if (toasts.length === 0) return
+      const { allInstances } = useEntityStore.getState()
+      for (const t of toasts) {
+        if (!t.instanceId) continue
+        const inst = allInstances.find((i) => i.id === t.instanceId)
+        if (inst && (inst.percentComplete ?? 0) >= 100) removeToast(t.id)
+      }
+    }
+    const unsubEntities = useEntityStore.subscribe(dropCompleted)
+    const unsubToasts = useAppStore.subscribe(dropCompleted)
+    return () => {
+      unsubEntities()
+      unsubToasts()
+    }
+  }, [])
+
   useEffect(() => {
     const notify = (key, kind, message, instance, item) => {
       if (firedRef.current.has(key)) return
@@ -88,7 +109,8 @@ export function ReminderScheduler() {
       const minutesNow = nowMinutes()
 
       for (const instance of instances) {
-        if (instance.isAllDay || !instance.time || instance.finalized) continue
+        // Done items never need a reminder, however it got marked complete.
+        if (instance.isAllDay || !instance.time || instance.finalized || (instance.percentComplete ?? 0) >= 100) continue
         const item = items.find((i) => i.id === instance.itemId)
         if (!item) continue
 

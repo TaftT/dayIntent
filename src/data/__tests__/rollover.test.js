@@ -242,3 +242,25 @@ describe('getDisplayStatus: ghost once the end time passes', () => {
     expect(getDisplayStatus({ ...inst, date: '2026-12-10' }, 30, at(23, 0))).toBe('pending')
   })
 })
+
+describe('runRollover: today ghosts go to the backlog', () => {
+  it('returns a non-recurring item whose time today has passed with no progress', async () => {
+    const now = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const item = await repo.saveItem({ title: 'Ended', isUnscheduled: false, durationMinutes: 1 })
+    // 00:00 for 1 minute has ended unless the test runs exactly at midnight.
+    await repo.saveInstance({ itemId: item.id, date: today, time: '00:00', durationMinutes: 1, percentComplete: 0 })
+    if (now.getHours() === 0 && now.getMinutes() === 0) return
+    expect(await runRollover(today)).toBe(true)
+    expect((await repo.getItem(item.id)).isUnscheduled).toBe(true)
+  })
+
+  it('leaves an item with progress alone', async () => {
+    const now = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const item = await repo.saveItem({ title: 'Worked', isUnscheduled: false, durationMinutes: 1 })
+    await repo.saveInstance({ itemId: item.id, date: today, time: '00:00', durationMinutes: 1, percentComplete: 40, startPercent: 0 })
+    await runRollover(today)
+    expect((await repo.getItem(item.id)).isUnscheduled).toBe(false)
+  })
+})

@@ -44,6 +44,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
   const updateItem = useEntityStore((s) => s.updateItem)
   const splitSeriesFrom = useEntityStore((s) => s.splitSeriesFrom)
   const deleteItem = useEntityStore((s) => s.deleteItem)
+  const deleteInstanceAndOrphan = useEntityStore((s) => s.deleteInstanceAndOrphan)
   const scheduleItemOnDate = useEntityStore((s) => s.scheduleItemOnDate)
   const unscheduleInstance = useEntityStore((s) => s.unscheduleInstance)
   const deleteInstanceOnly = useEntityStore((s) => s.deleteInstanceOnly)
@@ -353,7 +354,11 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
   }
 
   const handleDelete = async () => {
-    await deleteItem(itemId)
+    // Opened from a specific day: delete that day (even a past, finalized one).
+    // A backlog-only item has no day, so it's the item delete (which keeps any
+    // finalized history).
+    if (instanceId) await deleteInstanceAndOrphan(instanceId)
+    else await deleteItem(itemId)
     closeModal()
   }
 

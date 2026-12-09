@@ -30,4 +30,14 @@ describe('deleting an item from the backlog', () => {
     expect(store().itemsWithHistory.find((i) => i.id === item.id)).toBeTruthy() // still resolvable for its day
     expect(await repo.getInstance(past.id)).toBeTruthy()
   })
+
+  it('deleting from a past day removes that day and the item once nothing is left', async () => {
+    const item = await repo.saveItem({ title: 'Task', isUnscheduled: false })
+    const past = await repo.saveInstance({ itemId: item.id, date: '2026-01-05', status: 'ghost', finalized: true })
+
+    await store().deleteInstanceAndOrphan(past.id)
+
+    expect(await repo.getInstance(past.id)).toBeFalsy()
+    expect(await repo.getItem(item.id)).toBeFalsy()
+  })
 })

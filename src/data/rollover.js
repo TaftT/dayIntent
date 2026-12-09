@@ -31,6 +31,7 @@ const KEEP_TS = { preserveTimestamp: true }
  */
 export async function runRollover(today) {
   const pending = await repo.getPendingInstancesThrough(today)
+  let changed = false
 
   for (const instance of pending) {
     const item = await repo.getItem(instance.itemId)
@@ -39,6 +40,24 @@ export async function runRollover(today) {
     let next = instance
     if (next.startPercent === null) {
       next = await raw.saveInstance({ ...next, startPercent: next.percentComplete }, KEEP_TS)
+    }
+
+    // Today's own instance that has already ended with no progress is a ghost
+    // right now (see getDisplayStatus) — so, like a past ghost, a non-recurring
+    // item goes back to the backlog straight away instead of waiting for
+    // midnight. The instance stays on today's grid (shown as a ghost) until the
+    // day rolls over; acting on it again clears the flag (clearUnscheduledFlag).
+    if (
+      next.date === today &&
+      !item.recurrence &&
+      !item.isUnscheduled &&
+      getDisplayStatus(next, next.durationMinutes ?? item.durationMinutes ?? 0) === 'ghost'
+    ) {
+      await raw.saveItem(
+        { ...item, isUnscheduled: true, percentComplete: next.percentComplete, order: -Date.now() },
+        KEEP_TS,
+      )
+      changed = true
     }
 
     if (next.date < today) {
@@ -72,8 +91,10 @@ export async function runRollover(today) {
           KEEP_TS,
         )
       }
+      changed = true
     }
   }
+  return changed
 }
 
 /**
