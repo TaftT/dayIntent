@@ -1,5 +1,6 @@
 import * as repo from './index.js'
 import * as raw from './indexedDbRepository.js'
+import { timeStrToMinutes, toDateStr } from '../utils/dateUtils.js'
 
 // Rollover is derived bookkeeping, not a user edit: every device reaches the
 // same finalized status from the same percent values on its own. So its writes
@@ -78,10 +79,16 @@ export async function runRollover(today) {
 /**
  * Live display status for an instance, without waiting for it to be
  * finalized. Finalized instances return their locked-in historical status.
+ *
+ * An instance with no progress turns into a 'ghost' the moment its end time
+ * passes (start + duration; a reminder ends at its time) — the same label the
+ * rollover will lock in at midnight — rather than waiting for the day to end.
  * @param {import('./types.js').ScheduledInstance} instance
+ * @param {number} [durationMinutes] - the occurrence's length (instance's own, else its item's)
+ * @param {Date} [now]
  * @returns {'completed'|'worked_on'|'ghost'|'in_progress'|'pending'}
  */
-export function getDisplayStatus(instance) {
+export function getDisplayStatus(instance, durationMinutes = 0, now = new Date()) {
   if (instance.finalized) return instance.status
   if (instance.percentComplete >= 100) return 'completed'
   if (instance.startPercent != null && instance.percentComplete > instance.startPercent) {
@@ -89,5 +96,13 @@ export function getDisplayStatus(instance) {
   }
   // No baseline recorded yet: any progress at all is progress made on this day.
   if (instance.startPercent == null && instance.percentComplete > 0) return 'in_progress'
-  return 'pending'
+  return hasEnded(instance, durationMinutes, now) ? 'ghost' : 'pending'
+}
+
+function hasEnded(instance, durationMinutes, now) {
+  if (!instance.date) return false
+  const today = toDateStr(now)
+  if (instance.date < today) return true
+  if (instance.date > today || !instance.time) return false
+  return timeStrToMinutes(instance.time) + (durationMinutes || 0) <= now.getHours() * 60 + now.getMinutes()
 }

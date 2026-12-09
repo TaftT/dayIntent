@@ -12,6 +12,7 @@ import { getHoliday } from '../../utils/holidays.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
+import { useMinuteTick } from '../../hooks/useMinuteTick.js'
 import { getDisplayStatus } from '../../data/rollover.js'
 import { contrastTextColor, UNCATEGORIZED_COLOR } from '../../utils/colorUtils.js'
 import { addDaysStr, formatTimeLabel, isTodayStr, minutesToTimeStr, timeStrToMinutes, todayStr, fromDateStr } from '../../utils/dateUtils.js'
@@ -46,7 +47,8 @@ function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowM
   const markInstanceComplete = useEntityStore((s) => s.markInstanceComplete)
   const openModal = useAppStore((s) => s.openModal)
   const signedIn = useAuthStore((s) => Boolean(s.user))
-  const status = getDisplayStatus(instance)
+  useMinuteTick()
+  const status = getDisplayStatus(instance, instance.durationMinutes ?? item.durationMinutes ?? 0)
   const color = category?.color ?? UNCATEGORIZED_COLOR
   const isSleep = category?.name === 'Sleep'
   const duration = instance.durationMinutes ?? item.durationMinutes ?? null
