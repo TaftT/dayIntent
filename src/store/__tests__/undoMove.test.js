@@ -9,7 +9,7 @@ const snap = (i) => ({ id: i.id, time: i.time, isAllDay: i.isAllDay, moves: i.mo
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory()
   _resetDbForTests()
-  useEntityStore.setState({ moveHistory: [] })
+  useEntityStore.setState({ moveHistory: [], redoHistory: [], lastMoveFocus: null })
 })
 
 describe('undo day-view move', () => {
@@ -62,5 +62,24 @@ describe('undo day-view move', () => {
     expect(back.finalized).toBe(true)
     expect(back.status).toBe('completed')
     expect(back.percentComplete).toBe(100)
+  })
+
+  it('redoes an undone move, reports where it landed, and a new move clears redo', async () => {
+    const item = await repo.saveItem({ title: 'Task' })
+    const inst = await repo.saveInstance({ itemId: item.id, date: '2099-01-05', time: '09:00', durationMinutes: 60 })
+    useEntityStore.getState().recordMove([snap(inst)])
+    await useEntityStore.getState().moveInstanceTime(inst.id, '14:00')
+
+    await useEntityStore.getState().undoLastMove()
+    expect(useEntityStore.getState().lastMoveFocus).toMatchObject({ itemId: item.id, date: '2099-01-05' })
+    expect(await useEntityStore.getState().redoLastMove()).toBe(true)
+    expect((await repo.getInstance(inst.id)).time).toBe('14:00')
+    expect(await useEntityStore.getState().redoLastMove()).toBe(false)
+
+    // redo put the move back on the undo stack
+    await useEntityStore.getState().undoLastMove()
+    expect((await repo.getInstance(inst.id)).time).toBe('09:00')
+    useEntityStore.getState().recordMove([snap(await repo.getInstance(inst.id))])
+    expect(useEntityStore.getState().redoHistory).toEqual([])
   })
 })

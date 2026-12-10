@@ -70,6 +70,31 @@ async function clearUnscheduledFlag(itemId) {
   }
 }
 
+// Writes each snapshot's fields onto its instance and returns the instances'
+// previous values for those same fields — the inverse entry, so undo and redo
+// are the same operation. Also records where to jump (lastMoveFocus).
+async function applyMoveSnapshots(entry, get) {
+  const inverse = []
+  const dates = new Set()
+  let focus = null
+  for (const snap of entry) {
+    const cur = await repo.getInstance(snap.id)
+    if (!cur) continue // deleted since
+    const { id, ...fields } = snap // time, moves, ... and (week view) date + finalization state
+    const prev = { id }
+    for (const k of Object.keys(fields)) prev[k] = cur[k]
+    inverse.push(prev)
+    await repo.saveInstance({ ...cur, ...fields })
+    dates.add(cur.date)
+    if (fields.date) dates.add(fields.date)
+    focus = { itemId: cur.itemId, date: fields.date ?? cur.date }
+  }
+  await Promise.all([...dates].map((d) => get().loadInstancesForDate(d)))
+  await get().refreshItems()
+  if (focus) useEntityStore.setState({ lastMoveFocus: { ...focus, at: Date.now() } })
+  return inverse
+}
+
 export const useEntityStore = create((set, get) => ({
   categories: [],
   groups: [], // backlog groups, in the user's chosen order
@@ -467,9 +492,13 @@ export const useEntityStore = create((set, get) => ({
   // Each entry is the "before" snapshot of the instance(s) one drag moved
   // (a multi-select drag is one entry). Capped so it can't grow forever.
   moveHistory: [],
+  // Entries undone and available to redo (cleared by any fresh move).
+  redoHistory: [],
+  // Where the last undo/redo landed — the UI jumps to it and flashes it.
+  lastMoveFocus: null,
   recordMove: (before) => {
     if (before.length === 0) return
-    set((s) => ({ moveHistory: [...s.moveHistory, before].slice(-20) }))
+    set((s) => ({ moveHistory: [...s.moveHistory, before].slice(-20), redoHistory: [] }))
   },
   /** Puts the most recently moved item(s) back. @returns {Promise<boolean>} whether anything was undone */
   undoLastMove: async () => {
@@ -477,17 +506,18 @@ export const useEntityStore = create((set, get) => ({
     if (history.length === 0) return false
     const entry = history[history.length - 1]
     set({ moveHistory: history.slice(0, -1) })
-    const dates = new Set()
-    for (const snap of entry) {
-      const cur = await repo.getInstance(snap.id)
-      if (!cur) continue // deleted since
-      const { id: _id, ...fields } = snap // time, moves, ... and (week view) date + finalization state
-      await repo.saveInstance({ ...cur, ...fields })
-      dates.add(cur.date)
-      if (fields.date) dates.add(fields.date)
-    }
-    await Promise.all([...dates].map((d) => get().loadInstancesForDate(d)))
-    await get().refreshItems()
+    const after = await applyMoveSnapshots(entry, get)
+    if (after.length > 0) set((s) => ({ redoHistory: [...s.redoHistory, after].slice(-20) }))
+    return true
+  },
+  /** Re-applies the move most recently undone. @returns {Promise<boolean>} whether anything was redone */
+  redoLastMove: async () => {
+    const redo = get().redoHistory
+    if (redo.length === 0) return false
+    const entry = redo[redo.length - 1]
+    set({ redoHistory: redo.slice(0, -1) })
+    const before = await applyMoveSnapshots(entry, get)
+    if (before.length > 0) set((s) => ({ moveHistory: [...s.moveHistory, before].slice(-20) }))
     return true
   },
 

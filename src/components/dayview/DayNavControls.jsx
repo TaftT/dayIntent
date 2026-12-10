@@ -4,6 +4,7 @@ import { addDaysStr, formatDayHeadingShort, formatRangeHeading, isTodayStr, toda
 import { Icon } from '../shared/Icon.jsx'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
+import { useMoveHistory } from '../../hooks/useMoveHistory.js'
 
 // `mode` is 'day' (default) or 'week': the same controls drive both views,
 // stepping by a day or a week and linking between them.
@@ -13,7 +14,8 @@ export function DayNavControls({ date, mode = 'day' }) {
   const splitOpen = useAppStore((s) => s.splitOpen)
   const canShowWeek = useCanShowWeek()
   const canUndoMove = useEntityStore((s) => s.moveHistory.length > 0)
-  const undoLastMove = useEntityStore((s) => s.undoLastMove)
+  const canRedoMove = useEntityStore((s) => s.redoHistory.length > 0)
+  const { undo, redo } = useMoveHistory(date, mode)
   const isWeek = mode === 'week'
   const unit = isWeek ? 'week' : 'day'
   const goTo = (d) => navigate(`/${unit}/${d}`)
@@ -58,11 +60,22 @@ export function DayNavControls({ date, mode = 'day' }) {
         <button
           type="button"
           className="icon-button undo-move-button"
-          onClick={undoLastMove}
+          onClick={undo}
           aria-label="Undo last move"
           title="Undo last move (Ctrl+Z)"
         >
           ↶
+        </button>
+      )}
+      {canRedoMove && (
+        <button
+          type="button"
+          className="icon-button undo-move-button"
+          onClick={redo}
+          aria-label="Redo last move"
+          title="Redo move (Ctrl+Shift+Z)"
+        >
+          ↷
         </button>
       )}
       {showToggle && (

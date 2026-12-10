@@ -236,7 +236,7 @@ export function WeekView() {
   const moveInstanceDate = useEntityStore((s) => s.moveInstanceDate)
   const moveInstanceTime = useEntityStore((s) => s.moveInstanceTime)
   const recordMove = useEntityStore((s) => s.recordMove)
-  useUndoMoveShortcut(usePane()?.id !== 'secondary')
+  useUndoMoveShortcut(usePane()?.id !== 'secondary', date, 'week')
 
   // The week is the 7 days starting on the selected date (not a calendar week).
   const weekStart = date

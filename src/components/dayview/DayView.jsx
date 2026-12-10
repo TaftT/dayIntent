@@ -113,7 +113,7 @@ export function DayView() {
     return () => clearInterval(timer)
   }, [highlightItemId])
 
-  useUndoMoveShortcut(!isSecondaryPane)
+  useUndoMoveShortcut(!isSecondaryPane, date, 'day')
 
   const isGroupDrag = (event) => {
     const dragged = event.active.data.current?.instance
