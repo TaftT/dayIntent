@@ -1,16 +1,15 @@
 {
   "version": 1,
   "files": {
-    "src/main.jsx": {
-      "summary": "The first file the browser runs: it applies the saved colour theme, starts optional visitor counting, and draws the app inside an error catcher and the page router.",
+    "scripts/lib/protocol.mjs": {
+      "summary": "Reads the small header block at the top of each docs file and works out which type and id a docs file should have from where it lives; the docs checker uses it.",
       "responsibilities": [
-        "Apply the saved theme",
-        "Start analytics if configured",
-        "Mount the app in an error boundary and router"
+        "Parse the limited YAML-style header of a docs file",
+        "Map a docs file path to its expected type and id"
       ],
-      "module": "web/app",
+      "module": "tooling/docs",
       "features": [],
-      "blobSha": "19d8b921695ca011664da420cb0d5479b36cce0f"
+      "blobSha": "e85f56594b1d489d76b78cd06ebd6c92ca6211dd"
     },
     "src/App.jsx": {
       "summary": "The top-level app component: it wraps the page routes in the shared app shell.",
@@ -31,6 +30,62 @@
       "features": [],
       "blobSha": "123eeaa891068d8d36556b4f76491311002e9a25"
     },
+    "src/components/dayview/gridConstants.js": {
+      "summary": "Fixed sizes for the day grid (82 px per hour, shortest block 10 minutes) and the inset rules that make overlapping blocks cascade, plus minute-to-pixel conversions.",
+      "responsibilities": [
+        "Define the grid scale and minimum block height",
+        "Compute left and right insets for stacked blocks",
+        "Convert between minutes and pixels"
+      ],
+      "module": "web/dayview",
+      "features": [],
+      "blobSha": "9deaed5e00067368448661ab0b763e459e0550fd"
+    },
+    "src/components/dayview/overlapLayout.js": {
+      "summary": "Decides where overlapping day-view blocks go: ones starting within 10 minutes of each other sit side by side, and the rest stack with later blocks on top.",
+      "responsibilities": [
+        "Group near-simultaneous overlapping blocks",
+        "Assign columns inside a group",
+        "Assign a stacking level to each group"
+      ],
+      "module": "web/dayview",
+      "features": [],
+      "blobSha": "be76b26e3826ecc5fa17f8bfe3766066ddaa57e3"
+    },
+    "src/components/legal/legalInfo.js": {
+      "summary": "The operator's name, contact address, governing law, website and last-updated date that the Privacy and Terms pages display, with a placeholder helper for blank values.",
+      "responsibilities": [
+        "Hold the legal details shown on the legal pages",
+        "Provide a visible placeholder when a value is missing"
+      ],
+      "module": "web/legal",
+      "features": [],
+      "blobSha": "f7fd64184d751920c5fabb6fd65caf19324d99d7"
+    },
+    "src/components/weekview/weekDrag.js": {
+      "summary": "Works out the new start time of a week-view block after it is dragged up or down, snapped to 10 minutes and kept inside the day.",
+      "responsibilities": [
+        "Convert a drag distance into a new snapped start time"
+      ],
+      "module": "web/weekview",
+      "features": [
+        "move-undo-redo"
+      ],
+      "blobSha": "bf613c69d8ed7f35488bb66ee5850329440ad56d"
+    },
+    "src/data/backup.js": {
+      "summary": "Saves all data on this device to one readable file and loads such a file back, either merging it in or restoring from it.",
+      "responsibilities": [
+        "Export every record to JSON",
+        "Check an uploaded file is a usable DayIntent backup",
+        "Import by merge or restore without deleting anything"
+      ],
+      "module": "data/backup",
+      "features": [
+        "local-backup"
+      ],
+      "blobSha": "2ae0ddeb6b692f27d1062e5dc5d076cfb3f26860"
+    },
     "src/data/db.js": {
       "summary": "Opens the on-device database and defines its tables, with upgrade steps for each version so older data keeps working.",
       "responsibilities": [
@@ -41,6 +96,26 @@
       "module": "data/storage",
       "features": [],
       "blobSha": "f5a9ced3bd0aab6657672dcd764ba180d89a6727"
+    },
+    "src/data/devSeed.js": {
+      "summary": "Fills an empty local database with sample categories, items and history so the app has something to show; it only runs during development.",
+      "responsibilities": [
+        "Create sample categories, items and occurrences when no items exist",
+        "Add a little finalized history and screen-time logs for the Stats page",
+        "Guard against running twice at once"
+      ],
+      "module": "data/storage",
+      "features": [],
+      "blobSha": "bb2461417bbb5b217d33f5bce40f7be2bcce0558"
+    },
+    "src/data/idGenerator.js": {
+      "summary": "Makes a unique id for each new record.",
+      "responsibilities": [
+        "Generate a random UUID"
+      ],
+      "module": "data/model",
+      "features": [],
+      "blobSha": "76e3d0e6cad650e8403f9660c2a39c6f97afef9e"
     },
     "src/data/index.js": {
       "summary": "The one doorway the rest of the app uses to read and save data; it simply re-exports the synced repository.",
@@ -53,39 +128,21 @@
       ],
       "blobSha": "d2636ef8891d16b79292c3878f11172f95853819"
     },
-    "src/data/syncedRepository.js": {
-      "summary": "Saves and deletes records on the device first, then quietly tells the cloud-sync code in the background; reading passes straight through.",
+    "src/data/indexedDbRepository.js": {
+      "summary": "The actual reading and writing of everything stored on the device: items, occurrences, categories, groups, journals and weather days, plus the sign-out purge and the wipe-everything helpers.",
       "responsibilities": [
-        "Save locally before anything else",
-        "Start background cloud pushes and ignore their failures",
-        "Mirror an archive-instead-of-delete correctly to the cloud",
-        "Only push categories that are not device-local"
+        "Save and load each kind of record, stamping times and filling defaults",
+        "Archive instead of delete an item that has finished history",
+        "Remove synced items on sign-out and keep local-only ones",
+        "Clear all local data or detach synced items on request",
+        "Search items by title and notes"
       ],
       "module": "data/storage",
       "features": [
-        "encrypted-sync"
+        "encrypted-sync",
+        "daily-rollover"
       ],
-      "blobSha": "b2185ead39ea67d543c10b269007615517b9e53e"
-    },
-    "src/data/types.js": {
-      "summary": "Describes the shape of each kind of record: repeat rules, items, occurrences, categories, groups, journal entries and weather days.",
-      "responsibilities": [
-        "Document the fields of every stored record"
-      ],
-      "module": "data/model",
-      "features": [
-        "recurring-items"
-      ],
-      "blobSha": "1d673c8f844f2d9302292ca70c3d6ded2ae28831"
-    },
-    "src/data/idGenerator.js": {
-      "summary": "Makes a unique id for each new record.",
-      "responsibilities": [
-        "Generate a random UUID"
-      ],
-      "module": "data/model",
-      "features": [],
-      "blobSha": "76e3d0e6cad650e8403f9660c2a39c6f97afef9e"
+      "blobSha": "981e8220cfe14f17c2e048fc69324d24daef85f7"
     },
     "src/data/recurrence.js": {
       "summary": "Works out which dates a repeating item falls on and creates those occurrences, up to 60 days ahead, without duplicating or resurrecting deleted ones.",
@@ -114,18 +171,45 @@
       ],
       "blobSha": "6d35b252cdc30773640b677d36a99a3b39ec55c2"
     },
-    "src/data/backup.js": {
-      "summary": "Saves all data on this device to one readable file and loads such a file back, either merging it in or restoring from it.",
+    "src/data/syncedRepository.js": {
+      "summary": "Saves and deletes records on the device first, then quietly tells the cloud-sync code in the background; reading passes straight through.",
       "responsibilities": [
-        "Export every record to JSON",
-        "Check an uploaded file is a usable DayIntent backup",
-        "Import by merge or restore without deleting anything"
+        "Save locally before anything else",
+        "Start background cloud pushes and ignore their failures",
+        "Mirror an archive-instead-of-delete correctly to the cloud",
+        "Only push categories that are not device-local"
       ],
-      "module": "data/backup",
+      "module": "data/storage",
       "features": [
-        "local-backup"
+        "encrypted-sync"
       ],
-      "blobSha": "2ae0ddeb6b692f27d1062e5dc5d076cfb3f26860"
+      "blobSha": "b2185ead39ea67d543c10b269007615517b9e53e"
+    },
+    "src/data/types.js": {
+      "summary": "Describes the shape of each kind of record: repeat rules, items, occurrences, categories, groups, journal entries and weather days.",
+      "responsibilities": [
+        "Document the fields of every stored record"
+      ],
+      "module": "data/model",
+      "features": [
+        "recurring-items"
+      ],
+      "blobSha": "1d673c8f844f2d9302292ca70c3d6ded2ae28831"
+    },
+    "src/firebase/auth.js": {
+      "summary": "Thin wrappers around Firebase sign-in: sign up, sign in, sign out, password reset and change, email verification, account deletion and watching the sign-in state.",
+      "responsibilities": [
+        "Sign users up, in and out",
+        "Reset or change a password after re-confirming it",
+        "Send and check email verification",
+        "Delete the account",
+        "Do nothing safely when Firebase is not configured"
+      ],
+      "module": "cloud/firebase",
+      "features": [
+        "encrypted-sync"
+      ],
+      "blobSha": "b0b47fb8a615b5fd1fc245c1afdffefe8c2b3d0d"
     },
     "src/firebase/config.js": {
       "summary": "Reads the Firebase settings from the build environment and only connects when they are present, so the app works with no cloud at all.",
@@ -166,38 +250,112 @@
       ],
       "blobSha": "e3cf378dd2b1f6e4e2b5268fb97a24857b542d81"
     },
-    "src/sync/keyRecovery.js": {
-      "summary": "Lets someone who forgot their password get their data back using a saved recovery key, and lets a password change without re-encrypting anything.",
+    "src/hooks/useBacklogItems.js": {
+      "summary": "Sorts every item into the backlog tabs (To do, Scheduled, Recurring, In progress, Done, Groups), applies the category and search filters, and returns the rows with tab counts and per-group progress.",
       "responsibilities": [
-        "Work out the right master key for a password",
-        "Create and redeem a recovery key",
-        "Change the password's key wrap safely",
-        "Delete all of an account's cloud data"
+        "Classify each item into backlog tabs",
+        "Filter by category and search text",
+        "Order rows for each tab",
+        "Hide synced items while sync is locked"
       ],
-      "module": "cloud/sync",
+      "module": "web/hooks",
       "features": [
-        "account-recovery"
+        "recurring-items"
       ],
-      "blobSha": "81fd8a5390ded72cebfca8910a10a8de4b675c53"
+      "blobSha": "255b2a6c74b6660dee5f97a59a70cdfd43c4a43a"
     },
-    "src/utils/analytics.js": {
-      "summary": "Optionally adds Cloudflare's cookie-free visit counter, only when configured and never for people who have Do Not Track on.",
+    "src/hooks/useCategories.js": {
+      "summary": "Gives screens the list of categories, or one category by id.",
       "responsibilities": [
-        "Load the counter script only when allowed"
+        "Read categories from the store"
       ],
-      "module": "web/utils",
+      "module": "web/hooks",
       "features": [],
-      "blobSha": "a4b5a71169af335d255d44427a8c1757af048b14"
+      "blobSha": "1865a998740cca69e49e86b69ef9824e812da13c"
     },
-    "src/weather/providers/index.js": {
-      "summary": "The list of weather sources the app can use; currently only the US National Weather Service.",
+    "src/hooks/useHourlyWeather.js": {
+      "summary": "Gives the day view the weather for each hour of a day, using saved history for past hours and the forecast for the rest, and loading forecasts as needed.",
       "responsibilities": [
-        "Register weather providers",
-        "Pick a provider by id, with a default"
+        "Pick the right place for each hour",
+        "Load forecasts for days near today",
+        "Combine history and forecast, with the forecast winning"
       ],
-      "module": "web/weather",
+      "module": "web/hooks",
       "features": [],
-      "blobSha": "2254e2c43788d20db4b8e9b350b934e60a683017"
+      "blobSha": "d5a97bce0ed4d9ac2020db28645b320162e77787"
+    },
+    "src/hooks/useInstance.js": {
+      "summary": "Looks up one scheduled occurrence by its id.",
+      "responsibilities": [
+        "Find an occurrence in the store"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "8be5d8f0630aa6c108d95c6705e74f33dc7bef6d"
+    },
+    "src/hooks/useInstancesForDate.js": {
+      "summary": "Gives a screen the occurrences for one date and asks the store to load them.",
+      "responsibilities": [
+        "Load and return one day's occurrences"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "aa07d3b1a1d5fef6cacc98fb2881409718a35259"
+    },
+    "src/hooks/useIsWide.js": {
+      "summary": "Tells screens whether the window is wide enough for the split view or the week view, and updates when the window changes.",
+      "responsibilities": [
+        "Detect desktop-width windows",
+        "Detect whether the week view fits"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "ae2b02a8e1e4010ad7e6b584cbb5b7c0fcbab973"
+    },
+    "src/hooks/useItem.js": {
+      "summary": "Looks up an item by id and applies an occurrence's own title, category or location when it has one.",
+      "responsibilities": [
+        "Find an item, including archived ones",
+        "Apply per-occurrence overrides for display"
+      ],
+      "module": "web/hooks",
+      "features": [
+        "recurring-items"
+      ],
+      "blobSha": "cfe8c1a1f41346fce49b509a1e69fe5abb068745"
+    },
+    "src/hooks/useJournal.js": {
+      "summary": "Gives a screen one day's journal entry and functions to save its text or screen time.",
+      "responsibilities": [
+        "Load a day's journal",
+        "Save journal text",
+        "Save screen time"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "735bc3e768343def21ff3c0263878deeddef9b65"
+    },
+    "src/hooks/useMinuteTick.js": {
+      "summary": "Makes a component redraw each time the clock's minute changes, using one shared timer.",
+      "responsibilities": [
+        "Share a single once-a-second check across all users",
+        "Trigger a redraw when the minute changes"
+      ],
+      "module": "web/hooks",
+      "features": [
+        "daily-rollover"
+      ],
+      "blobSha": "51c492ee07920821ec89d8c253bb6c77a816108b"
+    },
+    "src/hooks/useMonthGridDays.js": {
+      "summary": "Works out the days to show in a month calendar, including leading and trailing days, and lets the user page between months.",
+      "responsibilities": [
+        "Compute the visible weeks of a month",
+        "Move to the previous or next month"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "5818438d7a5e26b7f3c8605cc65391ca62b918ed"
     },
     "src/hooks/useMoveHistory.js": {
       "summary": "Gives the screens undo and redo for moved items, and takes you to the affected day and flashes the item afterwards.",
@@ -212,6 +370,27 @@
       ],
       "blobSha": "93ee39be983f335b2f6cb61a398d3028f4b279bc"
     },
+    "src/hooks/useSearch.js": {
+      "summary": "Runs a search for items after a short pause in typing and returns the results.",
+      "responsibilities": [
+        "Debounce typing by 200 ms",
+        "Return search results from the store"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "0c2633e0c5cb848024d574605d0433e60cf3af7b"
+    },
+    "src/hooks/useTheme.js": {
+      "summary": "Gives screens the current light or dark theme and a button action to flip it, following the system setting until the user chooses.",
+      "responsibilities": [
+        "Report the current theme",
+        "Toggle and remember the choice",
+        "Follow system changes while no choice is saved"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "44f97143bd130adff9c509c432016a0e17f3ee7c"
+    },
     "src/hooks/useUndoMoveShortcut.js": {
       "summary": "Listens for the undo and redo keyboard shortcuts and applies them unless you are typing or a dialog is open.",
       "responsibilities": [
@@ -223,6 +402,446 @@
         "move-undo-redo"
       ],
       "blobSha": "af4daa9dfda37b0a7677d01e7596dd53124731ad"
+    },
+    "src/main.jsx": {
+      "summary": "The first file the browser runs: it applies the saved colour theme, starts optional visitor counting, and draws the app inside an error catcher and the page router.",
+      "responsibilities": [
+        "Apply the saved theme",
+        "Start analytics if configured",
+        "Mount the app in an error boundary and router"
+      ],
+      "module": "web/app",
+      "features": [],
+      "blobSha": "19d8b921695ca011664da420cb0d5479b36cce0f"
+    },
+    "src/store/useAppStore.js": {
+      "summary": "Holds the screen state that is not saved data: current date, split view, open dialog, multi-select, the flashing item, backlog filters and the toast message.",
+      "responsibilities": [
+        "Track the open dialog and split view",
+        "Track multi-selected blocks and the live drag offset",
+        "Flash an item for three seconds",
+        "Remember backlog view and split layout on the device",
+        "Show one toast at a time"
+      ],
+      "module": "web/state",
+      "features": [
+        "move-undo-redo"
+      ],
+      "blobSha": "717d2520aabc1f96cf1f35b14fe4729a516b8003"
+    },
+    "src/store/useAuthStore.js": {
+      "summary": "Controls signing in and out, unlocking with the password, recovery keys, password changes and the sync lifecycle, and clears synced items from the device on sign-out.",
+      "responsibilities": [
+        "Sign up, sign in, sign out and unlock",
+        "Start and stop sync and handle an account mismatch",
+        "Restore the saved key after a page refresh",
+        "Purge synced items on a real sign-out and wipe device data on request",
+        "Create and redeem recovery keys and change the password"
+      ],
+      "module": "web/state",
+      "features": [
+        "encrypted-sync",
+        "account-recovery"
+      ],
+      "blobSha": "211d5cb5e2b7042e3c03661645b8dc71a3efdc01"
+    },
+    "src/store/useEntityStore.js": {
+      "summary": "The in-memory copy of the planner's data and almost every action on it: creating, editing, scheduling, moving, completing and deleting items and occurrences, backlog order, groups, categories, sleep, journal and mood taps, plus undo and redo of moves.",
+      "responsibilities": [
+        "Keep items, occurrences, categories, groups and journals in memory in step with storage",
+        "Create, edit, split and delete items and repeating series",
+        "Schedule and move occurrences, with lock checks and move history for the score",
+        "Track progress and notes per occurrence; order the backlog and manage groups and categories",
+        "Undo and redo moves"
+      ],
+      "module": "web/state",
+      "features": [
+        "recurring-items",
+        "daily-rollover",
+        "move-undo-redo"
+      ],
+      "blobSha": "41c6a2dad0cce864754ed6575ead039da051a9fd"
+    },
+    "src/store/useWeatherStore.js": {
+      "summary": "Holds weather settings, saved forecasts and recorded weather history, fetches forecasts when they are missing or older than 30 minutes, and records what the weather actually was.",
+      "responsibilities": [
+        "Save weather settings and switch providers",
+        "Fetch and cache forecasts per location",
+        "Record observed weather into history",
+        "Report errors without breaking the app"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "5afcab17945eee070a7f315fcc5e295cf388a401"
+    },
+    "src/sync/keyRecovery.js": {
+      "summary": "Lets someone who forgot their password get their data back using a saved recovery key, and lets a password change without re-encrypting anything.",
+      "responsibilities": [
+        "Work out the right master key for a password",
+        "Create and redeem a recovery key",
+        "Change the password's key wrap safely",
+        "Delete all of an account's cloud data"
+      ],
+      "module": "cloud/sync",
+      "features": [
+        "account-recovery"
+      ],
+      "blobSha": "81fd8a5390ded72cebfca8910a10a8de4b675c53"
+    },
+    "src/sync/syncEngine.js": {
+      "summary": "Keeps this device and the encrypted cloud copy in step: pushes local saves up, pulls remote changes down, handles real deletes, checks the key before starting and refuses to overwrite newer cloud data.",
+      "responsibilities": [
+        "Verify the master key before any read or write",
+        "Push records encrypted, never replacing a newer cloud copy",
+        "Pull and merge remote changes, newest timestamp winning",
+        "Use deletion markers so real deletes spread but turning sync off does not; run pull-only when local data belongs to another account",
+        "Optionally sync recorded weather by merging hours"
+      ],
+      "module": "cloud/sync",
+      "features": [
+        "encrypted-sync",
+        "account-recovery"
+      ],
+      "blobSha": "2850dcca203fc00e0c46b6846aefa291a8f89863"
+    },
+    "src/test/setup.js": {
+      "summary": "Test set-up that gives the test runner a fake in-memory browser database.",
+      "responsibilities": [
+        "Install fake IndexedDB for tests"
+      ],
+      "module": "test/support",
+      "features": [],
+      "blobSha": "d6e9324fd1dfc7603b80ad7cc71bd4e0c91cddfe"
+    },
+    "src/utils/analytics.js": {
+      "summary": "Optionally adds Cloudflare's cookie-free visit counter, only when configured and never for people who have Do Not Track on.",
+      "responsibilities": [
+        "Load the counter script only when allowed"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "a4b5a71169af335d255d44427a8c1757af048b14"
+    },
+    "src/utils/categorySync.js": {
+      "summary": "Says whether a category is synced; categories saved before the flag existed count as synced.",
+      "responsibilities": [
+        "Decide if a category syncs"
+      ],
+      "module": "web/utils",
+      "features": [
+        "encrypted-sync"
+      ],
+      "blobSha": "aebea78934ee9c81cb859c53aa2d6c0c7121afa1"
+    },
+    "src/utils/colorUtils.js": {
+      "summary": "Colour helpers and the list of colours offered for categories and groups, including the grey used for items with no category.",
+      "responsibilities": [
+        "Pick black or white text for a background",
+        "Define default and full colour swatches"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "d06dfbe67e93ad0abf3b3b5b98dc438a4cbe9c91"
+    },
+    "src/utils/dateUtils.js": {
+      "summary": "Everyday date and time helpers used across the app: today's date, adding days, converting times and minutes, and formatting headings and durations.",
+      "responsibilities": [
+        "Convert between date strings, times and minutes",
+        "Add days and compute the current week",
+        "Format dates, times and durations for display"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "aca1a16421d32883df0116a3ae879e47052cec54"
+    },
+    "src/utils/dnd/dndContextConfig.js": {
+      "summary": "Sets how dragging starts: a small mouse movement, or a 250 ms hold on touch screens so scrolling still works.",
+      "responsibilities": [
+        "Configure mouse and touch drag sensors"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "0bd10d310ec8ab8b0e0ec3f43277fe3975e43908"
+    },
+    "src/utils/dnd/timeFromPointer.js": {
+      "summary": "Turns drag distances and click positions on the day grid into times, snapped to 10 minutes or half hours and kept inside the day.",
+      "responsibilities": [
+        "Convert a click position to a half-hour time",
+        "Apply a drag distance to a start time"
+      ],
+      "module": "web/utils",
+      "features": [
+        "move-undo-redo"
+      ],
+      "blobSha": "f8c71085b433980101c96c73ef709dd19cd33152"
+    },
+    "src/utils/googleCalendar.js": {
+      "summary": "Builds a link that opens Google Calendar's add-event page filled in with a task; nothing is sent from the app.",
+      "responsibilities": [
+        "Build the add-event link with times and notes",
+        "Convert repeat rules and notes to Google's formats"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "27ad255b66b3a63fe72e66de4449bedf3cc631a2"
+    },
+    "src/utils/groupOrder.js": {
+      "summary": "Reorders tasks inside one backlog group without moving any task outside that group.",
+      "responsibilities": [
+        "Swap group tasks among the group's own slots in the global order"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "65828fd357e17bb5c08fce7381829dac8a80e015"
+    },
+    "src/utils/habitStats.js": {
+      "summary": "Calculates habit statistics from finished occurrences: completion rate, current and longest streak, and a 30-day and all-time day strip, joining split series and same-named items.",
+      "responsibilities": [
+        "Find and merge the halves of a split habit",
+        "Compute rate and streaks",
+        "Plan what clicking a day should change"
+      ],
+      "module": "web/stats",
+      "features": [
+        "recurring-items"
+      ],
+      "blobSha": "d629e7f73d3a1500f53c5da320bf79aacc57cdd2"
+    },
+    "src/utils/holidays.js": {
+      "summary": "A built-in list of US holidays and widely observed days worked out by date maths, with no network use.",
+      "responsibilities": [
+        "Compute holidays for a year",
+        "Look up the holiday on a date"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "da4fca91c59b1e92feb4a8326840f9abb3c07dc1"
+    },
+    "src/utils/journalPrint.js": {
+      "summary": "Builds the printable version of journal entries in two columns on US Letter paper and opens the browser's print dialog.",
+      "responsibilities": [
+        "Decide whether an entry has anything to print",
+        "Build the printable page",
+        "Print through a hidden frame"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "a167a33953a2e4346163e9c1279eee96495fbc2c"
+    },
+    "src/utils/moodTally.js": {
+      "summary": "The mood scoring for each day: plus and minus taps for you and for others, the day's score, and summaries over a date range.",
+      "responsibilities": [
+        "Read and adjust a day's tally",
+        "Format scores",
+        "Summarize mood over a range"
+      ],
+      "module": "web/stats",
+      "features": [],
+      "blobSha": "821a6186cdb983df1fcf5cf53e146e710a1965f8"
+    },
+    "src/utils/notificationSound.js": {
+      "summary": "Plays short chimes for upcoming, start and finish reminders using the browser's audio, with no sound files.",
+      "responsibilities": [
+        "Play a chime for each reminder kind",
+        "Ignore audio that the browser blocks"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "5d452e6b90a2b08c41732d0c4060f085ae474555"
+    },
+    "src/utils/richText.js": {
+      "summary": "Tells whether rich-text notes are really empty, even when they contain empty markup.",
+      "responsibilities": [
+        "Detect empty rich text"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "07def8b9e155d01bce89b51d9eb27574250c4511"
+    },
+    "src/utils/sanitizeHtml.js": {
+      "summary": "Cleans notes and journal HTML before it is shown, removing scripts, forms, frames, images and similar, and making links open in a new tab.",
+      "responsibilities": [
+        "Strip unsafe HTML from synced or imported text",
+        "Force safe link settings"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "ea45840ac95208f20efd57942139f058fd0948f9"
+    },
+    "src/utils/scoring.js": {
+      "summary": "The planner score: points for finishing planned items, costs for moving scheduled items (more if locked or far), all worked out from stored facts and adjustable settings.",
+      "responsibilities": [
+        "Define the default scoring settings",
+        "Price a move and a completion",
+        "Decide whether an item was planned ahead",
+        "Total the score over a date range"
+      ],
+      "module": "web/stats",
+      "features": [],
+      "blobSha": "f2694ed96fe1fa0f9b69fe295a132f6c4aea93d0"
+    },
+    "src/utils/scoringSettings.js": {
+      "summary": "Loads and saves the scoring settings on this device, falling back to the defaults for anything invalid.",
+      "responsibilities": [
+        "Load scoring settings",
+        "Save scoring settings"
+      ],
+      "module": "web/stats",
+      "features": [],
+      "blobSha": "227ed8b00982f09683feb8d7a675e90dddb253d1"
+    },
+    "src/utils/shiftRange.js": {
+      "summary": "Steps the Stats date range back or forward by its own length, never past today.",
+      "responsibilities": [
+        "Move a date range one page back or forward"
+      ],
+      "module": "web/stats",
+      "features": [],
+      "blobSha": "9e13acf93707f411a46bae74de398a1de57f08cf"
+    },
+    "src/utils/statsAggregations.js": {
+      "summary": "The Stats numbers: time per category (without counting overlaps twice), screen-time totals, and down time (waking time not covered by finished tasks).",
+      "responsibilities": [
+        "Total time per category from finished and live progress",
+        "Summarize screen time",
+        "Compute down time excluding sleep"
+      ],
+      "module": "web/stats",
+      "features": [],
+      "blobSha": "42b593bce35246f18de133e2bbc480ab68da5e7c"
+    },
+    "src/utils/statsRangeStorage.js": {
+      "summary": "Remembers the Stats date range on this device as a kind (week, N days, custom) so presets keep meaning 'this week' next time.",
+      "responsibilities": [
+        "Save the chosen range",
+        "Restore it relative to today"
+      ],
+      "module": "web/stats",
+      "features": [],
+      "blobSha": "6e1be2f0029a7e5915038b0084e472184a22b00b"
+    },
+    "src/utils/systemNotify.js": {
+      "summary": "Shows operating-system notifications, going through the service worker where phones require it, and handles the permission request.",
+      "responsibilities": [
+        "Check and request notification permission",
+        "Show a notification via service worker or fallback"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "6dac87d74d4c9203682506afe2d2353276dd50e7"
+    },
+    "src/utils/theme.js": {
+      "summary": "Saves and applies the light or dark choice, or follows the system setting, and keeps the browser bar colour in step.",
+      "responsibilities": [
+        "Read and save the theme choice",
+        "Apply it to the page",
+        "Tell the rest of the app it changed"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "7c604464622f8dfd8a8892b66496862b2dafb13e"
+    },
+    "src/utils/timeOptions.js": {
+      "summary": "The list of every 10-minute time of day used by time pickers.",
+      "responsibilities": [
+        "List the 144 ten-minute slots"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "747242b4a6b0a1beb0558d534be624e3642dce39"
+    },
+    "src/weather/conditions.js": {
+      "summary": "The fixed set of weather conditions the app understands, with a label and day and night icon for each.",
+      "responsibilities": [
+        "Define the condition vocabulary",
+        "Look up an icon or label with a fallback"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "2e08c1e667d4f192f32babfc5afe94a9ed7007c4"
+    },
+    "src/weather/errors.js": {
+      "summary": "A weather lookup error type with a short code (network, http, unsupported location, no provider).",
+      "responsibilities": [
+        "Define WeatherError"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "03f1e34d3ffc238c588367b5cbd541d68b28a0de"
+    },
+    "src/weather/geocoding.js": {
+      "summary": "Searches for a place by name and returns coordinates, using Open-Meteo's free place-search service.",
+      "responsibilities": [
+        "Search places by name",
+        "Round coordinates for privacy"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "b3847d4a855da8f1f66d9cfd86d5bd67633b4d0c"
+    },
+    "src/weather/historyDays.js": {
+      "summary": "Records what the weather actually was, one record per day and place, merging hours from several devices instead of overwriting.",
+      "responsibilities": [
+        "Make a record id for a day and place",
+        "Merge hours from two sources",
+        "Fold observations into daily records",
+        "Build a quick lookup of past hours"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "5095377605c732a3655e22195a0f5b76459ba6ae"
+    },
+    "src/weather/hourLocations.js": {
+      "summary": "Works out which place each hour of a day should show weather for, letting events with a location override the home location.",
+      "responsibilities": [
+        "Handle all-day, overnight and timed events",
+        "Return a place or nothing for each of 24 hours"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "ded8ffe32c0b3d233dc1dbbad34b11e9a6189204"
+    },
+    "src/weather/providers/index.js": {
+      "summary": "The list of weather sources the app can use; currently only the US National Weather Service.",
+      "responsibilities": [
+        "Register weather providers",
+        "Pick a provider by id, with a default"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "2254e2c43788d20db4b8e9b350b934e60a683017"
+    },
+    "src/weather/providers/nws.js": {
+      "summary": "The US National Weather Service weather source: fetches hourly forecasts and the last week's observations and converts them to the app's conditions.",
+      "responsibilities": [
+        "Fetch the hourly forecast",
+        "Fetch recent observations from the nearest station",
+        "Map forecast text to a condition",
+        "Report unsupported locations and network errors"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "ec3df0e865dad2c917d253dbe92f4cde7d9206b0"
+    },
+    "src/weather/types.js": {
+      "summary": "Describes the shape every weather source must return and how to add a new one.",
+      "responsibilities": [
+        "Document the forecast shape and provider contract"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "abe1632bab743569f6ab94c40166321bc5272983"
+    },
+    "src/weather/weatherSettings.js": {
+      "summary": "Saves weather settings and the last forecasts on this device, keeping the location private to the device and rounded to about a kilometre.",
+      "responsibilities": [
+        "Load and save weather settings",
+        "Cache the most recent forecasts",
+        "Make a key for a location"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "ba2c9f9c0142b41624ad4a3e314d42c556f0ac3b"
     }
   }
 }

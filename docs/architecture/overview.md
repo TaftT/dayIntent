@@ -86,12 +86,10 @@ the global dialogs. Only the start of that file was read.
   code does save a non-extractable copy in the browser (`keyStore.js`). The password itself is never stored.
   I did not change README.md or CLAUDE.md; the owner should decide how to word it.
 
-## Not covered in this first pass
+## Not covered yet
 
-- Bodies of `src/sync/syncEngine.js` (893 lines), `src/data/indexedDbRepository.js`,
-  `src/store/useEntityStore.js`, `useAuthStore.js`, `useAppStore.js` and `useWeatherStore.js`: I read their
-  header comments and function lists, not every line, so they have no file summaries yet.
-- All of `src/components/` except `AppRoutes.jsx` and the top of `AppShell.jsx`; `src/hooks/` apart from the two
-  undo/redo hooks; `src/utils/` apart from `analytics.js`; `src/weather/` apart from the provider registry;
-  `src/styles/`; `admin/`; `public/`; `src/data/devSeed.js` (only its opening).
+- Every `.js` and `.mjs` source file under `src/` now has a file summary in `docs/files.json`. The `.jsx` files
+  (all screens under `src/components/`) are not registered by the validator and have not
+  been read, except `AppRoutes.jsx` and the top of `AppShell.jsx`.
+- `src/styles/`, `admin/`, `public/`, `vite.config.js` and the tests were not read in full.
 - Whether the tests pass: I did not run them for this pass.
