@@ -1,4 +1,228 @@
 {
   "version": 1,
-  "files": {}
+  "files": {
+    "src/main.jsx": {
+      "summary": "The first file the browser runs: it applies the saved colour theme, starts optional visitor counting, and draws the app inside an error catcher and the page router.",
+      "responsibilities": [
+        "Apply the saved theme",
+        "Start analytics if configured",
+        "Mount the app in an error boundary and router"
+      ],
+      "module": "web/app",
+      "features": [],
+      "blobSha": "19d8b921695ca011664da420cb0d5479b36cce0f"
+    },
+    "src/App.jsx": {
+      "summary": "The top-level app component: it wraps the page routes in the shared app shell.",
+      "responsibilities": [
+        "Combine the app shell and the routes"
+      ],
+      "module": "web/app",
+      "features": [],
+      "blobSha": "9dd997aea446ff8e6fde377fecb730a328febf84"
+    },
+    "src/components/AppRoutes.jsx": {
+      "summary": "Lists every page of the app and which web address shows it (Home, Day, Week, Backlog, Journal, Stats, Profile, Privacy, Terms).",
+      "responsibilities": [
+        "Map addresses to pages",
+        "Let the second split-view pane use its own address"
+      ],
+      "module": "web/app",
+      "features": [],
+      "blobSha": "123eeaa891068d8d36556b4f76491311002e9a25"
+    },
+    "src/data/db.js": {
+      "summary": "Opens the on-device database and defines its tables, with upgrade steps for each version so older data keeps working.",
+      "responsibilities": [
+        "Open the IndexedDB database (version 3)",
+        "Create the tables and indexes for items, instances, categories, groups, journals and weather days",
+        "Provide a reset hook for tests"
+      ],
+      "module": "data/storage",
+      "features": [],
+      "blobSha": "f5a9ced3bd0aab6657672dcd764ba180d89a6727"
+    },
+    "src/data/index.js": {
+      "summary": "The one doorway the rest of the app uses to read and save data; it simply re-exports the synced repository.",
+      "responsibilities": [
+        "Be the single import point for storage"
+      ],
+      "module": "data/storage",
+      "features": [
+        "encrypted-sync"
+      ],
+      "blobSha": "d2636ef8891d16b79292c3878f11172f95853819"
+    },
+    "src/data/syncedRepository.js": {
+      "summary": "Saves and deletes records on the device first, then quietly tells the cloud-sync code in the background; reading passes straight through.",
+      "responsibilities": [
+        "Save locally before anything else",
+        "Start background cloud pushes and ignore their failures",
+        "Mirror an archive-instead-of-delete correctly to the cloud",
+        "Only push categories that are not device-local"
+      ],
+      "module": "data/storage",
+      "features": [
+        "encrypted-sync"
+      ],
+      "blobSha": "b2185ead39ea67d543c10b269007615517b9e53e"
+    },
+    "src/data/types.js": {
+      "summary": "Describes the shape of each kind of record: repeat rules, items, occurrences, categories, groups, journal entries and weather days.",
+      "responsibilities": [
+        "Document the fields of every stored record"
+      ],
+      "module": "data/model",
+      "features": [
+        "recurring-items"
+      ],
+      "blobSha": "1d673c8f844f2d9302292ca70c3d6ded2ae28831"
+    },
+    "src/data/idGenerator.js": {
+      "summary": "Makes a unique id for each new record.",
+      "responsibilities": [
+        "Generate a random UUID"
+      ],
+      "module": "data/model",
+      "features": [],
+      "blobSha": "76e3d0e6cad650e8403f9660c2a39c6f97afef9e"
+    },
+    "src/data/recurrence.js": {
+      "summary": "Works out which dates a repeating item falls on and creates those occurrences, up to 60 days ahead, without duplicating or resurrecting deleted ones.",
+      "responsibilities": [
+        "Expand a repeat rule into dates, honouring breaks and end dates",
+        "Create missing occurrences and top the window up over time",
+        "Remove duplicate occurrences left by two devices",
+        "Regenerate future occurrences when a series is edited"
+      ],
+      "module": "data/recurrence",
+      "features": [
+        "recurring-items"
+      ],
+      "blobSha": "aed6f61947d573cdd2996bf88a420cdee36efd8f"
+    },
+    "src/data/rollover.js": {
+      "summary": "Settles past days: marks occurrences completed, worked on or ghost, and sends unfinished one-off items back to the top of the backlog, all without touching sync timestamps.",
+      "responsibilities": [
+        "Lock in the result of past occurrences",
+        "Return unfinished non-repeating items to the backlog",
+        "Report the live status of an occurrence, including ghost once it has ended"
+      ],
+      "module": "data/recurrence",
+      "features": [
+        "daily-rollover"
+      ],
+      "blobSha": "6d35b252cdc30773640b677d36a99a3b39ec55c2"
+    },
+    "src/data/backup.js": {
+      "summary": "Saves all data on this device to one readable file and loads such a file back, either merging it in or restoring from it.",
+      "responsibilities": [
+        "Export every record to JSON",
+        "Check an uploaded file is a usable DayIntent backup",
+        "Import by merge or restore without deleting anything"
+      ],
+      "module": "data/backup",
+      "features": [
+        "local-backup"
+      ],
+      "blobSha": "2ae0ddeb6b692f27d1062e5dc5d076cfb3f26860"
+    },
+    "src/firebase/config.js": {
+      "summary": "Reads the Firebase settings from the build environment and only connects when they are present, so the app works with no cloud at all.",
+      "responsibilities": [
+        "Decide whether cloud features are enabled",
+        "Create the Firebase auth and database handles when enabled"
+      ],
+      "module": "cloud/firebase",
+      "features": [
+        "encrypted-sync"
+      ],
+      "blobSha": "222ac5a5518027e229e1fefa1471cfa0211409b0"
+    },
+    "src/firebase/crypto.js": {
+      "summary": "Does all the scrambling and unscrambling on the device: turns a password into a key, gives each record its own key, and handles the recovery-key code.",
+      "responsibilities": [
+        "Derive the master key from a password (PBKDF2)",
+        "Encrypt and decrypt records with per-record keys",
+        "Wrap and unwrap keys",
+        "Generate and check recovery keys"
+      ],
+      "module": "cloud/crypto",
+      "features": [
+        "encrypted-sync",
+        "account-recovery"
+      ],
+      "blobSha": "b17a6ff20fc8c789305b781d69a016af00fcf1cd"
+    },
+    "src/firebase/keyStore.js": {
+      "summary": "Remembers the unlocked key in the browser between visits, in a form that cannot be read out, so a refresh does not ask for the password again.",
+      "responsibilities": [
+        "Save, load and clear the master key per account",
+        "Fall back silently to the password prompt on any error"
+      ],
+      "module": "cloud/crypto",
+      "features": [
+        "encrypted-sync"
+      ],
+      "blobSha": "e3cf378dd2b1f6e4e2b5268fb97a24857b542d81"
+    },
+    "src/sync/keyRecovery.js": {
+      "summary": "Lets someone who forgot their password get their data back using a saved recovery key, and lets a password change without re-encrypting anything.",
+      "responsibilities": [
+        "Work out the right master key for a password",
+        "Create and redeem a recovery key",
+        "Change the password's key wrap safely",
+        "Delete all of an account's cloud data"
+      ],
+      "module": "cloud/sync",
+      "features": [
+        "account-recovery"
+      ],
+      "blobSha": "81fd8a5390ded72cebfca8910a10a8de4b675c53"
+    },
+    "src/utils/analytics.js": {
+      "summary": "Optionally adds Cloudflare's cookie-free visit counter, only when configured and never for people who have Do Not Track on.",
+      "responsibilities": [
+        "Load the counter script only when allowed"
+      ],
+      "module": "web/utils",
+      "features": [],
+      "blobSha": "a4b5a71169af335d255d44427a8c1757af048b14"
+    },
+    "src/weather/providers/index.js": {
+      "summary": "The list of weather sources the app can use; currently only the US National Weather Service.",
+      "responsibilities": [
+        "Register weather providers",
+        "Pick a provider by id, with a default"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "2254e2c43788d20db4b8e9b350b934e60a683017"
+    },
+    "src/hooks/useMoveHistory.js": {
+      "summary": "Gives the screens undo and redo for moved items, and takes you to the affected day and flashes the item afterwards.",
+      "responsibilities": [
+        "Run an undo or redo step",
+        "Navigate to the item's day or week if needed",
+        "Flash the item"
+      ],
+      "module": "web/hooks",
+      "features": [
+        "move-undo-redo"
+      ],
+      "blobSha": "93ee39be983f335b2f6cb61a398d3028f4b279bc"
+    },
+    "src/hooks/useUndoMoveShortcut.js": {
+      "summary": "Listens for the undo and redo keyboard shortcuts and applies them unless you are typing or a dialog is open.",
+      "responsibilities": [
+        "Handle Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl+Y",
+        "Skip when typing, when a dialog is open or in the second split pane"
+      ],
+      "module": "web/hooks",
+      "features": [
+        "move-undo-redo"
+      ],
+      "blobSha": "af4daa9dfda37b0a7677d01e7596dd53124731ad"
+    }
+  }
 }
