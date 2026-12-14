@@ -6,8 +6,9 @@ import { useAppStore } from '../../store/useAppStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useMoveHistory } from '../../hooks/useMoveHistory.js'
 
-// `mode` is 'day' (default) or 'week': the same controls drive both views,
-// stepping by a day or a week and linking between them.
+// `mode` is 'day' (default), 'week' or 'year': the same controls drive all the
+// views, stepping by a day, a week or a year and linking between them. In year
+// mode `date` is the first day of the year being shown.
 export function DayNavControls({ date, mode = 'day' }) {
   const navigate = usePaneNavigate()
   const openModal = useAppStore((s) => s.openModal)
@@ -23,7 +24,71 @@ export function DayNavControls({ date, mode = 'day' }) {
   // Week view: highlight whenever today is somewhere in the shown week.
   const showsToday = isWeek ? todayStr() >= date && todayStr() <= addDaysStr(date, 6) : atToday
   // Seven columns don't fit beside a split view, so the toggle is hidden then.
-  const showToggle = canShowWeek && !splitOpen
+  const showToggle = !splitOpen
+  const isYear = mode === 'year'
+  const year = Number(date.slice(0, 4))
+  const thisYear = Number(todayStr().slice(0, 4))
+  // The day or week to land on when leaving the year view: today if it is this year, else the year's start.
+  const dateFromYear = year === thisYear ? todayStr() : date
+  const goToYear = (y) => navigate(`/year/${y}`)
+
+  const viewToggle = showToggle && (
+    <div className="view-toggle" role="group" aria-label="Calendar view">
+      <button
+        type="button"
+        className={!isWeek && !isYear ? 'view-toggle-btn active' : 'view-toggle-btn'}
+        aria-pressed={!isWeek && !isYear}
+        onClick={() => (isWeek || isYear) && navigate(`/day/${isYear ? dateFromYear : date}`)}
+      >
+        Day
+      </button>
+      {canShowWeek && (
+        <button
+          type="button"
+          className={isWeek ? 'view-toggle-btn active' : 'view-toggle-btn'}
+          aria-pressed={isWeek}
+          onClick={() => !isWeek && navigate(`/week/${isYear ? dateFromYear : date}`)}
+        >
+          Week
+        </button>
+      )}
+      <button
+        type="button"
+        className={isYear ? 'view-toggle-btn active' : 'view-toggle-btn'}
+        aria-pressed={isYear}
+        onClick={() => !isYear && goToYear(date.slice(0, 4))}
+      >
+        Year
+      </button>
+    </div>
+  )
+
+  if (isYear) {
+    return (
+      <div className="day-nav-controls">
+        <button className="icon-button" onClick={() => goToYear(year - 1)} aria-label="Previous year">
+          ‹
+        </button>
+        <button
+          className={year === thisYear ? 'day-heading day-heading-today' : 'day-heading'}
+          onClick={() => goToYear(thisYear)}
+          aria-label="Jump to this year"
+        >
+          {year}
+        </button>
+        <button className="icon-button" onClick={() => goToYear(year + 1)} aria-label="Next year">
+          ›
+        </button>
+        {year !== thisYear && (
+          <button className="btn btn-subtle today-button" onClick={() => goToYear(thisYear)} aria-label="Go to this year">
+            <Icon name="today" size={16} className="today-icon" />
+            <span className="today-label">Today</span>
+          </button>
+        )}
+        {viewToggle}
+      </div>
+    )
+  }
 
   return (
     <div className="day-nav-controls">
@@ -78,26 +143,7 @@ export function DayNavControls({ date, mode = 'day' }) {
           ↷
         </button>
       )}
-      {showToggle && (
-        <div className="view-toggle" role="group" aria-label="Calendar view">
-          <button
-            type="button"
-            className={isWeek ? 'view-toggle-btn' : 'view-toggle-btn active'}
-            aria-pressed={!isWeek}
-            onClick={() => isWeek && navigate(`/day/${date}`)}
-          >
-            Day
-          </button>
-          <button
-            type="button"
-            className={isWeek ? 'view-toggle-btn active' : 'view-toggle-btn'}
-            aria-pressed={isWeek}
-            onClick={() => !isWeek && navigate(`/week/${date}`)}
-          >
-            Week
-          </button>
-        </div>
-      )}
+      {viewToggle}
     </div>
   )
 }

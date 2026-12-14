@@ -8,6 +8,7 @@ import './styles/components.css'
 import './styles/modern.css'
 import './styles/home.css'
 import './styles/stats.css'
+import './styles/year.css'
 import { applyTheme, getSavedTheme } from './utils/theme.js'
 import { startAnalytics } from './utils/analytics.js'
 
