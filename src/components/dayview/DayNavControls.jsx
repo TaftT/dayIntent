@@ -23,8 +23,8 @@ export function DayNavControls({ date, mode = 'day' }) {
   const atToday = isTodayStr(date)
   // Week view: highlight whenever today is somewhere in the shown week.
   const showsToday = isWeek ? todayStr() >= date && todayStr() <= addDaysStr(date, 6) : atToday
-  // Seven columns don't fit beside a split view, so the toggle is hidden then.
-  const showToggle = !splitOpen
+  // Hidden beside a split view (seven columns do not fit) and on portrait phones; shown on desktop and landscape.
+  const showToggle = !splitOpen && canShowWeek
   const isYear = mode === 'year'
   const year = Number(date.slice(0, 4))
   const thisYear = Number(todayStr().slice(0, 4))
