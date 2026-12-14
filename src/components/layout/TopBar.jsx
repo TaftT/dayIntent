@@ -99,7 +99,7 @@ export function TopBar({ date, mode = 'day' }) {
                   {splitOpen ? 'Close split view' : 'Split view'}
                 </button>
               )}
-              {date && (
+              {date && mode !== 'year' && (
                 <button
                   type="button"
                   role="menuitem"

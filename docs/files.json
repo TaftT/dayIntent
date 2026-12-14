@@ -21,14 +21,16 @@
       "blobSha": "9dd997aea446ff8e6fde377fecb730a328febf84"
     },
     "src/components/AppRoutes.jsx": {
-      "summary": "Lists every page of the app and which web address shows it (Home, Day, Week, Backlog, Journal, Stats, Profile, Privacy, Terms).",
+      "summary": "Lists every page of the app and which web address shows it (Home, Day, Week, Year, Backlog, Journal, Stats, Profile, Privacy, Terms).",
       "responsibilities": [
         "Map addresses to pages",
         "Let the second split-view pane use its own address"
       ],
       "module": "web/app",
-      "features": [],
-      "blobSha": "123eeaa891068d8d36556b4f76491311002e9a25"
+      "features": [
+        "year-view"
+      ],
+      "blobSha": "08e8c2c58cd36723586ab024e13eaf4624509e43"
     },
     "src/components/dayview/gridConstants.js": {
       "summary": "Fixed sizes for the day grid (82 px per hour, shortest block 10 minutes) and the inset rules that make overlapping blocks cascade, plus minute-to-pixel conversions.",
@@ -404,15 +406,16 @@
       "blobSha": "af4daa9dfda37b0a7677d01e7596dd53124731ad"
     },
     "src/main.jsx": {
-      "summary": "The first file the browser runs: it applies the saved colour theme, starts optional visitor counting, and draws the app inside an error catcher and the page router.",
+      "summary": "The first file the browser runs: it applies the saved colour theme, loads the style sheets, starts optional visitor counting, and draws the app inside an error catcher and the page router.",
       "responsibilities": [
         "Apply the saved theme",
+        "Load the style sheets, including the year view's",
         "Start analytics if configured",
         "Mount the app in an error boundary and router"
       ],
       "module": "web/app",
       "features": [],
-      "blobSha": "19d8b921695ca011664da420cb0d5479b36cce0f"
+      "blobSha": "7d3de6891cd55408e17d938f0402abf159fe83ca"
     },
     "src/store/useAppStore.js": {
       "summary": "Holds the screen state that is not saved data: current date, split view, open dialog, multi-select, the flashing item, backlog filters and the toast message.",
@@ -749,6 +752,21 @@
       "module": "web/utils",
       "features": [],
       "blobSha": "747242b4a6b0a1beb0558d534be624e3642dce39"
+    },
+    "src/utils/yearView.js": {
+      "summary": "Builds what the year view shows for each date: built-in holidays and all-day items (spread over every day they cover), plus all-day repeating series worked out from their rule beyond the days the app has already generated.",
+      "responsibilities": [
+        "Collect holidays and all-day occurrences for one year, hiding synced items while sync is locked",
+        "Spread multi-day items across their days",
+        "Project all-day repeat series past the generated window, never over a real occurrence",
+        "Order each day's entries and provide month names and date helpers"
+      ],
+      "module": "web/utils",
+      "features": [
+        "year-view",
+        "recurring-items"
+      ],
+      "blobSha": "9548a7262b00246128678209a3cf2cf1c74dc7a5"
     },
     "src/weather/conditions.js": {
       "summary": "The fixed set of weather conditions the app understands, with a label and day and night icon for each.",

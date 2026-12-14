@@ -12,8 +12,8 @@ export function BottomNav() {
   const currentDate = useAppStore((s) => s.currentDate)
   const { pathname } = useLocation()
 
-  // The week view counts as the Day tab too.
-  const onDayPage = pathname.startsWith('/day') || pathname.startsWith('/week')
+  // The week and year views count as the Day tab too.
+  const onDayPage = pathname.startsWith('/day') || pathname.startsWith('/week') || pathname.startsWith('/year')
 
   const tabs = [
     { to: `/day/${onDayPage ? todayStr() : currentDate}`, label: 'Day', icon: 'day', active: onDayPage },
