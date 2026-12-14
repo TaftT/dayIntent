@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { IDBFactory } from 'fake-indexeddb'
 import { _resetDbForTests } from '../db.js'
 import * as repo from '../index.js'
-import { getOccurrencesBetween, ensureInstancesGenerated, regenerateFutureInstances, topUpRecurringInstances } from '../recurrence.js'
+import { getOccurrencesBetween, ensureInstancesGenerated, regenerateFutureInstances, topUpRecurringInstances, ensureOccurrencesOnDate } from '../recurrence.js'
 
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory()
@@ -193,5 +193,25 @@ describe('topUpRecurringInstances', () => {
     // one per day since the start, but never more than the window ahead of "today"
     const dates = (await repo.getInstancesForItem(item.id)).map((i) => i.date).sort()
     expect(dates.at(-1)).toBe('2027-04-05')
+  })
+})
+
+describe('ensureOccurrencesOnDate', () => {
+  const rule = { freq: 'monthly', interval: 1, byWeekday: null, startDate: '2026-12-10', endDate: null, time: null }
+
+  it('creates the occurrence for a day beyond the generation window, once', async () => {
+    const item = await repo.saveItem({ title: 'Anniversary', isUnscheduled: false, isAllDay: true, recurrence: rule })
+    expect(await ensureOccurrencesOnDate('2027-03-10', '2026-12-14')).toBe(1)
+    expect(await ensureOccurrencesOnDate('2027-03-10', '2026-12-14')).toBe(0)
+    const found = await repo.getInstancesForDate('2027-03-10')
+    expect(found).toHaveLength(1)
+    expect(found[0].itemId).toBe(item.id)
+    expect(found[0].isAllDay).toBe(true)
+  })
+
+  it('skips days the series does not fall on and days inside the window', async () => {
+    await repo.saveItem({ title: 'Anniversary', isUnscheduled: false, isAllDay: true, recurrence: rule })
+    expect(await ensureOccurrencesOnDate('2027-03-11', '2026-12-14')).toBe(0)
+    expect(await ensureOccurrencesOnDate('2027-01-10', '2026-12-14')).toBe(0)
   })
 })

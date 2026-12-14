@@ -4160,3 +4160,27 @@
   font-size: 0.75rem;
   opacity: 0.6;
 }
+
+/* Repeat editor: a line between "Ends" and the breaks, breaks wrap instead of
+   scrolling sideways, and the date boxes get a visible outline. */
+.recurrence-fields .recurrence-input {
+  border: 1px solid color-mix(in srgb, var(--color-text) 30%, var(--color-border));
+}
+
+.recurrence-fields .recurrence-input:focus {
+  border-color: var(--color-primary);
+}
+
+.recurrence-breaks {
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.recurrence-breaks .recurrence-row {
+  flex-wrap: wrap;
+}
+
+.recurrence-fields .recurrence-row .recurrence-input {
+  min-width: 0;
+}

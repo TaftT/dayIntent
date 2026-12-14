@@ -147,10 +147,10 @@
       "blobSha": "981e8220cfe14f17c2e048fc69324d24daef85f7"
     },
     "src/data/recurrence.js": {
-      "summary": "Works out which dates a repeating item falls on and creates those occurrences, up to 60 days ahead, without duplicating or resurrecting deleted ones.",
+      "summary": "Works out which dates a repeating item falls on and creates those occurrences, up to 60 days ahead (plus a single far-future day on demand), without duplicating or resurrecting deleted ones.",
       "responsibilities": [
         "Expand a repeat rule into dates, honouring breaks and end dates",
-        "Create missing occurrences and top the window up over time",
+        "Create missing occurrences, top the window up over time, and fill in one day beyond it when opened",
         "Remove duplicate occurrences left by two devices",
         "Regenerate future occurrences when a series is edited"
       ],
@@ -158,7 +158,7 @@
       "features": [
         "recurring-items"
       ],
-      "blobSha": "aed6f61947d573cdd2996bf88a420cdee36efd8f"
+      "blobSha": "a23674cbdd3a4f7e5cb97580fe1151fdbb688969"
     },
     "src/data/rollover.js": {
       "summary": "Settles past days: marks occurrences completed, worked on or ghost, and sends unfinished one-off items back to the top of the backlog, all without touching sync timestamps.",
@@ -463,7 +463,7 @@
         "daily-rollover",
         "move-undo-redo"
       ],
-      "blobSha": "41c6a2dad0cce864754ed6575ead039da051a9fd"
+      "blobSha": "68eada3d6add8853ac900915189ca2c64bcbd56c"
     },
     "src/store/useWeatherStore.js": {
       "summary": "Holds weather settings, saved forecasts and recorded weather history, fetches forecasts when they are missing or older than 30 minutes, and records what the weather actually was.",

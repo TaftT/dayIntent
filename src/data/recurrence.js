@@ -233,6 +233,31 @@ export async function topUpRecurringInstances(items, today, horizonDays = GENERA
 }
 
 /**
+ * Opening a day beyond the generation window (e.g. from the year view, which
+ * projects series that far ahead) has nothing to show, because occurrences only
+ * exist out to today + horizon. This creates the missing occurrence of every
+ * recurring series for that one date. Ids are deterministic (item + date), the
+ * same as topUpRecurringInstances, so the later top-up reuses them instead of
+ * duplicating. Does nothing for a date inside the window.
+ * @param {string} date 'YYYY-MM-DD'
+ * @param {string} today
+ * @returns {Promise<number>} how many instances were created
+ */
+export async function ensureOccurrencesOnDate(date, today, horizonDays = GENERATION_HORIZON_DAYS) {
+  if (date <= toDateStr(addDays(fromDateStr(today), horizonDays))) return 0
+  const have = new Set((await repo.getInstancesForDate(date)).map((i) => i.itemId))
+  const toCreate = []
+  for (const item of await repo.getAllItems()) {
+    if (!item.recurrence || item.archived || have.has(item.id)) continue
+    if (getOccurrencesBetween(item.recurrence, date, date).length > 0) {
+      toCreate.push(buildInstance(item, date, `${item.id}_${date}`))
+    }
+  }
+  if (toCreate.length > 0) await repo.bulkSaveInstances(toCreate)
+  return toCreate.length
+}
+
+/**
  * Deletes all non-finalized instances for an item and regenerates them from
  * its current recurrence rule. Used when a recurring item's template is
  * edited — past finalized instances are left untouched.
