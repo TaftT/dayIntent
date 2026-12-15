@@ -255,7 +255,7 @@
     "src/hooks/useBacklogItems.js": {
       "summary": "Sorts every item into the backlog tabs (To do, Scheduled, Recurring, In progress, Done, Groups), applies the category and search filters, and returns the rows with tab counts and per-group progress.",
       "responsibilities": [
-        "Classify each item into backlog tabs",
+        "Classify each item into backlog tabs (a completed day newer than the item beats a stale backlog flag)",
         "Filter by category and search text",
         "Order rows for each tab",
         "Hide synced items while sync is locked"
@@ -264,7 +264,7 @@
       "features": [
         "recurring-items"
       ],
-      "blobSha": "255b2a6c74b6660dee5f97a59a70cdfd43c4a43a"
+      "blobSha": "139edea0954b22df1e4b8d514e64595cb15764a3"
     },
     "src/hooks/useCategories.js": {
       "summary": "Gives screens the list of categories, or one category by id.",
