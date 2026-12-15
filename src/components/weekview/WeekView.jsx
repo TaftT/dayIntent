@@ -126,6 +126,7 @@ function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowM
         <StatusCircle status={status} size={12} />
       </button>
       <span className="week-block-title">{item.title}</span>
+      {instance.locked && <span className="instance-pin-badge" title="Locked">🔒</span>}
       {signedIn && item.syncEnabled && height > 30 && <span className="week-block-sync">☁</span>}
       {height > 40 && overflowMinutes == null && <span className="week-block-time">{formatTimeLabel(instance.time)}</span>}
     </div>
@@ -196,7 +197,7 @@ function WeekColumn({ date, instances, previousInstances, items, categories, hid
       ))}
       {isTodayStr(date) && (
         <div className="week-now">
-          <CurrentTimeIndicator />
+          <CurrentTimeIndicator pxPerMin={PX_PER_MIN} />
         </div>
       )}
       {entries.map((e) => {
