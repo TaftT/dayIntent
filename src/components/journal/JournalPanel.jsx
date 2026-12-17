@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { RichTextEditor } from '../shared/RichTextEditor.jsx'
 import { SleepScheduleControl } from './SleepScheduleControl.jsx'
 import { MoodTally } from './MoodTally.jsx'
@@ -65,11 +65,27 @@ export function JournalPanel({ date }) {
     }
   }, [])
 
+  // Sit below the top bar (with the date and its arrows) so the day can be
+  // changed without closing the journal.
+  const panelRef = useRef(null)
+  const [barBottom, setBarBottom] = useState(0)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const bar = panelRef.current?.parentElement?.querySelector('.top-bar')
+      setBarBottom(bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+
+  const top = Math.max(viewport?.top ?? 0, barBottom)
+  const style = viewport
+    ? { top, bottom: 'auto', height: viewport.height - (top - viewport.top) }
+    : { top }
+
   return (
-    <div
-      className="journal-panel"
-      style={viewport ? { top: viewport.top, bottom: 'auto', height: viewport.height } : undefined}
-    >
+    <div className="journal-panel" ref={panelRef} style={style}>
       <div className="journal-panel-header">
         <h3>Journal — {formatDayHeading(date)}</h3>
         <button className="icon-button" onClick={toggleJournal} aria-label="Close journal">
