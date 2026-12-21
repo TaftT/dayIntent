@@ -35,10 +35,24 @@ export function TermsPage() {
         especially if you don’t use an account, because browsers can clear local storage.
       </p>
 
+      <h2>Ownership and the source code</h2>
+      <p>
+        DayIntent, its name, logo, design and code belong to {LEGAL.operator}. Using the app gives you the right to use
+        it as a planner, not to own or copy any part of it. The source code is published so it can be read, but it is
+        not open source: you may not copy, modify, host, redistribute, sell or reuse it, or use it to train machine
+        learning models, without written permission. The full terms are in the{' '}
+        <a href={`${LEGAL.repo}/blob/master/LICENSE`} target="_blank" rel="noreferrer">
+          LICENSE
+        </a>
+        . To ask for permission or report a copy, write to{' '}
+        <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>.
+      </p>
+
       <h2>Acceptable use</h2>
       <p>
         Don’t misuse the service: no attempts to break, overload or get around its security, to access other people’s
-        accounts or data, to store unlawful content, or to use it in a way that harms others or the service.
+        accounts or data, to store unlawful content, to copy or scrape the service in order to build a competing one,
+        or to use it in a way that harms others or the service.
       </p>
 
       <h2>Reminders, weather and other information</h2>

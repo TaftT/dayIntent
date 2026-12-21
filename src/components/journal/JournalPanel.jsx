@@ -93,8 +93,8 @@ export function JournalPanel({ date }) {
     <div className="journal-panel" ref={panelRef} style={style}>
       <div className="journal-panel-header">
         <div className="journal-panel-title">
-          <button className="icon-button" onClick={toggleJournal} aria-label="Back to the day">
-            ←
+          <button className="icon-button journal-back" onClick={toggleJournal} aria-label="Back to the day">
+            ‹
           </button>
           <h3>Journal — {formatDayHeading(date)}</h3>
         </div>

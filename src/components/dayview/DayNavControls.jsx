@@ -106,7 +106,7 @@ export function DayNavControls({ date, mode = 'day' }) {
         ‹
       </button>
       <button
-        className={showsToday ? 'day-heading day-heading-today' : 'day-heading'}
+        className={`${showsToday ? 'day-heading day-heading-today' : 'day-heading'}${isWeek ? ' day-heading-week' : ''}`}
         onClick={() => openModal('datePicker', { date, onPick: goTo })}
         aria-label="Jump to date"
       >

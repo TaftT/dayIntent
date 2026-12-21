@@ -14,7 +14,7 @@ export const LEGAL = {
   /** Public, view-only source code. */
   repo: 'https://github.com/TaftT/dayIntent',
   /** Bump when either document changes in a way users should know about. */
-  updated: 'December 4, 2026',
+  updated: 'December 21, 2026',
 }
 
 export const orPlaceholder = (value, label) => value || `[${label} – to be added]`

@@ -62,7 +62,7 @@
       ],
       "module": "web/legal",
       "features": [],
-      "blobSha": "f7fd64184d751920c5fabb6fd65caf19324d99d7"
+      "blobSha": "190ffdd2a69ffcbe7539b91767ee6b3706b99d22"
     },
     "src/components/weekview/weekDrag.js": {
       "summary": "Works out the new start time of a week-view block after it is dragged up or down, snapped to 10 minutes and kept inside the day.",

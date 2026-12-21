@@ -4241,6 +4241,12 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-size: 1.25rem;
+    padding: 2px 6px;
+  }
+
+  /* A week's range is longer than a single date, so it needs the smaller size to fit. */
+  .top-bar .day-nav-controls .day-heading.day-heading-week {
     font-size: 0.88rem;
     padding: 2px 2px;
   }
@@ -4273,4 +4279,18 @@
   .heading-narrow {
     display: inline;
   }
+}
+
+/* The journal's back chevron matches the ‹ used to step between days. */
+.journal-back {
+  font-size: 1.6rem;
+  line-height: 1;
+  padding-bottom: 3px;
+}
+
+.journal-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }

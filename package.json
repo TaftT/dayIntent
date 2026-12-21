@@ -2,6 +2,9 @@
   "name": "plannerapp",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
+  "author": "Top Edge Dev LLC (https://topedgedev.com)",
+  "homepage": "https://dayintent.web.app",
+  "repository": { "type": "git", "url": "https://github.com/TaftT/dayIntent.git" },
   "version": "0.0.0",
   "type": "module",
   "scripts": {

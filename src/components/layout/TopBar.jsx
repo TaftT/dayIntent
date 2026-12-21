@@ -21,6 +21,7 @@ export function TopBar({ date, mode = 'day' }) {
   const isSecondaryPane = usePane()?.id === 'secondary'
   const wide = useIsWide()
   const toggleJournal = useAppStore((s) => s.toggleJournal)
+  const journalOpen = useAppStore((s) => s.journalOpen)
   const { theme, toggle: toggleTheme } = useTheme()
   const paneNavigate = usePaneNavigate()
   const authReady = useAuthStore((s) => s.ready)
@@ -248,7 +249,8 @@ export function TopBar({ date, mode = 'day' }) {
           </div>
         )}
       </div>
-      {date && <ViewToggle date={date} mode={mode} className="view-toggle-row" />}
+      {/* The phone tab row steps aside while the journal is open on the day view. */}
+      {date && !(journalOpen && mode === 'day') && <ViewToggle date={date} mode={mode} className="view-toggle-row" />}
     </header>
   )
 }
