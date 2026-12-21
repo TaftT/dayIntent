@@ -305,14 +305,14 @@
       "blobSha": "aa07d3b1a1d5fef6cacc98fb2881409718a35259"
     },
     "src/hooks/useIsWide.js": {
-      "summary": "Tells screens whether the window is wide enough for the split view or the week view, and updates when the window changes.",
+      "summary": "Tells screens whether the window is wide enough for the split view, and updates when the window changes.",
       "responsibilities": [
         "Detect desktop-width windows",
         "Detect whether the week view fits"
       ],
       "module": "web/hooks",
       "features": [],
-      "blobSha": "ae2b02a8e1e4010ad7e6b584cbb5b7c0fcbab973"
+      "blobSha": "cbfb422af620b379085eb5f8ad62a11b9d430268"
     },
     "src/hooks/useItem.js": {
       "summary": "Looks up an item by id and applies an occurrence's own title, category or location when it has one.",

@@ -4184,3 +4184,39 @@
 .recurrence-fields .recurrence-row .recurrence-input {
   min-width: 0;
 }
+
+/* Week view on a phone: the seven columns keep a readable width and the whole
+   week (header, all-day row and hours) scrolls sideways together. */
+.week-hscroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: max(100%, calc(var(--sidebar-width) + 7 * 112px));
+}
+
+/* Phones: Day / Week / Year as a full-width tab row under the date row. */
+@media (max-width: 720px) {
+  .top-bar .day-nav-controls {
+    flex-wrap: wrap;
+  }
+
+  .top-bar .view-toggle {
+    flex: 1 0 100%;
+    margin: 4px 0 0;
+  }
+
+  .top-bar .view-toggle-btn {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+}

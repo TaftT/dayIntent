@@ -69,10 +69,15 @@ export function JournalPanel({ date }) {
   // changed without closing the journal.
   const panelRef = useRef(null)
   const [barBottom, setBarBottom] = useState(0)
+  const [navHeight, setNavHeight] = useState(0)
   useLayoutEffect(() => {
     const measure = () => {
       const bar = panelRef.current?.parentElement?.querySelector('.top-bar')
       setBarBottom(bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0)
+      // On a phone the bottom nav stays reachable; on desktop it is a side bar and nothing sits below.
+      const nav = document.querySelector('.bottom-nav')
+      const r = nav?.getBoundingClientRect()
+      setNavHeight(r && r.width > r.height ? Math.max(0, Math.round(window.innerHeight - r.top)) : 0)
     }
     measure()
     window.addEventListener('resize', measure)
@@ -82,7 +87,7 @@ export function JournalPanel({ date }) {
   const top = Math.max(viewport?.top ?? 0, barBottom)
   const style = viewport
     ? { top, bottom: 'auto', height: viewport.height - (top - viewport.top) }
-    : { top }
+    : { top, bottom: navHeight }
 
   return (
     <div className="journal-panel" ref={panelRef} style={style}>
