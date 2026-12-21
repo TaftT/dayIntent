@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import { DndContext, pointerWithin, useDraggable, useDroppable } from '@dnd-kit/core'
 import { useParams } from 'react-router-dom'
 import { usePaneNavigate } from '../../hooks/usePane.jsx'
-import { useCanShowWeek } from '../../hooks/useIsWide.js'
 import { TopBar } from '../layout/TopBar.jsx'
 import { AllDayRow } from '../dayview/AllDayRow.jsx'
 import { StatusCircle } from '../dayview/StatusCircle.jsx'
@@ -126,6 +125,7 @@ function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowM
         <StatusCircle status={status} size={12} />
       </button>
       <span className="week-block-title">{item.title}</span>
+      {instance.locked && <span className="instance-pin-badge" title="Locked">🔒</span>}
       {signedIn && item.syncEnabled && height > 30 && <span className="week-block-sync">☁</span>}
       {height > 40 && overflowMinutes == null && <span className="week-block-time">{formatTimeLabel(instance.time)}</span>}
     </div>
@@ -196,7 +196,7 @@ function WeekColumn({ date, instances, previousInstances, items, categories, hid
       ))}
       {isTodayStr(date) && (
         <div className="week-now">
-          <CurrentTimeIndicator />
+          <CurrentTimeIndicator pxPerMin={PX_PER_MIN} />
         </div>
       )}
       {entries.map((e) => {
@@ -222,7 +222,8 @@ export function WeekView() {
   const date = dateParam || todayStr()
   const navigate = usePaneNavigate()
   const splitOpen = useAppStore((s) => s.splitOpen)
-  const canShowWeek = useCanShowWeek() && !splitOpen
+  // Seven columns don't fit beside a split view: fall back to the day. On a phone they scroll sideways.
+  const canShowWeek = !splitOpen
   const scrollRef = useRef(null)
   const openModal = useAppStore((s) => s.openModal)
   const setCurrentDate = useAppStore((s) => s.setCurrentDate)
@@ -307,6 +308,8 @@ export function WeekView() {
   return (
     <div className="day-view week-view">
       <TopBar date={date} mode="week" />
+      <div className="week-hscroll">
+      <div className="week-inner">
       <div className="week-head">
         <div className="week-gutter" />
         {days.map((d) => (
@@ -372,6 +375,8 @@ export function WeekView() {
         </div>
       </div>
       </DndContext>
+      </div>
+      </div>
       {!journalOpen && (
         <button className="fab" onClick={() => openModal('quickAdd', { date })} aria-label="Quick add item">
           <Icon name="plus" size={24} />

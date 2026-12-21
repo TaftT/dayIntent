@@ -1,7 +1,7 @@
 import { useAppStore } from '../../store/useAppStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
 import { firebaseEnabled } from '../../firebase/config.js'
-import { DayNavControls } from '../dayview/DayNavControls.jsx'
+import { DayNavControls, ViewToggle } from '../dayview/DayNavControls.jsx'
 import { Icon } from '../shared/Icon.jsx'
 import { useLocation } from 'react-router-dom'
 import { usePane, usePaneNavigate } from '../../hooks/usePane.jsx'
@@ -248,6 +248,7 @@ export function TopBar({ date, mode = 'day' }) {
           </div>
         )}
       </div>
+      {date && <ViewToggle date={date} mode={mode} className="view-toggle-row" />}
     </header>
   )
 }

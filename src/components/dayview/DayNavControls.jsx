@@ -1,39 +1,25 @@
 import { usePaneNavigate } from '../../hooks/usePane.jsx'
-import { useCanShowWeek } from '../../hooks/useIsWide.js'
 import { addDaysStr, formatDayHeadingShort, formatRangeHeading, isTodayStr, todayStr } from '../../utils/dateUtils.js'
 import { Icon } from '../shared/Icon.jsx'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useMoveHistory } from '../../hooks/useMoveHistory.js'
 
-// `mode` is 'day' (default), 'week' or 'year': the same controls drive all the
-// views, stepping by a day, a week or a year and linking between them. In year
-// mode `date` is the first day of the year being shown.
-export function DayNavControls({ date, mode = 'day' }) {
+// Day / Week / Year switch. Beside the date on wide screens; on a phone TopBar
+// shows it as its own full-width row under the date and icons. Hidden beside a
+// split view, where seven columns do not fit.
+export function ViewToggle({ date, mode = 'day', className = '' }) {
   const navigate = usePaneNavigate()
-  const openModal = useAppStore((s) => s.openModal)
   const splitOpen = useAppStore((s) => s.splitOpen)
-  const canShowWeek = useCanShowWeek()
-  const canUndoMove = useEntityStore((s) => s.moveHistory.length > 0)
-  const canRedoMove = useEntityStore((s) => s.redoHistory.length > 0)
-  const { undo, redo } = useMoveHistory(date, mode)
+  if (splitOpen) return null
   const isWeek = mode === 'week'
-  const unit = isWeek ? 'week' : 'day'
-  const goTo = (d) => navigate(`/${unit}/${d}`)
-  const atToday = isTodayStr(date)
-  // Week view: highlight whenever today is somewhere in the shown week.
-  const showsToday = isWeek ? todayStr() >= date && todayStr() <= addDaysStr(date, 6) : atToday
-  // Seven columns don't fit beside a split view, so the toggle is hidden then.
-  const showToggle = !splitOpen
   const isYear = mode === 'year'
   const year = Number(date.slice(0, 4))
-  const thisYear = Number(todayStr().slice(0, 4))
   // The day or week to land on when leaving the year view: today if it is this year, else the year's start.
-  const dateFromYear = year === thisYear ? todayStr() : date
+  const dateFromYear = year === Number(todayStr().slice(0, 4)) ? todayStr() : date
   const goToYear = (y) => navigate(`/year/${y}`)
-
-  const viewToggle = showToggle && (
-    <div className="view-toggle" role="group" aria-label="Calendar view">
+  return (
+    <div className={`view-toggle ${className}`} role="group" aria-label="Calendar view">
       <button
         type="button"
         className={!isWeek && !isYear ? 'view-toggle-btn active' : 'view-toggle-btn'}
@@ -42,16 +28,14 @@ export function DayNavControls({ date, mode = 'day' }) {
       >
         Day
       </button>
-      {canShowWeek && (
-        <button
-          type="button"
-          className={isWeek ? 'view-toggle-btn active' : 'view-toggle-btn'}
-          aria-pressed={isWeek}
-          onClick={() => !isWeek && navigate(`/week/${isYear ? dateFromYear : date}`)}
-        >
-          Week
-        </button>
-      )}
+      <button
+        type="button"
+        className={isWeek ? 'view-toggle-btn active' : 'view-toggle-btn'}
+        aria-pressed={isWeek}
+        onClick={() => !isWeek && navigate(`/week/${isYear ? dateFromYear : date}`)}
+      >
+        Week
+      </button>
       <button
         type="button"
         className={isYear ? 'view-toggle-btn active' : 'view-toggle-btn'}
@@ -62,6 +46,27 @@ export function DayNavControls({ date, mode = 'day' }) {
       </button>
     </div>
   )
+}
+
+// `mode` is 'day' (default), 'week' or 'year': the same controls drive all the
+// views, stepping by a day, a week or a year and linking between them. In year
+// mode `date` is the first day of the year being shown.
+export function DayNavControls({ date, mode = 'day' }) {
+  const navigate = usePaneNavigate()
+  const openModal = useAppStore((s) => s.openModal)
+  const canUndoMove = useEntityStore((s) => s.moveHistory.length > 0)
+  const canRedoMove = useEntityStore((s) => s.redoHistory.length > 0)
+  const { undo, redo } = useMoveHistory(date, mode)
+  const isWeek = mode === 'week'
+  const unit = isWeek ? 'week' : 'day'
+  const goTo = (d) => navigate(`/${unit}/${d}`)
+  const atToday = isTodayStr(date)
+  // Week view: highlight whenever today is somewhere in the shown week.
+  const showsToday = isWeek ? todayStr() >= date && todayStr() <= addDaysStr(date, 6) : atToday
+  const isYear = mode === 'year'
+  const year = Number(date.slice(0, 4))
+  const thisYear = Number(todayStr().slice(0, 4))
+  const goToYear = (y) => navigate(`/year/${y}`)
 
   if (isYear) {
     return (
@@ -85,7 +90,7 @@ export function DayNavControls({ date, mode = 'day' }) {
             <span className="today-label">Today</span>
           </button>
         )}
-        {viewToggle}
+        <ViewToggle date={date} mode={mode} className="view-toggle-inline" />
       </div>
     )
   }
@@ -105,7 +110,14 @@ export function DayNavControls({ date, mode = 'day' }) {
         onClick={() => openModal('datePicker', { date, onPick: goTo })}
         aria-label="Jump to date"
       >
-        {isWeek ? formatRangeHeading(date) : formatDayHeadingShort(date)}
+        {isWeek ? (
+          <>
+            <span className="heading-wide">{formatRangeHeading(date)}</span>
+            <span className="heading-narrow">{formatRangeHeading(date, 7, true)}</span>
+          </>
+        ) : (
+          formatDayHeadingShort(date)
+        )}
       </button>
       <button className="icon-button" onClick={() => goTo(addDaysStr(date, 1))} aria-label={isWeek ? 'Start one day later' : 'Next day'}>
         ›
@@ -143,7 +155,7 @@ export function DayNavControls({ date, mode = 'day' }) {
           ↷
         </button>
       )}
-      {viewToggle}
+      <ViewToggle date={date} mode={mode} className="view-toggle-inline" />
     </div>
   )
 }

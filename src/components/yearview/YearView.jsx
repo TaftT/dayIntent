@@ -66,6 +66,9 @@ export function YearView() {
   }, [year])
 
   const today = todayStr()
+  // A day opens a new all-day item (the year view only shows all-day things);
+  // its "Go to day" button is the way into the day itself.
+  const openNewItem = (date) => openModal('itemDetail', { itemId: null, date, initialAllDay: true, showGoToDay: true })
 
   return (
     <div className="year-view">
@@ -92,15 +95,15 @@ export function YearView() {
                   className={classes.join(' ')}
                   role="gridcell"
                   data-today={date === today ? '' : undefined}
-                  onClick={() => navigate(`/day/${date}`)}
+                  onClick={() => openNewItem(date)}
                 >
                   <button
                     type="button"
                     className="year-day"
-                    aria-label={`Open ${date}`}
+                    aria-label={`Add an all-day item on ${date}`}
                     onClick={(e) => {
                       e.stopPropagation()
-                      navigate(`/day/${date}`)
+                      openNewItem(date)
                     }}
                   >
                     <span className="year-day-num">{day}</span>

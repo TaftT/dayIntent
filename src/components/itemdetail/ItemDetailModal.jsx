@@ -32,7 +32,7 @@ import { todayStr } from '../../utils/dateUtils.js'
 const MINUTES_PER_DAY = 1440
 const allDayDaysFromMinutes = (minutes) => Math.max(1, Math.round((minutes || MINUTES_PER_DAY) / MINUTES_PER_DAY))
 
-export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, initialCategoryId, initialDuration }) {
+export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, initialCategoryId, initialDuration, initialAllDay = false, showGoToDay = false }) {
   const existingItem = useItem(itemId)
   const instance = useInstance(instanceId)
   const closeModal = useAppStore((s) => s.closeModal)
@@ -67,7 +67,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
   // occurrence has its own override (see setInstanceDuration / "Save for
   // all" below) the instance's own value takes precedence for that one day.
   const [durationMinutes, setDurationMinutes] = useState(
-    instance ? instance.durationMinutes : (existingItem ? existingItem.durationMinutes : (initialDuration ?? 30))
+    instance ? instance.durationMinutes : (existingItem ? existingItem.durationMinutes : (initialDuration ?? (initialAllDay ? MINUTES_PER_DAY : 30)))
   )
   // Notes live on the instance once an item is scheduled — each occurrence
   // of a recurring series gets its own, same reasoning as percent complete.
@@ -95,7 +95,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
   const [locked, setLocked] = useState(Boolean(instance?.locked))
   // A confirmation waiting on the user: { title, message, confirmLabel, run }.
   const [pendingConfirm, setPendingConfirm] = useState(null)
-  const [isAllDay, setIsAllDay] = useState(instance ? instance.isAllDay : (existingItem?.isAllDay ?? false))
+  const [isAllDay, setIsAllDay] = useState(instance ? instance.isAllDay : (existingItem?.isAllDay ?? initialAllDay))
   const [scheduledDate, setScheduledDate] = useState(instance?.date ?? date ?? todayStr())
   const [startTime, setStartTime] = useState(instance?.time ?? time ?? '09:00')
   const [recurrence, setRecurrence] = useState(existingItem?.recurrence ?? null)
@@ -464,6 +464,11 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
     flashItem(itemId)
     navigate(`/day/${goToDate}`)
   }
+  // Opened from the year view to add something: a way to just open that day instead.
+  const handleGoToDay = () => {
+    closeModal()
+    navigate(`/day/${scheduledDate}`)
+  }
 
   // The header button always saves just this event; the extra scopes
   // ("This & future", "All events") live in the buttons at the bottom.
@@ -485,6 +490,11 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
       onClose={handleClose}
       headerAction={
         <div className="modal-header-actions">
+          {isCreate && showGoToDay && (
+            <Button variant="subtle" onClick={handleGoToDay} title="Open this day instead of adding an item">
+              Go to day
+            </Button>
+          )}
           {goToDate && (
             <Button variant="subtle" onClick={handleGoTo} title="Open this task on its day">
               Go to

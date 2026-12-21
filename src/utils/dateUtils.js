@@ -30,10 +30,11 @@ export function currentWeekRange(now = new Date()) {
   }
 }
 
-/** @param {string} startStr first day @param {number} [days] @returns {string} e.g. 'Aug 17 – 23, 2026', 'Aug 30 – Sep 5, 2026' or 'Dec 30, 2026 – Jan 5, 2027' */
-export function formatRangeHeading(startStr, days = 7) {
+/** @param {string} startStr first day @param {number} [days] @param {boolean} [short] leave the year out (for narrow screens) @returns {string} e.g. 'Aug 17 – 23, 2026', 'Aug 30 – Sep 5, 2026' or 'Dec 30, 2026 – Jan 5, 2027' */
+export function formatRangeHeading(startStr, days = 7, short = false) {
   const start = fromDateStr(startStr)
   const end = addDays(start, days - 1)
+  if (short) return `${format(start, 'MMM d')} – ${format(end, start.getMonth() === end.getMonth() ? 'd' : 'MMM d')}`
   if (start.getFullYear() !== end.getFullYear()) return `${format(start, 'MMM d, yyyy')} – ${format(end, 'MMM d, yyyy')}`
   const sameMonth = start.getMonth() === end.getMonth()
   return `${format(start, 'MMM d')} – ${format(end, sameMonth ? 'd' : 'MMM d')}, ${format(end, 'yyyy')}`

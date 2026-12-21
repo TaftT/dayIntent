@@ -147,10 +147,10 @@
       "blobSha": "981e8220cfe14f17c2e048fc69324d24daef85f7"
     },
     "src/data/recurrence.js": {
-      "summary": "Works out which dates a repeating item falls on and creates those occurrences, up to 60 days ahead, without duplicating or resurrecting deleted ones.",
+      "summary": "Works out which dates a repeating item falls on and creates those occurrences, up to 60 days ahead (plus a single far-future day on demand), without duplicating or resurrecting deleted ones.",
       "responsibilities": [
         "Expand a repeat rule into dates, honouring breaks and end dates",
-        "Create missing occurrences and top the window up over time",
+        "Create missing occurrences, top the window up over time, and fill in one day beyond it when opened",
         "Remove duplicate occurrences left by two devices",
         "Regenerate future occurrences when a series is edited"
       ],
@@ -158,7 +158,7 @@
       "features": [
         "recurring-items"
       ],
-      "blobSha": "aed6f61947d573cdd2996bf88a420cdee36efd8f"
+      "blobSha": "a23674cbdd3a4f7e5cb97580fe1151fdbb688969"
     },
     "src/data/rollover.js": {
       "summary": "Settles past days: marks occurrences completed, worked on or ghost, and sends unfinished one-off items back to the top of the backlog, all without touching sync timestamps.",
@@ -255,7 +255,7 @@
     "src/hooks/useBacklogItems.js": {
       "summary": "Sorts every item into the backlog tabs (To do, Scheduled, Recurring, In progress, Done, Groups), applies the category and search filters, and returns the rows with tab counts and per-group progress.",
       "responsibilities": [
-        "Classify each item into backlog tabs",
+        "Classify each item into backlog tabs (a completed day newer than the item beats a stale backlog flag)",
         "Filter by category and search text",
         "Order rows for each tab",
         "Hide synced items while sync is locked"
@@ -264,7 +264,7 @@
       "features": [
         "recurring-items"
       ],
-      "blobSha": "255b2a6c74b6660dee5f97a59a70cdfd43c4a43a"
+      "blobSha": "139edea0954b22df1e4b8d514e64595cb15764a3"
     },
     "src/hooks/useCategories.js": {
       "summary": "Gives screens the list of categories, or one category by id.",
@@ -305,14 +305,14 @@
       "blobSha": "aa07d3b1a1d5fef6cacc98fb2881409718a35259"
     },
     "src/hooks/useIsWide.js": {
-      "summary": "Tells screens whether the window is wide enough for the split view or the week view, and updates when the window changes.",
+      "summary": "Tells screens whether the window is wide enough for the split view, and updates when the window changes.",
       "responsibilities": [
         "Detect desktop-width windows",
         "Detect whether the week view fits"
       ],
       "module": "web/hooks",
       "features": [],
-      "blobSha": "ae2b02a8e1e4010ad7e6b584cbb5b7c0fcbab973"
+      "blobSha": "cbfb422af620b379085eb5f8ad62a11b9d430268"
     },
     "src/hooks/useItem.js": {
       "summary": "Looks up an item by id and applies an occurrence's own title, category or location when it has one.",
@@ -463,7 +463,7 @@
         "daily-rollover",
         "move-undo-redo"
       ],
-      "blobSha": "41c6a2dad0cce864754ed6575ead039da051a9fd"
+      "blobSha": "68eada3d6add8853ac900915189ca2c64bcbd56c"
     },
     "src/store/useWeatherStore.js": {
       "summary": "Holds weather settings, saved forecasts and recorded weather history, fetches forecasts when they are missing or older than 30 minutes, and records what the weather actually was.",
@@ -555,7 +555,7 @@
       ],
       "module": "web/utils",
       "features": [],
-      "blobSha": "aca1a16421d32883df0116a3ae879e47052cec54"
+      "blobSha": "a7295e9322bdce428e2c9727823982273385d83d"
     },
     "src/utils/dnd/dndContextConfig.js": {
       "summary": "Sets how dragging starts: a small mouse movement, or a 250 ms hold on touch screens so scrolling still works.",

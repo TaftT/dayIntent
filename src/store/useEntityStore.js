@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import * as repo from '../data/index.js'
 import { useAuthStore } from './useAuthStore.js'
 import { runRollover } from '../data/rollover.js'
-import { getBreaks, regenerateFutureInstances, topUpRecurringInstances } from '../data/recurrence.js'
+import { ensureOccurrencesOnDate, getBreaks, regenerateFutureInstances, topUpRecurringInstances } from '../data/recurrence.js'
 import { reorderWithinGroup } from '../utils/groupOrder.js'
 import { todayStr, addDaysStr, timeStrToMinutes } from '../utils/dateUtils.js'
 import { DEFAULT_COLOR_SWATCHES } from '../utils/colorUtils.js'
@@ -170,6 +170,7 @@ export const useEntityStore = create((set, get) => ({
 
   loadInstancesForDate: async (date) => {
     await runRollover(todayStr())
+    await ensureOccurrencesOnDate(date, todayStr())
     const instances = await repo.getInstancesForDate(date)
     set((s) => ({ instancesByDate: { ...s.instancesByDate, [date]: instances } }))
     await get().refreshAllInstances()

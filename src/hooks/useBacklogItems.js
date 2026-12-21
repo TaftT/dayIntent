@@ -37,7 +37,7 @@ function dateSection(date, today) {
  * Classifies every item once, so tab counts and the visible rows come from
  * the same pass.
  */
-function classify(items, allInstances, today) {
+export function classify(items, allInstances, today) {
   const byItem = new Map()
   for (const inst of allInstances) {
     if (!byItem.has(inst.itemId)) byItem.set(inst.itemId, [])
@@ -65,8 +65,20 @@ function classify(items, allInstances, today) {
     // A scheduled item's progress lives on its occurrence; an unscheduled
     // one's lives on the item itself.
     // A series is never "done" — only its individual occurrences are.
+    // A finished day newer than the item's own last edit beats a stale
+    // "back in the backlog" flag. That flag is set locally when an item ghosts
+    // (and never synced), so completing the day on another device leaves it
+    // behind. Un-completing from the backlog edits the item afterwards, so it
+    // still wins then.
+    const completedSinceEdit =
+      !item.recurrence &&
+      !nextInstance &&
+      (lastFinalized?.percentComplete ?? 0) >= 100 &&
+      (lastFinalized.updatedAt ?? '') >= (item.updatedAt ?? '')
     const percent = item.recurrence
       ? (nextInstance?.percentComplete ?? 0)
+      : completedSinceEdit
+        ? 100
       : item.isUnscheduled
         ? (item.percentComplete ?? 0)
         : (nextInstance?.percentComplete ?? lastFinalized?.percentComplete ?? item.percentComplete ?? 0)

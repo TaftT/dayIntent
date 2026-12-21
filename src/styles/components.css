@@ -4160,3 +4160,117 @@
   font-size: 0.75rem;
   opacity: 0.6;
 }
+
+/* Repeat editor: a line between "Ends" and the breaks, breaks wrap instead of
+   scrolling sideways, and the date boxes get a visible outline. */
+.recurrence-fields .recurrence-input {
+  border: 1px solid color-mix(in srgb, var(--color-text) 30%, var(--color-border));
+}
+
+.recurrence-fields .recurrence-input:focus {
+  border-color: var(--color-primary);
+}
+
+.recurrence-breaks {
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.recurrence-breaks .recurrence-row {
+  flex-wrap: wrap;
+}
+
+.recurrence-fields .recurrence-row .recurrence-input {
+  min-width: 0;
+}
+
+/* Week view on a phone: the seven columns keep a readable width and the whole
+   week (header, all-day row and hours) scrolls sideways together. */
+.week-hscroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: max(100%, calc(var(--sidebar-width) + 7 * 112px));
+}
+
+/* Phones: Day / Week / Year is its own full-width tab row, second line of the
+   header (the date and the icons share the first). Wide screens show the
+   inline copy beside the date instead. */
+.view-toggle-row {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .view-toggle-inline {
+    display: none;
+  }
+
+  .top-bar .view-toggle-row {
+    display: flex;
+    flex: 1 0 100%;
+    margin: 2px 0 4px;
+  }
+
+  .top-bar .view-toggle-row .view-toggle-btn {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Phones: a week's range ("Dec 14 – 20, 2026") plus « ‹ › » and Today is wide.
+   Let the date shrink (with an ellipsis) instead of pushing the icons onto a new line. */
+@media (max-width: 720px) {
+  .top-bar .top-bar-left {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .top-bar .day-nav-controls .day-heading {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.88rem;
+    padding: 2px 2px;
+  }
+
+  .top-bar .day-nav-controls {
+    gap: 0;
+  }
+
+  .top-bar .day-nav-controls .icon-button {
+    width: 24px;
+    font-size: 1.2rem;
+  }
+
+  .top-bar .day-nav-controls .today-button {
+    padding: 4px 6px;
+    min-width: 0;
+  }
+}
+
+/* The week range drops its year on phones; wide screens keep the full text. */
+.heading-narrow {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .heading-wide {
+    display: none;
+  }
+
+  .heading-narrow {
+    display: inline;
+  }
+}
