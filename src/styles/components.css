@@ -4203,18 +4203,25 @@
   min-width: max(100%, calc(var(--sidebar-width) + 7 * 112px));
 }
 
-/* Phones: Day / Week / Year as a full-width tab row under the date row. */
+/* Phones: Day / Week / Year is its own full-width tab row, second line of the
+   header (the date and the icons share the first). Wide screens show the
+   inline copy beside the date instead. */
+.view-toggle-row {
+  display: none;
+}
+
 @media (max-width: 720px) {
-  .top-bar .day-nav-controls {
-    flex-wrap: wrap;
+  .view-toggle-inline {
+    display: none;
   }
 
-  .top-bar .view-toggle {
+  .top-bar .view-toggle-row {
+    display: flex;
     flex: 1 0 100%;
-    margin: 4px 0 0;
+    margin: 2px 0 4px;
   }
 
-  .top-bar .view-toggle-btn {
+  .top-bar .view-toggle-row .view-toggle-btn {
     flex: 1;
     padding: 8px 10px;
     font-size: 0.9rem;
