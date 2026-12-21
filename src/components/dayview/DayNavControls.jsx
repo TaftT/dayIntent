@@ -110,7 +110,14 @@ export function DayNavControls({ date, mode = 'day' }) {
         onClick={() => openModal('datePicker', { date, onPick: goTo })}
         aria-label="Jump to date"
       >
-        {isWeek ? formatRangeHeading(date) : formatDayHeadingShort(date)}
+        {isWeek ? (
+          <>
+            <span className="heading-wide">{formatRangeHeading(date)}</span>
+            <span className="heading-narrow">{formatRangeHeading(date, 7, true)}</span>
+          </>
+        ) : (
+          formatDayHeadingShort(date)
+        )}
       </button>
       <button className="icon-button" onClick={() => goTo(addDaysStr(date, 1))} aria-label={isWeek ? 'Start one day later' : 'Next day'}>
         ›
