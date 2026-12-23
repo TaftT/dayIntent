@@ -14,6 +14,8 @@ import {
   MAX_CLEAN_TASKS,
   MAX_RELATED_TASKS,
   MAX_ASSIST_TASKS,
+  MAX_SCHEDULED,
+  MAX_PROFILE,
   ASSIST_DAYS,
   MAX_NOTES,
   MAX_TITLE,
@@ -65,10 +67,11 @@ function visibleBacklog(data) {
  * never included, and private tasks count the same as any other, so the AI
  * does not double-book them. All-day items and reminders take no time.
  */
-export function busyBlocksForDate(date, instances) {
+export function busyBlocksForDate(date, instances, skipIds = null) {
   const prev = addDaysStr(date, -1)
   const out = []
   for (const i of instances) {
+    if (skipIds?.has(i.id)) continue
     if (i.isAllDay || !i.time || !i.durationMinutes) continue
     const start = timeStrToMinutes(i.time)
     if (i.date === date) {
@@ -92,6 +95,7 @@ function taskEntry(row, tempId, categoryName, groupName, rank, today) {
   }
   if (categoryName) entry.category = categoryName
   if (groupName) entry.group = groupName
+  if (item.dueDate) entry.due = item.dueDate
   const notes = notesToText(item.notes)
   if (notes) entry.notes = notes
   return entry
@@ -150,32 +154,70 @@ export function buildAiContext(request, data) {
   }
 
   if (type === 'assist') {
-    // A week of busy time (titles never included) so the AI can place things on any of those days.
-    const days = []
-    for (let d = 0; d < ASSIST_DAYS; d++) {
-      const date = addDaysStr(data.today, d)
-      days.push({
-        date,
-        weekday: new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'long' }),
-        busy: busyBlocksForDate(date, data.instances).map((b) => ({
-          start: minutesToTimeStr(b.start),
-          end: b.end >= 1440 ? '24:00' : minutesToTimeStr(b.end),
-          pinned: b.pinned,
-        })),
+    const from = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(request.windowStart ?? '')
+    const to = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(request.windowEnd ?? '')
+    if (!from || !to || request.windowStart >= request.windowEnd) return { error: 'Choose a start that is before the end.' }
+    const dates = []
+    for (let d = from[1]; d <= to[1] && dates.length < ASSIST_DAYS; d = addDaysStr(d, 1)) dates.push(d)
+
+    // Calendar items the AI may move: pending, unlocked, not private, still ahead of now.
+    const itemById = new Map(data.items.map((i) => [i.id, i]))
+    const nowMin = request.nowMinutes
+    const movable = data.instances
+      .filter((i) => {
+        const item = itemById.get(i.itemId)
+        if (!item || !isAiVisible(item, data)) return false
+        if (i.locked || i.finalized || i.isAllDay || !i.time || !i.durationMinutes) return false
+        if ((i.status && i.status !== 'pending') || (i.percentComplete ?? 0) >= 100) return false
+        if (!dates.includes(i.date) || i.date < data.today) return false
+        return !(i.date === data.today && nowMin != null && timeStrToMinutes(i.time) < nowMin)
       })
-    }
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
+      .slice(0, MAX_SCHEDULED)
+    const instanceMap = {}
+    const scheduled = movable.map((inst, n) => {
+      const item = itemById.get(inst.itemId)
+      const id = `s${n + 1}`
+      instanceMap[id] = { instanceId: inst.id, itemId: inst.itemId }
+      const entry = {
+        id,
+        title: clip(item.title, MAX_TITLE),
+        date: inst.date,
+        time: inst.time,
+        minutes: inst.durationMinutes,
+        recurring: Boolean(item.recurrence),
+      }
+      if (categoryName.get(item.categoryId)) entry.category = categoryName.get(item.categoryId)
+      const notes = notesToText(inst.notes || item.notes)
+      if (notes) entry.notes = notes
+      if (item.dueDate) entry.due = item.dueDate
+      return entry
+    })
+    const skip = new Set(movable.map((i) => i.id))
+    const days = dates.map((date) => ({
+      date,
+      weekday: new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'long' }),
+      busy: busyBlocksForDate(date, data.instances, skip).map((b) => ({
+        start: minutesToTimeStr(b.start),
+        end: b.end >= 1440 ? '24:00' : minutesToTimeStr(b.end),
+        pinned: b.pinned,
+      })),
+    }))
     const payload = {
       type,
       today: data.today,
-      workStart: request.workStart ?? DEFAULT_WORK_START,
-      workEnd: request.workEnd ?? DEFAULT_WORK_END,
+      windowStart: request.windowStart,
+      windowEnd: request.windowEnd,
       tasks,
+      scheduled,
       days,
       categories: data.categories.map((c) => clip(c.name, 60)).filter(Boolean).slice(0, 40),
       instruction,
     }
-    if (request.nowMinutes != null) payload.nowMinutes = request.nowMinutes
-    return { payload, idMap, groupMap }
+    const profile = clip(data.profile, MAX_PROFILE)
+    if (profile) payload.profile = profile
+    if (nowMin != null) payload.nowMinutes = nowMin
+    return { payload, idMap, groupMap, instanceMap }
   }
 
   // plan_day

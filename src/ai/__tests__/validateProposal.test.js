@@ -131,10 +131,11 @@ describe('validateProposal: assist', () => {
     type: 'assist',
     idMap: { t1: 'a', t2: 'b' },
     today: '2099-01-05',
-    workStart: '08:00',
-    workEnd: '18:00',
+    windowStart: '2099-01-05T08:00',
+    windowEnd: '2099-01-06T18:00',
     nowMinutes: null,
     durations: { a: 60, b: 30 },
+    scheduled: {},
     categories: [{ id: 'c1', name: 'Work' }],
     busyByDate: { '2099-01-05': [{ start: 600, end: 660 }], '2099-01-06': [] },
     ...over,
@@ -189,5 +190,69 @@ describe('validateProposal: assist', () => {
   it('caps created tasks at 15', () => {
     const create = Array.from({ length: 20 }, (_, i) => ({ ref: `n${i + 1}`, title: `T${i}` }))
     expect(validateProposal({ create }, ctx()).changes.filter((c) => c.kind === 'create')).toHaveLength(15)
+  })
+
+  it('stays inside the picked window on its first and last day', () => {
+    const out = validateProposal(
+      {
+        schedule: [
+          { id: 't1', date: '2099-01-05', time: '07:00' }, // before the window opens
+          { id: 't2', date: '2099-01-06', time: '17:30', durationMinutes: 60 }, // runs past the window end
+          { id: 't1', date: '2099-01-06', time: '17:00', durationMinutes: 60 }, // ends exactly at the end: fine
+        ],
+      },
+      ctx(),
+    )
+    expect(out.changes.map((c) => [c.itemId, c.date, c.time])).toEqual([['a', '2099-01-06', '17:00']])
+  })
+
+  describe('moving calendar items', () => {
+    const scheduled = {
+      s1: { instanceId: 'i1', itemId: 'x', date: '2099-01-06', time: '09:00', minutes: 60 },
+      s2: { instanceId: 'i2', itemId: 'y', date: '2099-01-06', time: '10:00', minutes: 60 },
+      s3: { instanceId: 'i3', itemId: 'z', date: '2099-01-06', time: '11:00', minutes: 60 },
+    }
+    const moves = (move, over = {}) => validateProposal({ move }, ctx({ scheduled, ...over })).changes.filter((c) => c.kind === 'move')
+
+    it('moves an item and remembers where it was', () => {
+      const m = moves([{ id: 's1', date: '2099-01-06', time: '14:00', reason: 'afternoon focus' }])
+      expect(m).toEqual([expect.objectContaining({ instanceId: 'i1', itemId: 'x', date: '2099-01-06', time: '14:00', fromDate: '2099-01-06', fromTime: '09:00', durationMinutes: 60, kept: true })])
+    })
+
+    it('allows a swap of two items', () => {
+      const m = moves([{ id: 's1', date: '2099-01-06', time: '10:00' }, { id: 's2', date: '2099-01-06', time: '09:00' }])
+      expect(m.map((c) => [c.instanceId, c.time])).toEqual([['i1', '10:00'], ['i2', '09:00']])
+    })
+
+    it('drops a move onto an item that stays, onto busy time, outside the window, or to the same place', () => {
+      const m = moves([
+        { id: 's1', date: '2099-01-06', time: '10:30' }, // overlaps s2, which stays
+        { id: 's2', date: '2099-01-05', time: '10:00' }, // busy 10:00-11:00 on the 5th
+        { id: 's3', date: '2099-01-06', time: '18:00' }, // past the window end
+        { id: 's3', date: '2099-01-06', time: '11:00' }, // same place
+        { id: 'zz', date: '2099-01-06', time: '12:00' }, // unknown
+      ])
+      expect(m).toEqual([])
+    })
+
+    it('puts a rejected move back in its old slot, so nothing else may take it', () => {
+      const out = validateProposal(
+        { move: [{ id: 's1', date: '2099-01-06', time: '18:00' }, { id: 's3', date: '2099-01-06', time: '09:00' }] },
+        ctx({ scheduled }),
+      )
+      expect(out.changes.filter((c) => c.kind === 'move')).toEqual([])
+    })
+
+    it('lets a backlog task use the slot a move frees, but not the one it moves into', () => {
+      const out = validateProposal(
+        { move: [{ id: 's1', date: '2099-01-06', time: '14:00' }], schedule: [{ id: 't1', date: '2099-01-06', time: '09:00', durationMinutes: 60 }, { id: 't2', date: '2099-01-06', time: '14:00', durationMinutes: 30 }] },
+        ctx({ scheduled }),
+      )
+      expect(out.changes.filter((c) => c.kind === 'schedule').map((c) => [c.itemId, c.time])).toEqual([['a', '09:00']])
+    })
+
+    it('does not move anything into the past', () => {
+      expect(moves([{ id: 's1', date: '2099-01-05', time: '08:00' }], { nowMinutes: 12 * 60 })).toEqual([])
+    })
   })
 })

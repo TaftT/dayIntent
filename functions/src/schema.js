@@ -10,6 +10,10 @@ export const RESPONSE_SCHEMA = {
       type: 'ARRAY',
       items: { type: 'OBJECT', properties: { id: S, date: S, time: S, durationMinutes: N, reason: S }, required: ['id', 'time'] },
     },
+    move: {
+      type: 'ARRAY',
+      items: { type: 'OBJECT', properties: { id: S, date: S, time: S, reason: S }, required: ['id', 'date', 'time'] },
+    },
     create: {
       type: 'ARRAY',
       items: {

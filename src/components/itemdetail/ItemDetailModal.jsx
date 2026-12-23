@@ -108,6 +108,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
   const [syncEnabled, setSyncEnabled] = useState(existingItem?.syncEnabled ?? signedIn)
   const [groupId, setGroupId] = useState(existingItem?.groupId ?? '')
   // Private from the AI planner: never sent to the AI (see src/ai/buildAiContext.js).
+  const [dueDate, setDueDate] = useState(existingItem?.dueDate ?? '')
   const [aiExcluded, setAiExcluded] = useState(Boolean(existingItem?.aiExcluded))
   const aiAvailable = useAiAvailability().enabled
   // Where it happens; the day view shows that place's weather while it's on.
@@ -130,6 +131,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
       Boolean(recurrence) ||
       Boolean(existingItem?.groupId) ||
       Boolean(existingItem?.aiExcluded) ||
+      Boolean(existingItem?.dueDate) ||
       Boolean(existingItem?.googleSharedAt) ||
       Boolean(existingItem?.location) ||
       isHabit ||
@@ -232,6 +234,8 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
       syncEnabled,
       groupId: groupId || null,
       aiExcluded,
+      // A deadline belongs to the task itself, so a one-occurrence edit keeps the series' value.
+      dueDate: scopeToInstance ? (existingItem.dueDate ?? null) : dueDate || null,
       googleSharedAt,
       // Like title/category: a plain "Save" keeps the series' place and stores the edit on this occurrence.
       location: scopeToInstance ? (existingItem.location ?? null) : location,
@@ -615,6 +619,17 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
           )}
 
           <RichTextEditor value={notes} onChange={setNotes} className="notes-editor" placeholder="Notes" />
+          {!recurrence && (
+            <label className="item-due">
+              <span>Due date (optional)</span>
+              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              {dueDate && (
+                <button type="button" className="btn btn-subtle" onClick={() => setDueDate('')}>
+                  Clear
+                </button>
+              )}
+            </label>
+          )}
           {instanceId && (
             <ToggleButton pressed={inJournal} onChange={setInJournal}>
               Show notes in journal

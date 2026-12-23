@@ -124,34 +124,51 @@ describe('assist request', () => {
   const assist = (over = {}) => ({
     type: 'assist',
     today: '2026-12-21',
-    workStart: '08:00',
-    workEnd: '20:00',
-    tasks: [task(1, { notes: 'n'.repeat(900) })],
-    days: Array.from({ length: 9 }, (_, i) => ({ date: `2026-12-${21 + i}`, weekday: 'Monday', busy: [{ start: '09:00', end: '10:00', pinned: true }], title: 'leak' })),
+    windowStart: '2026-12-21T09:00',
+    windowEnd: '2026-12-23T18:00',
+    tasks: [task(1, { notes: 'n'.repeat(900), due: '2026-12-24' })],
+    scheduled: [{ id: 's1', title: 'Report', date: '2026-12-22', time: '09:00', minutes: 60, recurring: false, notes: 'x', realId: 'uuid' }, { id: 'bad', title: 'x' }],
+    days: Array.from({ length: 20 }, (_, i) => ({ date: `2026-12-${21 + (i % 9)}`, weekday: 'Monday', busy: [{ start: '09:00', end: '10:00', pinned: true }], title: 'leak' })),
     categories: ['Work', 'Home'],
+    profile: 'p'.repeat(2000),
     instruction: 'plan',
     ...over,
   })
 
-  it('keeps a week of days, caps notes and drops unknown fields', () => {
+  it('keeps the window and days, caps notes and profile, and drops unknown fields', () => {
     const out = sanitizeRequest(assist())
-    expect(out.days).toHaveLength(7)
+    expect(out.windowStart).toBe('2026-12-21T09:00')
+    expect(out.days).toHaveLength(14)
     expect(out.tasks[0].notes).toHaveLength(500)
-    expect(JSON.stringify(out)).not.toContain('leak')
+    expect(out.tasks[0].due).toBe('2026-12-24')
+    expect(out.profile).toHaveLength(1000)
+    expect(out.scheduled).toEqual([{ id: 's1', title: 'Report', date: '2026-12-22', time: '09:00', minutes: 60, recurring: false, notes: 'x' }])
+    expect(JSON.stringify(out)).not.toMatch(/leak|uuid/)
     expect(out.categories).toEqual(['Work', 'Home'])
   })
 
-  it('rejects a request with no days', () => {
+  it('rejects a request with no days or a backwards window', () => {
     expect(() => sanitizeRequest(assist({ days: [] }))).toThrow(BadRequest)
+    expect(() => sanitizeRequest(assist({ windowEnd: '2026-12-21T08:00' }))).toThrow(BadRequest)
+    expect(() => sanitizeRequest(assist({ windowStart: 'tomorrow' }))).toThrow(BadRequest)
   })
 
-  it('shapeProposal keeps created tasks and per-entry dates', () => {
-    const out = shapeProposal({ summary: 's', create: [{ ref: 'n1', title: 'T', minutes: 30, notes: 'x', category: 'Work' }], schedule: [{ id: 'n1', date: '2026-12-22', time: '09:00' }] })
+  it('shapeProposal keeps created tasks, moves and per-entry dates', () => {
+    const out = shapeProposal({
+      summary: 's',
+      create: [{ ref: 'n1', title: 'T', minutes: 30, notes: 'x', category: 'Work' }],
+      schedule: [{ id: 'n1', date: '2026-12-22', time: '09:00' }],
+      move: [{ id: 's1', date: '2026-12-22', time: '10:00', reason: 'r', cmd: 'x' }],
+    })
     expect(out.create[0]).toMatchObject({ ref: 'n1', title: 'T', minutes: 30 })
     expect(out.schedule[0].date).toBe('2026-12-22')
+    expect(out.move[0]).toEqual({ id: 's1', date: '2026-12-22', time: '10:00', reason: 'r' })
   })
 
-  it('has a prompt', () => {
-    expect(systemPromptFor('assist')).toContain('create')
+  it('has a prompt that covers priority, moves and the profile', () => {
+    const p = systemPromptFor('assist')
+    expect(p).toContain('"move"')
+    expect(p).toContain('profile')
+    expect(p).toContain('due')
   })
 })

@@ -85,7 +85,6 @@ export function BacklogPage() {
       <div className="backlog-scroll">
       <div className="backlog-page-toolbar">
         <h1>Backlog</h1>
-        <AiButton />
       </div>
       <AiBacklogPreview />
       <BacklogFilters
@@ -118,6 +117,8 @@ export function BacklogPage() {
       {selecting ? (
         <BacklogSelectionBar ids={selectedIds} onDone={endSelecting} />
       ) : (
+        <>
+        <AiButton className="ai-button-float" />
         <button
           className="fab"
           onClick={() => openModal('itemDetail', { itemId: null })}
@@ -125,6 +126,7 @@ export function BacklogPage() {
         >
           <Icon name="plus" size={24} />
         </button>
+        </>
       )}
     </div>
   )

@@ -54,3 +54,12 @@ Signed-in users get a **✨ AI** button on the backlog page and the day view. It
 - **The AI can create, order and schedule** in one reply: `create[]` with refs (`n1`...), `order[]` and `schedule[]` (with a date inside the next 7 days) may point at either a backlog task or a created one. Apply creates first, then orders, then schedules; Undo removes the created tasks too.
 - The older `plan_day` and `clean_backlog` request types are still supported by the server and client but no screen uses them now.
 - **Risk:** the model may return times that clash; the validator drops those and the bar's count shows what was kept. Real-Gemini quality of the new prompt is untested. Deploy the function and the app together.
+
+## Revision 3 (2026-12-25)
+- **Needs a database rules deploy** (`firebase deploy --only database`) before the memory text can sync: `database.rules.json` gained an `aiProfile` record. The rules check script (`database.rules.check.mjs`) has two new cases but I could not run it here (it needs the emulator setup described at its top); the JSON itself parses.
+- From/To date-time pickers replace the daily hours. Chips: Plan today, tomorrow, my week, Optimize my day, Clean up backlog, Add tasks.
+- The AI can now **move** calendar items (not pinned, finished, private or past). Moves are applied directly and are not charged to the planner score. Calendar titles and notes inside the window are sent for this, which Privacy, Terms and the first-use notice now say.
+- "What the AI should know" is stored locally and synced encrypted; it is saved when the box loses focus and on Send, and hidden while sync is locked.
+- New optional `dueDate` on tasks (More options > Due date).
+- **Risks:** real-Gemini behaviour of the longer prompt is untested; two devices editing the memory text at the same moment resolve by last write; the backlog page now has the AI button floating above the + button like the day page.
+

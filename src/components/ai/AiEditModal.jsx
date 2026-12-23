@@ -8,6 +8,7 @@ import { formatShortDate } from '../../utils/dateUtils.js'
 const KIND_LABEL = {
   create: 'New task',
   schedule: 'Schedule',
+  move: 'Move',
   reorder: 'New backlog order',
   archive: 'Archive',
   setDuration: 'Set length',
@@ -56,10 +57,12 @@ export function AiEditModal({ onClose }) {
               {c.kind === 'group' && <span>{c.existingId ? groups.find((g) => g.id === c.existingId)?.name : c.name}</span>}
             </label>
 
-            {c.kind === 'schedule' && (
+            {(c.kind === 'schedule' || c.kind === 'move') && (
               <div className="ai-edit-fields">
+                {c.kind === 'move' && <span>from {formatShortDate(c.fromDate)} {c.fromTime} to</span>}
                 <span>{formatShortDate(c.date)}</span>
                 <input type="time" step="600" value={c.time} disabled={!c.kept} onChange={(e) => e.target.value && update(c.key, { time: e.target.value })} />
+                {c.kind === 'schedule' && (
                 <label>
                   <input
                     type="number"
@@ -72,6 +75,7 @@ export function AiEditModal({ onClose }) {
                   />{' '}
                   min
                 </label>
+                )}
               </div>
             )}
             {c.kind === 'create' && (

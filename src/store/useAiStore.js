@@ -10,11 +10,13 @@ import { requestProposal, AiError } from '../ai/aiClient.js'
 import { DEFAULT_WORK_START, DEFAULT_WORK_END } from '../ai/limits.js'
 import { useEntityStore } from './useEntityStore.js'
 import { useAuthStore } from './useAuthStore.js'
+import { getAiProfile, setAiProfile, subscribeAiProfile } from '../ai/aiProfile.js'
+import { pushAiProfile } from '../sync/syncEngine.js'
 import { todayStr, timeStrToMinutes } from '../utils/dateUtils.js'
 
 const CONSENT_KEY = 'dayintent.aiConsent'
-// Bumped when what is sent changes (v2: task notes are now sent), so everyone sees the new notice once.
-const CONSENT_VERSION = '2'
+// Bumped when what is sent changes (v2: task notes; v3: calendar items and the saved "what the AI should know" text), so everyone sees the new notice once.
+const CONSENT_VERSION = '3'
 const HOURS_KEY = 'dayintent.aiWorkHours'
 
 const read = (key) => {
@@ -53,10 +55,21 @@ export const useAiStore = create((set, get) => ({
   ...idle,
   consented: read(CONSENT_KEY) === CONSENT_VERSION,
   workHours: readHours(),
+  profile: getAiProfile(),
 
   acceptConsent: () => {
     write(CONSENT_KEY, CONSENT_VERSION)
     set({ consented: true })
+  },
+  /**
+   * Saves "what the AI should know" on this device and pushes it to the cloud (a no-op unless sync is unlocked).
+   * Called when the box loses focus and on Send, not on every keystroke.
+   */
+  saveProfile: async (text) => {
+    const clean = String(text ?? '').trim()
+    if (clean === get().profile.text.trim()) return
+    const saved = setAiProfile(clean)
+    await pushAiProfile(saved).catch(() => {})
   },
   setWorkHours: (start, end) => {
     if (!start || !end || start >= end) return false
@@ -87,9 +100,11 @@ export const useAiStore = create((set, get) => ({
         groups,
         today,
         hideSynced: auth.needsUnlock,
+        // Synced data stays hidden until sync is unlocked, and that includes this text.
+        profile: auth.needsUnlock ? '' : getAiProfile().text,
       })
       if (built.error) throw new AiError(built.error, 'invalid')
-      const { payload, idMap, groupMap } = built
+      const { payload, idMap, groupMap, instanceMap } = built
       const raw = await requestProposal(payload)
       if (token !== runToken) return
       const proposal = validateProposal(raw, {
@@ -101,6 +116,11 @@ export const useAiStore = create((set, get) => ({
         workEnd,
         today,
         categories,
+        windowStart: request.windowStart,
+        windowEnd: request.windowEnd,
+        scheduled: Object.fromEntries(
+          (payload.scheduled ?? []).map((s) => [s.id, { ...instanceMap[s.id], date: s.date, time: s.time, minutes: s.minutes }]),
+        ),
         busyByDate: Object.fromEntries((payload.days ?? []).map((d) => [d.date, d.busy.map(toMinuteRange)])),
         busy: (payload.busy ?? []).map(toMinuteRange),
         nowMinutes: payload.nowMinutes ?? null,
@@ -159,3 +179,5 @@ export const useAiStore = create((set, get) => ({
   },
 }))
 
+// A pull from another device (or sign-out) changes the saved text: keep the screen in step.
+subscribeAiProfile((profile) => useAiStore.setState({ profile }))

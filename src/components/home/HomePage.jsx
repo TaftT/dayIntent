@@ -53,8 +53,8 @@ const SECTIONS = [
     title: 'Let AI suggest a plan. You decide.',
     body: 'Sign in and tap ✨ AI, then say what you want in your own words, or start from a suggestion like “Plan tomorrow”. The AI can add tasks, put your backlog in a sensible order and schedule things across your week. You get a preview first, and nothing changes until you tap Apply. You can undo it afterward.',
     points: [
-      'Ask in plain words: add, order and schedule tasks',
-      'Plans around what’s already on your calendar',
+      'Ask in plain words: add, order, schedule and re-time',
+      'Remembers your goals and weighs due dates and notes',
       'Mark any task “Keep private from AI”',
     ],
     mock: <AiMock />,
@@ -64,7 +64,7 @@ const SECTIONS = [
 const HIGHLIGHTS = [
   { icon: 'lock', title: 'Private by design', body: 'Everything is stored on your device first, and cloud sync is optional. On your device it isn’t encrypted, so your device’s own lock screen and disk encryption protect it.' },
   { icon: 'cloud', title: 'Encrypted in the cloud', body: 'Opt in per item. What you sync is encrypted on your device before it leaves, with a key derived from your password, so the cloud only ever holds the encrypted copy.' },
-  { icon: 'sparkle', title: 'AI only when you ask', body: 'The AI planner is optional and runs only when you tap it. The tasks it needs are sent to Google’s Gemini unencrypted for that request, so it is the one feature outside end-to-end encryption. Task notes are included; your journal and checklists never are. Mark any task “Keep private from AI” to keep it out entirely.' },
+  { icon: 'sparkle', title: 'AI only when you ask', body: 'The AI planner is optional and runs only when you tap it. The tasks it needs are sent to Google’s Gemini unencrypted for that request, so it is the one feature outside end-to-end encryption. Task and calendar notes are included; your journal and checklists never are. Mark any task “Keep private from AI” to keep it out entirely.' },
   { icon: 'today', title: 'Works offline', body: 'Plan on a plane, in a tunnel, anywhere. Install it like an app on your phone or computer.' },
 ]
 

@@ -46,6 +46,7 @@ vi.mock('firebase/database', () => {
     onChildAdded: () => () => {},
     onChildChanged: () => () => {},
     onChildRemoved: () => () => {},
+    onValue: () => () => {},
   }
 })
 
@@ -188,5 +189,40 @@ describe('clearing this device', () => {
     expect(await localRepo.getAllInstances()).toHaveLength(1)
     expect(await localRepo.getAllCategories()).toHaveLength(1)
     expect(await localRepo.getAllJournals()).toHaveLength(1)
+  })
+})
+
+describe('AI profile sync', () => {
+  const profilePath = `users/${UID}/aiProfile`
+  const openProfile = async () => {
+    const rec = fake.read(profilePath)
+    const dataKey = await unwrapKey(rec.wrappedKey, rec.keyIv, masterKey)
+    return { rec, value: await decryptJson({ ciphertext: rec.ciphertext, iv: rec.iv }, dataKey) }
+  }
+
+  it('pulls a newer cloud copy down and keeps its timestamp', async () => {
+    const { getAiProfile } = await import('../../ai/aiProfile.js')
+    fake.write(profilePath, { updatedAt: NEW, ...(await envelope({ text: 'train for a 10k' })) })
+    await start(UID, masterKey)
+    expect(getAiProfile()).toEqual({ text: 'train for a 10k', updatedAt: NEW })
+  })
+
+  it('pushes a newer local copy up, encrypted', async () => {
+    const { setAiProfile } = await import('../../ai/aiProfile.js')
+    setAiProfile('never after 6pm', { updatedAt: NEW })
+    await start(UID, masterKey)
+    const { rec, value } = await openProfile()
+    expect(value).toEqual({ text: 'never after 6pm' })
+    expect(rec.updatedAt).toBe(NEW)
+    expect(JSON.stringify(rec)).not.toContain('6pm')
+  })
+
+  it('never lets an older local copy replace a newer cloud one', async () => {
+    const { setAiProfile, getAiProfile } = await import('../../ai/aiProfile.js')
+    fake.write(profilePath, { updatedAt: NEW, ...(await envelope({ text: 'cloud' })) })
+    setAiProfile('stale local', { updatedAt: OLD })
+    await start(UID, masterKey)
+    expect(getAiProfile().text).toBe('cloud')
+    expect((await openProfile()).value.text).toBe('cloud')
   })
 })

@@ -6,7 +6,8 @@ import { useAppStore } from '../../store/useAppStore.js'
 import { useAiStore } from '../../store/useAiStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAiAvailability } from './useAiAvailability.js'
-import { MAX_INSTRUCTION } from '../../ai/limits.js'
+import { MAX_INSTRUCTION, MAX_PROFILE, ASSIST_DAYS } from '../../ai/limits.js'
+import { addDaysStr, todayStr } from '../../utils/dateUtils.js'
 
 function Disclosure() {
   return (
@@ -18,15 +19,16 @@ function Disclosure() {
         <li>
           When you send a request, your backlog tasks (titles, <strong>notes</strong>, categories, lengths, how long they have been
           waiting and their order) and what you type are sent to Google’s Gemini service through DayIntent’s server, along with busy
-          times from your calendar for the coming week (times only, no titles).
+          what is on your calendar in the time window you pick (titles, notes and times, so it can re-time them), and the short
+          “what the AI should know” text you write here.
         </li>
         <li>Checklists, your journal and your account details are never sent.</li>
         <li>
-          A task marked <em>Keep private from AI</em> is never sent, notes included. If it is on your calendar, only its start and end
-          time is sent so nothing is double-booked.
+          A task marked <em>Keep private from AI</em> is never sent, notes included, and the AI cannot move it. If it is on your
+          calendar, only its start and end time is sent so nothing is double-booked.
         </li>
         <li>
-          The AI can suggest new tasks, a new order and times. It only suggests: nothing changes until you tap Apply, and you can undo
+          The AI can suggest new tasks, a new order, times, and moves for things already on your calendar. It only suggests: nothing changes until you tap Apply, and you can undo
           it.
         </li>
       </ul>
@@ -34,12 +36,30 @@ function Disclosure() {
   )
 }
 
+// Local "YYYY-MM-DDTHH:MM" for a datetime-local input.
+const pad = (n) => String(n).padStart(2, '0')
+const stamp = (date, h, m) => `${date}T${pad(h)}:${pad(m)}`
+function nextTenMinutes(now = new Date()) {
+  const total = Math.ceil((now.getHours() * 60 + now.getMinutes() + 1) / 10) * 10
+  return total >= 1440 ? stamp(todayStr(), 23, 50) : stamp(todayStr(), Math.floor(total / 60), total % 60)
+}
+const dayEnd = (date) => stamp(date, 20, 0)
+function windowFor(kind) {
+  const today = todayStr()
+  const now = nextTenMinutes()
+  if (kind === 'today') return { start: now, end: now < dayEnd(today) ? dayEnd(today) : stamp(today, 23, 59) }
+  if (kind === 'tomorrow') return { start: stamp(addDaysStr(today, 1), 8, 0), end: dayEnd(addDaysStr(today, 1)) }
+  return { start: now, end: dayEnd(addDaysStr(today, 6)) }
+}
+
+// A chip fills the box (and, for the plan chips, the time window). It never sends anything.
 const PREFILLS = [
-  { label: 'Plan today', text: 'Plan my day today: schedule my highest priority tasks in the free time.' },
-  { label: 'Plan tomorrow', text: 'Plan my day tomorrow: schedule my highest priority tasks in the free time.' },
-  { label: 'Plan my week', text: 'Spread my most important tasks across the next few days without overfilling any day.' },
-  { label: 'Clean up backlog', text: 'Put my backlog in the best order, and suggest anything I should archive or merge.' },
-  { label: 'Add tasks…', text: 'Create tasks for: ' },
+  { label: 'Plan today', window: 'today', text: 'Plan my day today: schedule my highest priority tasks in the free time.' },
+  { label: 'Plan tomorrow', window: 'tomorrow', text: 'Plan my day tomorrow: schedule my highest priority tasks in the free time.' },
+  { label: 'Plan my week', window: 'week', text: 'Spread my most important tasks across these days without overfilling any day.' },
+  { label: 'Optimize my day', window: 'today', text: 'Reorder what is left of my day so the most important and demanding work comes first, keeping fixed appointments where they are.' },
+  { label: 'Clean up backlog', window: null, text: 'Put my backlog in the best order, and suggest anything I should archive or merge.' },
+  { label: 'Add tasks…', window: null, text: 'Create tasks for: ' },
 ]
 
 /**
@@ -53,19 +73,32 @@ export function AiPlanModal({ date = null, taskId = null }) {
   const { signedIn, online } = useAiAvailability()
   const consented = useAiStore((s) => s.consented)
   const acceptConsent = useAiStore((s) => s.acceptConsent)
-  const workHours = useAiStore((s) => s.workHours)
-  const setWorkHours = useAiStore((s) => s.setWorkHours)
   const run = useAiStore((s) => s.run)
   const task = useEntityStore((s) => s.items.find((i) => i.id === taskId))
   const breakdownText = 'Break this task into small steps.'
   const [instruction, setInstruction] = useState(taskId ? breakdownText : '')
-  const [start, setStart] = useState(workHours.start)
-  const [end, setEnd] = useState(workHours.end)
-  const [hoursError, setHoursError] = useState('')
+  const initial = windowFor('week')
+  const [windowStart, setWindowStart] = useState(initial.start)
+  const [windowEnd, setWindowEnd] = useState(initial.end)
+  const profile = useAiStore((s) => s.profile)
+  const saveProfile = useAiStore((s) => s.saveProfile)
+  const [profileText, setProfileText] = useState(profile.text)
 
-  const hoursOk = start && end && start < end
-  // A chip fills the box (it never sends). Chips replace an untouched prefill and add to anything the person typed.
-  const prefill = (text) => setInstruction((cur) => (!cur.trim() || PREFILLS.some((p) => p.text === cur) ? text : `${cur.trim()} ${text}`))
+  const spanDays = windowStart && windowEnd ? Math.floor((new Date(windowEnd) - new Date(windowStart)) / 86400000) + 1 : 0
+  const windowError = !windowStart || !windowEnd || windowStart >= windowEnd
+    ? 'The start must be before the end.'
+    : spanDays > ASSIST_DAYS
+      ? `Pick at most ${ASSIST_DAYS} days.`
+      : ''
+  // Chips replace an untouched prefill and add to anything the person typed.
+  const prefill = (p) => {
+    setInstruction((cur) => (!cur.trim() || PREFILLS.some((x) => x.text === cur) ? p.text : `${cur.trim()} ${p.text}`))
+    if (p.window) {
+      const w = windowFor(p.window)
+      setWindowStart(w.start)
+      setWindowEnd(w.end)
+    }
+  }
 
   const send = () => {
     const text = instruction.trim()
@@ -76,12 +109,10 @@ export function AiPlanModal({ date = null, taskId = null }) {
       run({ type: 'breakdown', taskId, instruction: text === breakdownText ? '' : text })
       return
     }
-    if (!setWorkHours(start, end)) {
-      setHoursError('Start must be before end.')
-      return
-    }
+    if (windowError) return
+    saveProfile(profileText)
     closeModal()
-    run({ type: 'assist', instruction: text })
+    run({ type: 'assist', instruction: text, windowStart, windowEnd })
   }
 
   const disabledReason = !online ? 'You are offline.' : null
@@ -112,7 +143,7 @@ export function AiPlanModal({ date = null, taskId = null }) {
         {!taskId && (
           <div className="ai-presets" aria-label="Start from an example">
             {PREFILLS.map((p) => (
-              <button key={p.label} type="button" className="ai-prefill" onClick={() => prefill(p.text)}>
+              <button key={p.label} type="button" className="ai-prefill" onClick={() => prefill(p)}>
                 {p.label}
               </button>
             ))}
@@ -137,23 +168,35 @@ export function AiPlanModal({ date = null, taskId = null }) {
           <>
             <div className="ai-hours">
               <label>
-                <span>Plan between</span>
-                <input type="time" step="600" value={start} onChange={(e) => (setHoursError(''), setStart(e.target.value))} />
+                <span>From</span>
+                <input type="datetime-local" step="600" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} />
               </label>
               <label>
-                <span>and</span>
-                <input type="time" step="600" value={end} onChange={(e) => (setHoursError(''), setEnd(e.target.value))} />
+                <span>To</span>
+                <input type="datetime-local" step="600" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} />
               </label>
             </div>
-            {(hoursError || !hoursOk) && <p className="ai-note ai-error">Start must be before end.</p>}
+            {windowError && <p className="ai-note ai-error">{windowError}</p>}
+            <label className="ai-field">
+              <span>What the AI should know (remembered, and synced to your other devices)</span>
+              <textarea
+                rows={3}
+                value={profileText}
+                maxLength={MAX_PROFILE}
+                placeholder="My goals, and anything it should always keep in mind. For example: I’m training for a 10k, mornings are for deep work, never schedule after 6pm."
+                onChange={(e) => setProfileText(e.target.value)}
+                onBlur={() => saveProfile(profileText)}
+              />
+            </label>
           </>
         )}
-        <Button variant="primary" disabled={Boolean(disabledReason) || !instruction.trim() || (!taskId && !hoursOk) || (taskId && !task)} onClick={send}>
+        <Button variant="primary" disabled={Boolean(disabledReason) || !instruction.trim() || (!taskId && Boolean(windowError)) || (taskId && !task)} onClick={send}>
           Send
         </Button>
         <p className="ai-note">
-          Backlog order is your priority. The AI can create tasks, reorder your backlog and schedule things in the next 7 days; you
-          review everything before it is applied.
+          Backlog order is your starting priority; the AI also weighs due dates, notes and categories. It can create tasks, reorder your
+          backlog, schedule things and re-time what is already on your calendar inside the window; you review everything before it is
+          applied.
         </p>
       </div>
     )

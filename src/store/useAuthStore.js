@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { clearAiProfile } from '../ai/aiProfile.js'
 import * as fbAuth from '../firebase/auth.js'
 import * as keyRecovery from '../sync/keyRecovery.js'
 import { saveMasterKey, loadMasterKey, clearMasterKeys } from '../firebase/keyStore.js'
@@ -72,6 +73,7 @@ export const useAuthStore = create((set, get) => ({
   // start while signed out.
   _purgeSyncedOnSignOut: async () => {
     await repo.purgeSyncedItems()
+    clearAiProfile() // belongs to the account: the next sign-in pulls it back from the cloud
     const entities = useEntityStore.getState()
     await entities.refreshItems()
     await entities.refreshAllInstances()

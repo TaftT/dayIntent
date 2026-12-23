@@ -13,6 +13,7 @@ export function shapeProposal(raw) {
   return {
     summary: str(r.summary, 300),
     schedule: arr(r.schedule, 40).map((s) => ({ id: str(s?.id, 10), date: str(s?.date, 10), time: str(s?.time, 8), durationMinutes: num(s?.durationMinutes), reason: str(s?.reason, MAX_REASON) })),
+    move: arr(r.move, 60).map((m) => ({ id: str(m?.id, 10), date: str(m?.date, 10), time: str(m?.time, 8), reason: str(m?.reason, MAX_REASON) })),
     create: arr(r.create, 20).map((c) => ({ ref: str(c?.ref, 10), title: str(c?.title, 160), minutes: num(c?.minutes), notes: str(c?.notes, 600), category: str(c?.category, 80), reason: str(c?.reason, MAX_REASON) })),
     order: arr(r.order, 120).map((o) => ({ id: str(o?.id, 10), reason: str(o?.reason, MAX_REASON) })),
     suggestions: arr(r.suggestions, 30).map((s) => ({ type: str(s?.type, 20), ids: arr(s?.ids, 10).map((i) => str(i, 10)), minutes: num(s?.minutes), reason: str(s?.reason, MAX_REASON) })),

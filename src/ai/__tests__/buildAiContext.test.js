@@ -52,25 +52,62 @@ describe('buildAiContext', () => {
     expect(t[1].notes).toBeUndefined()
   })
 
+  const WINDOW = { windowStart: `${today}T09:00`, windowEnd: '2026-12-23T18:00' }
+
   it('never sends the notes of a private task, in any request type', () => {
     const items = [item('p', { aiExcluded: true, notes: 'TOP SECRET' }), item('ok', { order: 2 })]
     for (const type of ['clean_backlog', 'assist']) {
-      const built = buildAiContext({ type, date: '2026-12-22' }, base({ items }))
+      const built = buildAiContext({ type, ...WINDOW }, base({ items }))
       expect(JSON.stringify(built.payload)).not.toMatch(/TOP SECRET|Task p/)
     }
   })
 
-  it('assist sends a week of busy time without titles, plus category names', () => {
-    const items = [item('a', { notes: 'hi' })]
-    const instances = [{ id: 'i1', itemId: 'z', date: '2026-12-23', time: '09:00', durationMinutes: 60, title: 'Dentist', isAllDay: false }]
-    const { payload, idMap } = buildAiContext({ type: 'assist', instruction: 'plan', nowMinutes: 600 }, base({ items, instances, categories: [{ id: 'c1', name: 'Work' }] }))
-    expect(payload.days).toHaveLength(7)
-    expect(payload.days[0]).toMatchObject({ date: today, weekday: 'Monday' })
-    expect(payload.days[2].busy).toEqual([{ start: '09:00', end: '10:00', pinned: false }])
+  it('assist sends the window, a per-day busy list without titles, the profile, and due dates', () => {
+    const items = [item('a', { notes: 'hi', dueDate: '2026-12-24' })]
+    const instances = [{ id: 'i1', itemId: 'z', date: '2026-12-22', time: '13:00', durationMinutes: 60, title: 'Dentist', isAllDay: false, locked: true }]
+    const { payload, idMap } = buildAiContext(
+      { type: 'assist', instruction: 'plan', nowMinutes: 600, ...WINDOW },
+      base({ items, instances, categories: [{ id: 'c1', name: 'Work' }], profile: 'I run at 6am' }),
+    )
+    expect(payload.windowStart).toBe(WINDOW.windowStart)
+    expect(payload.days.map((d) => d.date)).toEqual(['2026-12-21', '2026-12-22', '2026-12-23'])
+    expect(payload.days[0]).toMatchObject({ weekday: 'Monday' })
+    expect(payload.days[1].busy).toEqual([{ start: '13:00', end: '14:00', pinned: true }])
     expect(JSON.stringify(payload)).not.toContain('Dentist')
     expect(payload.categories).toEqual(['Work'])
+    expect(payload.profile).toBe('I run at 6am')
+    expect(payload.tasks[0]).toMatchObject({ due: '2026-12-24', notes: 'hi' })
     expect(payload.nowMinutes).toBe(600)
     expect(idMap).toEqual({ t1: 'a' })
+  })
+
+  it('assist rejects a window whose start is not before its end', () => {
+    expect(buildAiContext({ type: 'assist', windowStart: '2026-12-22T10:00', windowEnd: '2026-12-22T10:00' }, base()).error).toBeTruthy()
+    expect(buildAiContext({ type: 'assist' }, base()).error).toBeTruthy()
+  })
+
+  it('assist offers movable calendar items with titles and notes, and keeps the rest anonymous', () => {
+    const items = [
+      item('mv', { title: 'Write report', notes: '<p>due soon</p>', isUnscheduled: false, categoryId: 'c1', dueDate: '2026-12-24' }),
+      item('pr', { title: 'Therapy', aiExcluded: true, isUnscheduled: false }),
+      item('lk', { title: 'Meeting', isUnscheduled: false }),
+      item('dn', { title: 'Done thing', isUnscheduled: false }),
+    ]
+    const inst = (id, itemId, time, over = {}) => ({ id, itemId, date: '2026-12-22', time, durationMinutes: 60, isAllDay: false, status: 'pending', finalized: false, percentComplete: 0, notes: '', ...over })
+    const instances = [
+      inst('i1', 'mv', '09:00', { notes: 'occurrence note' }),
+      inst('i2', 'pr', '11:00'),
+      inst('i3', 'lk', '13:00', { locked: true }),
+      inst('i4', 'dn', '15:00', { status: 'completed', percentComplete: 100 }),
+    ]
+    const { payload, instanceMap } = buildAiContext({ type: 'assist', ...WINDOW }, base({ items, instances, categories: [{ id: 'c1', name: 'Work' }] }))
+    expect(payload.scheduled).toEqual([
+      { id: 's1', title: 'Write report', date: '2026-12-22', time: '09:00', minutes: 60, recurring: false, category: 'Work', notes: 'occurrence note', due: '2026-12-24' },
+    ])
+    expect(instanceMap).toEqual({ s1: { instanceId: 'i1', itemId: 'mv' } })
+    // The movable one is not also a busy block; private, pinned and finished ones stay as anonymous busy time.
+    expect(payload.days[1].busy.map((b) => b.start)).toEqual(['11:00', '13:00', '15:00'])
+    expect(JSON.stringify(payload)).not.toMatch(/Therapy|Meeting|Done thing/)
   })
 
   it('leaves out private, archived, and locked-sync-hidden tasks', () => {

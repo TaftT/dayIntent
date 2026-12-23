@@ -134,3 +134,12 @@ Three changes requested by the owner after the first live test.
 5. Modal rewrite (prompt box, prefill chips), edit and preview rows for new tasks, mobile check.
 6. Legal pages, disclosure, versioned consent, home-page card; docs, file summaries, handoff, `validate-docs`.
 7. Deploy function, then app; try with real Gemini.
+
+## Revision 3 (approved and built 2026-12-25)
+- **Date-time window.** The "Plan between" time boxes become From/To date-time pickers (up to 14 days). The plan chips fill the window as well as the text.
+- **Optimize a day.** The request carries the calendar items in the window that the AI may move (pending, unlocked, not private, not past) with title, notes, category and due date. The reply's `move[]` re-times them; the validator frees every moving item's old slot first so swaps work, and puts a rejected move back. Apply saves the new date/time directly (no planner-score charge); undo restores the occurrence exactly.
+- **Priority judgment.** The prompt tells the model to weigh due dates, deadlines in titles and notes, category and content, waiting time and effort, starting from the backlog order, and to state a reason for each change.
+- **Memory (option A).** A "What the AI should know" text (1000 characters) sent with every request, kept in localStorage and synced as one encrypted record at `users/<uid>/aiProfile` (last write wins on `updatedAt`, compare-and-set push, cleared on sign-out). **Database rule added** for that path.
+- **Deadlines.** `Item.dueDate` (optional `YYYY-MM-DD`), set in the item form's More options and sent to the AI.
+- Consent version 3; Privacy, Terms and the home page updated.
+

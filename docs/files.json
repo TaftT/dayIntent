@@ -34,10 +34,10 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "083da5356d65672989d0678e904999b6e332bf45"
+      "blobSha": "6dfe650472020dcc165141f6b56e40a075a9c713"
     },
     "functions/src/prompt.js": {
-      "summary": "The instructions given to Gemini for each kind of request (a free-form request that can create, order and schedule tasks; plan a day; clean the backlog; break a task down).",
+      "summary": "The instructions given to Gemini for each kind of request (a free-form request that can create, order, schedule and move tasks and judges priority from due dates, notes and category; plan a day; clean the backlog; break a task down).",
       "responsibilities": [
         "Write the system prompts",
         "Package the request as JSON"
@@ -46,10 +46,10 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "8a909e6cbd66bf227cf8f77b04174ee35dfe318e"
+      "blobSha": "1ef65f9143d0e13f928223a8797c37e4c5a52517"
     },
     "functions/src/sanitize.js": {
-      "summary": "Rebuilds an incoming AI request from a short list of allowed fields (task notes included, capped), so nothing else the app sent can reach the model.",
+      "summary": "Rebuilds an incoming AI request from a short list of allowed fields (notes, due dates, calendar items, the time window and the saved profile, all capped), so nothing else the app sent can reach the model.",
       "responsibilities": [
         "Whitelist request fields",
         "Cap lengths and counts"
@@ -58,10 +58,10 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "e2e3aeaef4019de03d6a1b778c4c9edc4107587d"
+      "blobSha": "e913ea4962b9036fe3316f817bb27708da7c75c1"
     },
     "functions/src/schema.js": {
-      "summary": "The one reply format Gemini is allowed to produce, including new tasks to create and a date on each scheduled block.",
+      "summary": "The one reply format Gemini is allowed to produce, including new tasks, calendar moves and a date on each scheduled block.",
       "responsibilities": [
         "Define the structured reply"
       ],
@@ -69,10 +69,10 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "5883c1ea780a0ef9016ac5ac545e68e7e3f50970"
+      "blobSha": "8aefaa6c65a6ec7cefed113f9110d8461a4e6013"
     },
     "functions/src/shapeProposal.js": {
-      "summary": "Trims Gemini’s reply down to the expected parts (created tasks, schedule with dates, order, tidy-ups, break-down) before it is sent to the app.",
+      "summary": "Trims Gemini’s reply down to the expected parts (created tasks, schedule, moves, order, tidy-ups, break-down) before it is sent to the app.",
       "responsibilities": [
         "Keep only expected reply fields"
       ],
@@ -80,7 +80,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "32266ddc3eeb7d6716c7ab160e6c09b4f2bbac27"
+      "blobSha": "1e61eafdbd2da991b17ab8ee4f5c8b3694bc4105"
     },
     "functions/src/usage.js": {
       "summary": "Counts each account’s AI requests per day and says when the limit resets.",
@@ -125,8 +125,20 @@
       ],
       "blobSha": "b350cbef2c75f580ebba30dbcb8d8e81a8402122"
     },
+    "src/ai/aiProfile.js": {
+      "summary": "Keeps the \"what the AI should know\" text on this device and lets the sync engine and the AI store read and update it without importing each other.",
+      "responsibilities": [
+        "Save, read and clear the saved AI profile text",
+        "Tell listeners when it changes"
+      ],
+      "module": "web/ai",
+      "features": [
+        "ai-planner"
+      ],
+      "blobSha": "b4b94e247f5ef60aae6f6cf1d8608cc2a9d02475"
+    },
     "src/ai/applyProposal.js": {
-      "summary": "Writes the AI changes the person kept (new tasks, times, order, tidy-ups, sub-tasks, groups) and returns an undo that also removes the tasks it created.",
+      "summary": "Writes the AI changes the person kept (new tasks, times, calendar moves, order, tidy-ups, sub-tasks, groups) and returns an undo that restores moved items and removes created tasks.",
       "responsibilities": [
         "Apply kept changes through the normal store",
         "Provide one-step undo"
@@ -135,10 +147,10 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "fea378df8940a07ead22e9b52c8cb93001f89fd2"
+      "blobSha": "a006e1f630d58808a1c5e37f1ce36f1291723825"
     },
     "src/ai/buildAiContext.js": {
-      "summary": "Decides exactly what is sent to the AI: only needed task fields (notes as plain text), temporary ids, a week of busy times without titles, and never private tasks.",
+      "summary": "Decides exactly what is sent to the AI: only needed task fields (notes as plain text, due dates), temporary ids, the movable calendar items in the chosen window, busy times without titles for everything else, the saved profile, and never private tasks.",
       "responsibilities": [
         "Filter private, archived and hidden tasks",
         "Minimize and cap the data",
@@ -148,7 +160,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "9cbd846780c2db0ead9df8508405819fb17cedd3"
+      "blobSha": "f6cc79ec186686bc8711676b08e1cefe1caf3aa0"
     },
     "src/ai/limits.js": {
       "summary": "The size and count limits the app applies to AI requests and replies.",
@@ -159,7 +171,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "79349f18da1c68e1d7266f2c2e272d6d402bb924"
+      "blobSha": "6031449548c57f77fc13957fd0085045070454e0"
     },
     "src/ai/proposalTitles.js": {
       "summary": "Looks up the display name for an id in an AI proposal: a real task’s title, or the title of a task the proposal would create.",
@@ -173,7 +185,7 @@
       "blobSha": "e5d6b73872b66f2b4dc708fc8c569817c38cb343"
     },
     "src/ai/validateProposal.js": {
-      "summary": "Checks the AI’s reply before it is shown: drops unknown ids, snaps times, rejects overlaps, past and out-of-hours blocks, resolves new-task references, caps counts.",
+      "summary": "Checks the AI’s reply before it is shown: drops unknown ids, snaps times, keeps blocks inside the chosen window, rejects overlaps and past times, resolves new-task references, validates calendar moves (swaps allowed), caps counts.",
       "responsibilities": [
         "Treat the reply as untrusted",
         "Produce a flat list of keep/drop changes"
@@ -182,7 +194,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "55339d0e87e960ef88557da68f8f73e4731dddd3"
+      "blobSha": "a507d8ba87cbab1f9f23f1f0bcbc4cb406d51787"
     },
     "src/components/AppRoutes.jsx": {
       "summary": "Lists every page of the app and which web address shows it (Home, Day, Week, Year, Backlog, Journal, Stats, Profile, Privacy, Terms).",
@@ -237,7 +249,7 @@
       ],
       "module": "web/legal",
       "features": [],
-      "blobSha": "e69d8ad8d6f44f04184c0d8551eb49af528e1b92"
+      "blobSha": "d0ccc6d1f413d6ec12ec84ffa3b6b803b75b92b8"
     },
     "src/components/weekview/weekDrag.js": {
       "summary": "Works out the new start time of a week-view block after it is dragged up or down, snapped to 10 minutes and kept inside the day.",
@@ -371,7 +383,7 @@
       "features": [
         "recurring-items"
       ],
-      "blobSha": "d4f889f4463219f17ccaeac43bce3b1ca272700c"
+      "blobSha": "e5031c10f95f8fca677bc4762f10f3d757f63ee6"
     },
     "src/firebase/auth.js": {
       "summary": "Thin wrappers around Firebase sign-in: sign up, sign in, sign out, password reset and change, email verification, account deletion and watching the sign-in state.",
@@ -593,7 +605,7 @@
       "blobSha": "f6e8f2793c7bb7ebb91ae9dd642d6b8f6b492eb5"
     },
     "src/store/useAiStore.js": {
-      "summary": "Holds the AI proposal on screen (loading, ready, failed), which changes are kept or edited, the versioned first-use consent, and the undo for the last Apply.",
+      "summary": "Holds the AI proposal on screen (loading, ready, failed), which changes are kept or edited, the versioned first-use consent, the saved \"what the AI should know\" text, and the undo for the last Apply.",
       "responsibilities": [
         "Run a request end to end",
         "Track keep/drop/edit state",
@@ -603,7 +615,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "599fc60369319414adb527ade005ecc4ee5e3746"
+      "blobSha": "cbc845c76b12555b4fc6e1a8cffe1b9bb03f0811"
     },
     "src/store/useAppStore.js": {
       "summary": "Holds the screen state that is not saved data: current date, split view, open dialog, multi-select, the flashing item, backlog filters and the toast message.",
@@ -634,7 +646,7 @@
         "encrypted-sync",
         "account-recovery"
       ],
-      "blobSha": "211d5cb5e2b7042e3c03661645b8dc71a3efdc01"
+      "blobSha": "c1898929a14da467e12e4868aba312d46a5aaad2"
     },
     "src/store/useEntityStore.js": {
       "summary": "The in-memory copy of the planner's data and almost every action on it: creating, editing, scheduling, moving, completing and deleting items and occurrences, backlog order, groups, categories, sleep, journal and mood taps, plus undo and redo of moves.",
@@ -693,7 +705,7 @@
         "encrypted-sync",
         "account-recovery"
       ],
-      "blobSha": "2850dcca203fc00e0c46b6846aefa291a8f89863"
+      "blobSha": "896078e07a2f3450a3f5f3c58ec43c1ad6a9b8ff"
     },
     "src/test/setup.js": {
       "summary": "Test set-up that gives the test runner a fake in-memory browser database.",

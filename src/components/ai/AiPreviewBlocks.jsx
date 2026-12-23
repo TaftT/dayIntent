@@ -10,7 +10,7 @@ export function AiPreviewBlocks({ date }) {
   const items = useEntityStore((s) => s.items)
   if (!changes) return null
   const title = titleResolver(items, changes)
-  const blocks = changes.filter((c) => c.kind === 'schedule' && c.kept && c.date === date)
+  const blocks = changes.filter((c) => (c.kind === 'schedule' || c.kind === 'move') && c.kept && c.date === date)
   if (blocks.length === 0) return null
   return blocks.map((c) => {
     return (
@@ -23,6 +23,7 @@ export function AiPreviewBlocks({ date }) {
       >
         <span className="ai-preview-title">✨ {title(c.itemId)}</span>
         <span className="ai-preview-time">
+          {c.kind === 'move' ? `moved from ${c.fromDate === date ? '' : `${c.fromDate} `}${formatTimeLabel(c.fromTime)} to ` : ''}
           {formatTimeLabel(c.time)} · {c.durationMinutes} min{c.reason ? ` · ${c.reason}` : ''}
         </span>
       </div>

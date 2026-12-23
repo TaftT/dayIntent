@@ -22,7 +22,8 @@ export function AiBacklogPreview() {
   const tidy = proposal.changes.filter((c) => c.kind === 'archive' || c.kind === 'setDuration')
   const scheduled = proposal.changes.filter((c) => c.kind === 'schedule')
   const creates = proposal.changes.filter((c) => c.kind === 'create')
-  if (subtasks.length + tidy.length + scheduled.length + creates.length === 0) return null
+  const moves = proposal.changes.filter((c) => c.kind === 'move')
+  if (subtasks.length + tidy.length + scheduled.length + creates.length + moves.length === 0) return null
 
   const row = (c, label, detail) => (
     <label key={c.key} className={`ai-prev-row ${c.kept ? '' : 'is-dropped'}`} title={c.reason}>
@@ -54,6 +55,14 @@ export function AiBacklogPreview() {
       )}
       {scheduled.length > 0 &&
         scheduled.map((c) => row(c, title(c.itemId), `${formatShortDate(c.date)} ${formatTimeLabel(c.time)} · ${c.durationMinutes} min`))}
+      {moves.length > 0 && (
+        <>
+          <p className="ai-prev-heading">Calendar moves</p>
+          {moves.map((c) =>
+            row(c, title(c.itemId), `${formatShortDate(c.fromDate)} ${formatTimeLabel(c.fromTime)} → ${formatShortDate(c.date)} ${formatTimeLabel(c.time)}`),
+          )}
+        </>
+      )}
       {tidy.length > 0 && (
         <>
           <p className="ai-prev-heading">Tidy-ups</p>

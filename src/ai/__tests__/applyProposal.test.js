@@ -139,3 +139,31 @@ describe('applyProposal: created tasks', () => {
     expect((await repo.getItem(b.id)).order).toBe(20)
   })
 })
+
+describe('applyProposal: moving calendar items', () => {
+  it('re-times an occurrence without charging the move score, and undo restores it exactly', async () => {
+    const item = await repo.saveItem({ title: 'Report', durationMinutes: 60, isUnscheduled: false, syncEnabled: false })
+    const inst = await repo.saveInstance({ itemId: item.id, date: T, time: '09:00', durationMinutes: 60, moves: [] })
+    const change = { key: 'm1', kind: 'move', instanceId: inst.id, itemId: item.id, date: T, time: '14:00', durationMinutes: 60, fromDate: T, fromTime: '09:00', kept: true }
+    const r = await applyProposal({ type: 'assist', changes: [change] }, { now: noon })
+    expect(r.applied).toBe(1)
+    const moved = await repo.getInstance(inst.id)
+    expect(moved).toMatchObject({ date: T, time: '14:00' })
+    expect(moved.moves).toEqual([])
+
+    await r.undo()
+    expect(await repo.getInstance(inst.id)).toMatchObject({ date: T, time: '09:00' })
+  })
+
+  it('skips a move when the occurrence changed or was pinned in the meantime', async () => {
+    const item = await repo.saveItem({ title: 'Report', durationMinutes: 60, isUnscheduled: false, syncEnabled: false })
+    const a = await repo.saveInstance({ itemId: item.id, date: T, time: '09:00', durationMinutes: 60 })
+    const b = await repo.saveInstance({ itemId: item.id, date: T, time: '10:00', durationMinutes: 60, locked: true })
+    const mk = (inst, fromTime) => ({ key: inst.id, kind: 'move', instanceId: inst.id, itemId: item.id, date: T, time: '15:00', durationMinutes: 60, fromDate: T, fromTime, kept: true })
+    const r = await applyProposal({ type: 'assist', changes: [mk(a, '08:00'), mk(b, '10:00')] }, { now: noon })
+    expect(r.applied).toBe(0)
+    expect(r.skipped).toBe(2)
+    expect((await repo.getInstance(a.id)).time).toBe('09:00')
+  })
+})
+

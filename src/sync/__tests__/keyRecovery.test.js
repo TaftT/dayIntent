@@ -41,6 +41,7 @@ vi.mock('firebase/database', () => {
     onChildAdded: () => () => {},
     onChildChanged: () => () => {},
     onChildRemoved: () => () => {},
+    onValue: () => () => {},
   }
 })
 

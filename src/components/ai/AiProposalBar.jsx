@@ -28,7 +28,7 @@ export function AiProposalBar() {
   // A free-form request can touch any day or the backlog: open the first place the proposal shows up.
   useEffect(() => {
     if (status !== 'ready' || request?.type !== 'assist' || !proposal) return
-    const firstBlock = proposal.changes.find((c) => c.kind === 'schedule')
+    const firstBlock = proposal.changes.find((c) => c.kind === 'schedule' || c.kind === 'move')
     const backlogChange = proposal.changes.some((c) => c.kind === 'create' || c.kind === 'reorder' || c.kind === 'archive' || c.kind === 'setDuration')
     if (firstBlock && !backlogChange) navigate(`/day/${firstBlock.date}`)
     else if (backlogChange) navigate('/backlog')

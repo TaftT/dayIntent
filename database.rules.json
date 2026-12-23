@@ -145,6 +145,27 @@
             }
           }
         },
+        "aiProfile": {
+          ".validate": "newData.hasChildren(['updatedAt','wrappedKey','keyIv','ciphertext','iv'])",
+          "updatedAt": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "wrappedKey": {
+            ".validate": "newData.isString() && newData.val().length <= 256"
+          },
+          "keyIv": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "ciphertext": {
+            ".validate": "newData.isString() && newData.val().length <= 100000"
+          },
+          "iv": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "deletedItems": {
           "$id": {
             ".validate": "$id.length <= 128 && newData.isString() && newData.val().length <= 40"

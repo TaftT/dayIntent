@@ -26,7 +26,7 @@
 // deleted), so category deletions already propagated directly, no tombstone
 // needed there.
 
-import { ref, set, remove, update, get, runTransaction, query, limitToFirst, onChildAdded, onChildChanged, onChildRemoved } from 'firebase/database'
+import { ref, set, remove, update, get, runTransaction, query, limitToFirst, onChildAdded, onChildChanged, onChildRemoved, onValue } from 'firebase/database'
 import { rtdb, firebaseEnabled } from '../firebase/config.js'
 import { generateSalt, generateDataKey, wrapKey, unwrapKey, encryptJson, decryptJson } from '../firebase/crypto.js'
 import * as localRepo from '../data/indexedDbRepository.js'
@@ -34,6 +34,7 @@ import { useEntityStore } from '../store/useEntityStore.js'
 import { useWeatherStore } from '../store/useWeatherStore.js'
 import { loadWeatherSettings } from '../weather/weatherSettings.js'
 import { hasExtraHours, unionHours } from '../weather/historyDays.js'
+import { getAiProfile, setAiProfile } from '../ai/aiProfile.js'
 
 // { uid, masterKey, pullOnly } while signed in and sync is active. pullOnly is
 // set when this device's local data was last synced under a different account
@@ -78,6 +79,7 @@ const categoriesPath = (uid) => `users/${uid}/categories`
 const groupsPath = (uid) => `users/${uid}/groups`
 const journalsPath = (uid) => `users/${uid}/journals`
 const weatherPath = (uid) => `users/${uid}/weatherDays`
+const aiProfilePath = (uid) => `users/${uid}/aiProfile`
 const saltPath = (uid) => `users/${uid}/meta/salt`
 const deletedItemsPath = (uid) => `users/${uid}/deletedItems`
 const deletedInstancesPath = (uid) => `users/${uid}/deletedInstances`
@@ -336,6 +338,32 @@ async function mergeRemoteInstance(id, record) {
   await localRepo.saveInstance(opened.value, { preserveTimestamp: true })
   await useEntityStore.getState().refreshAllInstances()
   await useEntityStore.getState().reloadLoadedDates()
+}
+
+// The AI planner's "what the AI should know" text: one global record per
+// account (like a category, there is no per-record toggle). Last write wins on
+// the plaintext updatedAt, and a pulled copy keeps its timestamp.
+export async function pushAiProfile(profile) {
+  if (!canPush() || !profile?.updatedAt) return
+  const envelope = await buildEnvelope({ text: profile.text }, state.masterKey)
+  await guardedSet(aiProfilePath(state.uid), { updatedAt: profile.updatedAt, ...envelope })
+}
+
+async function mergeRemoteAiProfile(record) {
+  if (!state || !record?.updatedAt) return
+  const local = getAiProfile()
+  if (local.updatedAt && local.updatedAt >= record.updatedAt) return
+  const opened = await safeOpenEnvelope(record, state.masterKey)
+  if (!opened.ok || typeof opened.value?.text !== 'string') return
+  setAiProfile(opened.value.text, { updatedAt: record.updatedAt })
+}
+
+async function reconcileAiProfile(uid, { pullOnly }) {
+  const snap = await get(ref(rtdb, aiProfilePath(uid)))
+  const remote = snap.exists() ? snap.val() : null
+  const local = getAiProfile()
+  if (remote && (!local.updatedAt || remote.updatedAt > local.updatedAt)) await mergeRemoteAiProfile(remote)
+  else if (!pullOnly && local.updatedAt && (!remote || local.updatedAt > remote.updatedAt)) await pushAiProfile(local)
 }
 
 async function mergeRemoteCategory(id, record) {
@@ -746,6 +774,8 @@ async function reconcileAll(uid, masterKey, { pullOnly = false } = {}) {
     throw new Error('Could not decrypt any synced data — the password is likely incorrect.')
   }
 
+  await reconcileAiProfile(uid, { pullOnly }).catch((err) => console.warn('[sync] AI profile not synced', err))
+
   useEntityStore.getState().refreshItems()
   // Pulled-in series may be due for more occurrences (deterministic ids keep two devices from duplicating them).
   await useEntityStore.getState().topUpRecurring()
@@ -787,6 +817,7 @@ function attachListeners(uid, knownIds) {
   detachFns.push(onChildChanged(journalsR, (snap) => mergeRemoteJournal(snap.key, snap.val())))
   detachFns.push(onChildAdded(deletedItemsR, (snap) => { if (!knownIds.deletedItemIds.has(snap.key)) handleRemoteItemDeleted(snap.key) }))
   detachFns.push(onChildAdded(deletedInstancesR, (snap) => { if (!knownIds.deletedInstanceIds.has(snap.key)) handleRemoteInstanceDeleted(snap.key) }))
+  detachFns.push(onValue(ref(rtdb, aiProfilePath(uid)), (snap) => { if (snap.exists()) mergeRemoteAiProfile(snap.val()) }))
   if (weatherSyncOn()) attachWeatherListeners(uid, knownIds.weatherIds ?? new Set())
 }
 

@@ -4294,3 +4294,12 @@
   gap: 6px;
   min-width: 0;
 }
+
+.item-due {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}

@@ -91,6 +91,30 @@ export async function applyProposal(proposal, { parentId, now = new Date() } = {
     }
   }
 
+  // ---- move: re-time calendar items. Saved directly, so an AI move is not charged to the planner score as a manual move would be;
+  // undo puts the whole occurrence back exactly as it was. ----
+  for (const c of kept.filter((c) => c.kind === 'move')) {
+    try {
+      const inst = await repo.getInstance(c.instanceId)
+      // Skip anything that changed while the proposal sat open (moved, pinned, finished) or whose new time has passed.
+      if (!inst || inst.locked || inst.finalized || inst.date !== c.fromDate || inst.time !== c.fromTime) {
+        skipped += 1
+        continue
+      }
+      if (c.date === today && timeStrToMinutes(c.time) < nowMinutes) {
+        skipped += 1
+        continue
+      }
+      await repo.saveInstance({ ...inst, date: c.date, time: c.time })
+      log.push(async () => {
+        await repo.saveInstance(inst)
+      })
+      applied += 1
+    } catch {
+      skipped += 1
+    }
+  }
+
   // ---- reorder: the proposed sequence takes over the slots those tasks already occupy, so everything else keeps its place.
   // Tasks created in this proposal slot in right after whatever precedes them in the sequence. ----
   for (const c of kept.filter((c) => c.kind === 'reorder')) {

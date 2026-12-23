@@ -91,8 +91,15 @@ export function validateProposal(raw, ctx) {
   }
 
   if (ctx.type === 'assist') {
-    const startLimit = TIME_RE.test(ctx.workStart ?? '') ? timeStrToMinutes(ctx.workStart) : 8 * 60
-    const endLimit = ctx.workEnd === '24:00' ? 1440 : TIME_RE.test(ctx.workEnd ?? '') ? timeStrToMinutes(ctx.workEnd) : 20 * 60
+    // The window the person picked, as a date + minutes on each end.
+    const wStart = { date: String(ctx.windowStart).slice(0, 10), min: timeStrToMinutes(String(ctx.windowStart).slice(11, 16)) }
+    const wEnd = { date: String(ctx.windowEnd).slice(0, 10), min: timeStrToMinutes(String(ctx.windowEnd).slice(11, 16)) }
+    const limitsFor = (date) => {
+      let lo = date === wStart.date ? wStart.min : 0
+      const hi = date === wEnd.date ? wEnd.min : 1440
+      if (date === ctx.today && ctx.nowMinutes != null) lo = Math.max(lo, Math.ceil(ctx.nowMinutes / 10) * 10)
+      return { lo, hi }
+    }
     const categoryByName = new Map((ctx.categories ?? []).map((c) => [c.name.trim().toLowerCase(), c.id]))
 
     // 1. New tasks.
@@ -147,8 +154,76 @@ export function validateProposal(raw, ctx) {
     const unchanged = orderIds.length === current.length && orderIds.every((id, i) => id === current[i])
     if (orderIds.length >= 2 && !unchanged) out.changes.push({ key: key('reorder'), kind: 'reorder', itemIds: orderIds, reasons, kept: true })
 
-    // 3. Schedule, on any day in the window, never into the past or over busy time.
+    // 3. Move calendar items. A move may swap two items, so the old slots of everything being moved are freed
+    // first; a move that cannot be kept leaves its item where it was, which can in turn block another move, so repeat until stable.
     const taken = new Map(Object.entries(ctx.busyByDate ?? {}).map(([d, list]) => [d, list.map((b) => ({ ...b }))]))
+    const toMin = (t) => timeStrToMinutes(t)
+    const placed = new Map() // instanceId -> {date, start, end}
+    for (const [sid, info] of Object.entries(ctx.scheduled ?? {})) placed.set(info.instanceId, { sid, itemId: info.itemId, date: info.date, start: toMin(info.time), end: toMin(info.time) + info.minutes, minutes: info.minutes, time: info.time })
+    const candidates = []
+    const candidateIds = new Set()
+    for (const mv of Array.isArray(raw.move) ? raw.move : []) {
+      const info = ctx.scheduled?.[typeof mv?.id === 'string' ? mv.id : '']
+      const m = typeof mv?.time === 'string' ? TIME_RE.exec(mv.time.trim()) : null
+      const date = typeof mv?.date === 'string' ? mv.date : null
+      if (!info || !m || !date || !taken.has(date) || candidateIds.has(info.instanceId) || candidates.length >= MAX_ASSIST_SCHEDULE) {
+        drop()
+        continue
+      }
+      const start = Math.round((Number(m[1]) * 60 + Number(m[2])) / 10) * 10
+      if (date === info.date && start === toMin(info.time)) {
+        drop()
+        continue
+      }
+      candidateIds.add(info.instanceId)
+      candidates.push({ info, date, start, end: start + info.minutes, reason: reasonOf(mv.reason) })
+    }
+    const rejected = new Set()
+    let accepted = []
+    for (let pass = 0; pass <= candidates.length; pass += 1) {
+      const occupied = new Map([...taken].map(([d, list]) => [d, list.map((b) => ({ ...b }))]))
+      for (const [instanceId, c] of placed) {
+        if (!candidateIds.has(instanceId) || rejected.has(instanceId)) {
+          if (occupied.has(c.date)) occupied.get(c.date).push({ start: c.start, end: c.end })
+        }
+      }
+      accepted = []
+      let newlyRejected = false
+      for (const c of candidates) {
+        if (rejected.has(c.info.instanceId)) continue
+        const { lo, hi } = limitsFor(c.date)
+        const block = { start: c.start, end: c.end }
+        if (c.date < ctx.today || block.start < lo || block.end > hi || occupied.get(c.date).some((t) => overlaps(t, block))) {
+          rejected.add(c.info.instanceId)
+          newlyRejected = true
+          continue
+        }
+        occupied.get(c.date).push(block)
+        accepted.push(c)
+      }
+      if (!newlyRejected) {
+        for (const [d, list] of occupied) taken.set(d, list)
+        break
+      }
+    }
+    for (let i = 0; i < rejected.size; i += 1) drop()
+    for (const c of accepted) {
+      out.changes.push({
+        key: key('move'),
+        kind: 'move',
+        instanceId: c.info.instanceId,
+        itemId: c.info.itemId,
+        date: c.date,
+        time: minutesToTimeStr(c.start),
+        durationMinutes: c.info.minutes,
+        fromDate: c.info.date,
+        fromTime: c.info.time,
+        reason: c.reason,
+        kept: true,
+      })
+    }
+
+    // 4. Schedule backlog tasks, on any day in the window, never into the past or over anything already there.
     const scheduled = new Set()
     const blocks = []
     for (const sc of Array.isArray(raw.schedule) ? raw.schedule : []) {
@@ -163,8 +238,8 @@ export function validateProposal(raw, ctx) {
       const known = itemId.startsWith(NEW_PREFIX) ? created.get(itemId.slice(NEW_PREFIX.length)).minutes : ctx.durations?.[itemId]
       const dur = snapMinutes(sc.durationMinutes ?? known ?? DEFAULT_BLOCK_MINUTES) ?? DEFAULT_BLOCK_MINUTES
       const block = { start, end: start + dur }
-      const earliest = date === ctx.today && ctx.nowMinutes != null ? Math.max(startLimit, Math.ceil(ctx.nowMinutes / 10) * 10) : startLimit
-      if (block.start < earliest || block.end > endLimit || taken.get(date).some((t) => overlaps(t, block))) {
+      const { lo, hi } = limitsFor(date)
+      if (block.start < lo || block.end > hi || taken.get(date).some((t) => overlaps(t, block))) {
         drop()
         continue
       }
@@ -184,7 +259,7 @@ export function validateProposal(raw, ctx) {
     blocks.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
     out.changes.push(...blocks)
 
-    // 4. Tidy-ups (only real tasks can be archived or resized).
+    // 5. Tidy-ups (only real tasks can be archived or resized).
     pushSuggestions(raw, (id) => ctx.idMap[id], out, key, drop)
     return out
   }

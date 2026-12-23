@@ -102,14 +102,17 @@ export function PrivacyPage() {
           request, or use a button that fills one in, the app sends what that request needs to our server, which passes it
           to Google’s Gemini API and returns Gemini’s suggestions. What is sent: the text you type; for the tasks in your
           backlog, their titles, <strong>notes</strong> (as plain text, up to 500 characters each), category and group
-          names, lengths, progress, how long a task has waited and its place in your backlog; and the start and end times
-          (never the titles) of what is on your calendar over the coming week. Not sent: checklists, journal entries,
-          your email or other account details. A task marked “Keep private from AI” is never sent, notes included; if it
-          is on your calendar, only its start and end time is. This data is not encrypted end-to-end for this purpose: it
+          names, lengths, due dates, progress, how long a task has waited and its place in your backlog; the title, notes, category,
+          date, time and length of the items on your calendar during the time window you choose (so the AI can re-time
+          them); and the short “what the AI should know” text you can save, which is also stored, encrypted, in your
+          account so it follows you between devices. Busy times of tasks marked “Keep private from AI” are sent without any
+          title. Not sent: checklists, journal entries,
+          your email or other account details. A task marked “Keep private from AI” is never sent, notes included, and the AI
+          cannot move it; if it is on your calendar, only its start and end time is. This data is not encrypted end-to-end for this purpose: it
           is readable by our server while the request runs and by Google, under Google’s terms for the Gemini API, which
           can differ between its free and paid services. We do not store the request or the answer; we keep only a count
           of how many AI requests your account has made each day, to apply a daily limit. The AI can suggest new tasks, a
-          new order and times, but only suggests: nothing changes until you tap Apply, and you can undo it.
+          new order, times, and moves for calendar items, but only suggests: nothing changes until you tap Apply, and you can undo it.
         </li>
         <li>
           <strong>Weather (optional, off by default).</strong> If you turn it on, your location, rounded to about 1 km,
