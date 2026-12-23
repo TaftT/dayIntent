@@ -1,0 +1,56 @@
+---
+id: ai-planner-handoff
+type: handoff
+title: "AI planner handoff"
+status: draft
+feature: ai-planner
+date: 2026-12-21
+files: [functions/index.js, functions/src/handler.js, functions/src/sanitize.js, src/ai/buildAiContext.js, src/ai/validateProposal.js, src/ai/applyProposal.js, src/store/useAiStore.js, src/components/ai/AiProposalBar.jsx, firebase.json]
+---
+
+# AI planner handoff
+
+## What changed
+Signed-in users get a **✨ AI** button on the backlog page and the day view. It offers **Plan today**, **Plan tomorrow** and **Clean backlog**, a one-line instruction box, and work hours. An item's form also has **Keep private from AI** and **Break down with AI**. The AI returns a proposal, which shows as dashed blocks on the day grid, a re-ordered backlog list with small ✨ chips, and a card of proposed sub-tasks and tidy-ups. A bar at the bottom offers **Apply**, **Edit** and **Discard**; after Apply it offers **Undo**. The request goes to a new Firebase Cloud Function (`functions/`) that holds the Gemini key, checks sign-in and applies a daily limit.
+
+**Not yet done:** the function has not been deployed and has never talked to the real Gemini API. It needs the Blaze plan, the key secret and a deploy (see `functions/README.md`). The screens were checked in a browser with a fake proposal; every test uses a fake AI.
+
+## What you should understand
+- [ ] The AI never writes data. The function returns suggestions; `validateProposal` treats them as untrusted, and only `applyProposal` writes, through the normal store, after Apply.
+- [ ] What leaves the device is decided in one place, `buildAiContext`: temporary ids, task notes as plain text (clipped to 500 characters), no private tasks at all, busy times without titles. The server also rebuilds the request from a whitelist (`sanitize.js`), so a changed app cannot send more.
+- [ ] This is the one feature where task text is readable outside the encrypted sync. The privacy page, terms and the first-use notice say so; the wording must match the Gemini plan you actually use (free and paid tiers treat submitted data differently).
+- [ ] Backlog order (`item.order`) is the priority. Reordering only reassigns the slots the proposed tasks already hold, so other tasks keep their place.
+- [ ] Undo is the AI's own: each apply step records how to reverse itself. It is separate from the day-view move history.
+- [ ] Cost control is layered: per-account daily count in `aiUsage/<uid>/<day>` (admin-only path), size caps, timeout, max 5 instances. Set a budget alert on the project.
+
+## Risks
+- Real Gemini behaviour is untested: schema support (`responseSchema` with uppercase types), model name, and answer quality may need tuning in `prompt.js` and `schema.js`.
+- `functions/package.json` versions are unverified until `npm install` runs; Node 22 is assumed.
+- The reminder toast can overlap the AI bar briefly on desktop.
+- Edit changes a block's time but does not re-check overlaps; Apply skips blocks whose time has passed but will not stop two blocks overlapping.
+- Break down is only offered for non-recurring saved tasks; unsaved form edits are not sent.
+- `database.rules.json` was not changed; it already rejects unlisted paths, which keeps `aiUsage` server-only. Confirm with `database.rules.check.mjs` if you change the rules.
+
+## Files
+- `functions/index.js`: the callable function `planWithAI`.
+- `functions/src/handler.js`: request flow (sign-in, limit, sanitize, Gemini, shape).
+- `functions/src/sanitize.js`: whitelist of request fields.
+- `functions/src/prompt.js`, `schema.js`: what Gemini is told and the only reply shape it may use.
+- `src/ai/buildAiContext.js`: what is sent. `validateProposal.js`: what is accepted. `applyProposal.js`: what is written, plus undo. `aiClient.js`: the call.
+- `src/store/useAiStore.js`: proposal state, keep/edit, apply, undo.
+- `src/components/ai/`: button, launcher modal with first-use notice, proposal bar, edit modal, day and backlog previews.
+- `src/components/itemdetail/ItemDetailModal.jsx`: private switch and break-down button.
+- `firebase.json`: functions section and CSP host.
+
+## How to check
+1. `npm test` (all pass, including `src/ai`, `functions/src/__tests__`, `src/store/__tests__/aiStore.test.js`) and `npm run build`.
+2. Deploy per `functions/README.md`, sign in, add a few backlog tasks, tap ✨ AI > Plan tomorrow: dashed blocks and the bar appear; Apply schedules them; Undo removes them.
+3. Mark a task private, run Clean backlog, and check in the function logs or the browser's network tab that its title is absent from the request.
+4. Open a task, Break down with AI: sub-tasks and a group are previewed; Apply creates them linked under the task.
+
+## Revision 2 (2026-12-24)
+- **Notes are sent** unless the task is marked Keep private from AI. Privacy, Terms, the first-use notice and the home page say so. Consent is versioned (`2`), so everyone sees the new notice once.
+- **One prompt box.** ✨ AI now opens a text box. Plan today, Plan tomorrow, Plan my week, Clean up backlog and Add tasks only fill the box; Send runs it as a single `assist` request. Break down from a task still uses its own request.
+- **The AI can create, order and schedule** in one reply: `create[]` with refs (`n1`...), `order[]` and `schedule[]` (with a date inside the next 7 days) may point at either a backlog task or a created one. Apply creates first, then orders, then schedules; Undo removes the created tasks too.
+- The older `plan_day` and `clean_backlog` request types are still supported by the server and client but no screen uses them now.
+- **Risk:** the model may return times that clash; the validator drops those and the bar's count shows what was kept. Real-Gemini quality of the new prompt is untested. Deploy the function and the app together.

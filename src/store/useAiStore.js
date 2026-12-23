@@ -1,0 +1,161 @@
+// State for the AI planner: the proposal currently on screen (loading, ready or
+// failed), the keep/drop/edit state of each change, and the result of the last
+// Apply so it can be undone. Nothing here is saved to the database; a proposal
+// only becomes data when applyProposal writes it.
+import { create } from 'zustand'
+import { buildAiContext } from '../ai/buildAiContext.js'
+import { validateProposal } from '../ai/validateProposal.js'
+import { applyProposal } from '../ai/applyProposal.js'
+import { requestProposal, AiError } from '../ai/aiClient.js'
+import { DEFAULT_WORK_START, DEFAULT_WORK_END } from '../ai/limits.js'
+import { useEntityStore } from './useEntityStore.js'
+import { useAuthStore } from './useAuthStore.js'
+import { todayStr, timeStrToMinutes } from '../utils/dateUtils.js'
+
+const CONSENT_KEY = 'dayintent.aiConsent'
+// Bumped when what is sent changes (v2: task notes are now sent), so everyone sees the new notice once.
+const CONSENT_VERSION = '2'
+const HOURS_KEY = 'dayintent.aiWorkHours'
+
+const read = (key) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+const write = (key, value) => {
+  try {
+    if (value == null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  } catch {
+    /* private mode: the choice just will not persist */
+  }
+}
+
+function readHours() {
+  try {
+    const v = JSON.parse(read(HOURS_KEY))
+    if (/^\d\d:\d\d$/.test(v?.start) && /^\d\d:\d\d$/.test(v?.end) && v.start < v.end) return v
+  } catch {
+    /* fall through */
+  }
+  return { start: DEFAULT_WORK_START, end: DEFAULT_WORK_END }
+}
+
+const toMinuteRange = (b) => ({ start: timeStrToMinutes(b.start), end: b.end === '24:00' ? 1440 : timeStrToMinutes(b.end) })
+
+let runToken = 0
+
+const idle = { status: 'idle', error: null, proposal: null, request: null, applied: null }
+
+export const useAiStore = create((set, get) => ({
+  ...idle,
+  consented: read(CONSENT_KEY) === CONSENT_VERSION,
+  workHours: readHours(),
+
+  acceptConsent: () => {
+    write(CONSENT_KEY, CONSENT_VERSION)
+    set({ consented: true })
+  },
+  setWorkHours: (start, end) => {
+    if (!start || !end || start >= end) return false
+    write(HOURS_KEY, JSON.stringify({ start, end }))
+    set({ workHours: { start, end } })
+    return true
+  },
+
+  /**
+   * Asks the AI for a proposal.
+   * @param {{type: 'assist'|'plan_day'|'clean_backlog'|'breakdown', date?: string, taskId?: string, instruction?: string}} request
+   */
+  run: async (request) => {
+    const token = ++runToken
+    const { start: workStart, end: workEnd } = get().workHours
+    set({ ...idle, status: 'loading', request })
+    try {
+      const { items, allInstances, categories, groups } = useEntityStore.getState()
+      const auth = useAuthStore.getState()
+      if (!auth.user) throw new AiError('Sign in to use AI planning.', 'unauthenticated')
+      const now = new Date()
+      const today = todayStr()
+      const full = { ...request, workStart, workEnd, nowMinutes: now.getHours() * 60 + now.getMinutes() }
+      const built = buildAiContext(full, {
+        items,
+        instances: allInstances,
+        categories,
+        groups,
+        today,
+        hideSynced: auth.needsUnlock,
+      })
+      if (built.error) throw new AiError(built.error, 'invalid')
+      const { payload, idMap, groupMap } = built
+      const raw = await requestProposal(payload)
+      if (token !== runToken) return
+      const proposal = validateProposal(raw, {
+        type: request.type,
+        idMap,
+        groupMap,
+        date: request.date,
+        workStart,
+        workEnd,
+        today,
+        categories,
+        busyByDate: Object.fromEntries((payload.days ?? []).map((d) => [d.date, d.busy.map(toMinuteRange)])),
+        busy: (payload.busy ?? []).map(toMinuteRange),
+        nowMinutes: payload.nowMinutes ?? null,
+        durations: Object.fromEntries(items.map((i) => [i.id, i.durationMinutes])),
+        parentId: request.taskId,
+      })
+      set({ status: 'ready', proposal, request: { ...request, parentId: request.taskId } })
+    } catch (e) {
+      if (token !== runToken) return
+      set({ status: 'error', error: e instanceof AiError ? e.message : 'The AI request failed. Try again.' })
+    }
+  },
+
+  toggleChange: (key) =>
+    set((s) =>
+      s.proposal ? { proposal: { ...s.proposal, changes: s.proposal.changes.map((c) => (c.key === key ? { ...c, kept: !c.kept } : c)) } } : s,
+    ),
+  updateChange: (key, patch) =>
+    set((s) =>
+      s.proposal ? { proposal: { ...s.proposal, changes: s.proposal.changes.map((c) => (c.key === key ? { ...c, ...patch } : c)) } } : s,
+    ),
+
+  /** Throws the proposal (or a failure message) away without changing anything. */
+  discard: () => {
+    runToken += 1
+    set({ ...idle })
+  },
+
+  apply: async () => {
+    const { proposal, request } = get()
+    if (!proposal) return
+    set({ status: 'applying' })
+    try {
+      const result = await applyProposal(proposal, { parentId: request?.parentId })
+      set({
+        ...idle,
+        applied: { applied: result.applied, skipped: result.skipped, undo: result.undo },
+      })
+    } catch {
+      set({ status: 'error', error: 'Some changes could not be applied. Nothing more was changed; you can undo from the history or try again.' })
+    }
+  },
+
+  undoApplied: async () => {
+    const a = get().applied
+    if (!a) return
+    set({ applied: null })
+    await a.undo()
+  },
+  dismissApplied: () => set({ applied: null }),
+
+  /** Called on sign-out so nothing from one account lingers for the next. */
+  reset: () => {
+    runToken += 1
+    set({ ...idle })
+  },
+}))
+

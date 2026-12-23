@@ -225,7 +225,7 @@
 
 .lp-highlights {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 16px;
   text-align: left;
 }
@@ -417,6 +417,29 @@
 
 .mock-block-amber {
   background: var(--lp-amber, #f0a020);
+}
+
+.mock-block-proposed {
+  background: var(--color-primary-soft, rgba(91, 109, 240, 0.14));
+  border: 2px dashed var(--color-primary, #5b6df0);
+  color: var(--color-text, inherit);
+  box-shadow: none;
+}
+
+.mock-block-proposed small {
+  color: var(--color-text-muted, inherit);
+}
+
+.mock-ai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border, rgba(128, 128, 128, 0.3));
+  border-radius: 12px;
+  font-size: 0.78rem;
 }
 
 .mock-now {

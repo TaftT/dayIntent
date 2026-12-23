@@ -55,6 +55,16 @@ export function TermsPage() {
         or to use it in a way that harms others or the service.
       </p>
 
+      <h2>AI planning</h2>
+      <p>
+        The optional AI planner is available to signed-in accounts and uses Google’s Gemini service to suggest new tasks, an
+        order for your backlog and a schedule. It sees your task titles and notes unless you mark a task “Keep private from
+        AI”, so don’t put anything in a task that you don’t want shared with Google for this purpose. Suggestions can be wrong, incomplete or unsuitable. Review them before you tap Apply, and don’t rely on them for
+        anything important or time-critical. You are responsible for what you apply. We may limit how many AI requests
+        an account can make, and may change or remove the feature. How your data is used for it is described in the
+        Privacy Policy.
+      </p>
+
       <h2>Reminders, weather and other information</h2>
       <p>
         Reminders are shown by your browser and only work while the app is open, so don’t rely on them for anything

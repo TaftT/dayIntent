@@ -24,6 +24,7 @@ import { useInstance } from '../../hooks/useInstance.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
+import { useAiAvailability } from '../ai/useAiAvailability.js'
 import { todayStr } from '../../utils/dateUtils.js'
 
 // An all-day item's duration is stored as whole days packed into
@@ -36,6 +37,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
   const existingItem = useItem(itemId)
   const instance = useInstance(instanceId)
   const closeModal = useAppStore((s) => s.closeModal)
+  const openModal = useAppStore((s) => s.openModal)
   const flashItem = useAppStore((s) => s.flashItem)
   const navigate = useNavigate()
   const instancesForGoTo = useEntityStore((s) => s.allInstances)
@@ -105,6 +107,9 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
   // won't be pushed to the cloud on a later sign-in.
   const [syncEnabled, setSyncEnabled] = useState(existingItem?.syncEnabled ?? signedIn)
   const [groupId, setGroupId] = useState(existingItem?.groupId ?? '')
+  // Private from the AI planner: never sent to the AI (see src/ai/buildAiContext.js).
+  const [aiExcluded, setAiExcluded] = useState(Boolean(existingItem?.aiExcluded))
+  const aiAvailable = useAiAvailability().enabled
   // Where it happens; the day view shows that place's weather while it's on.
   const [location, setLocation] = useState(
     instance?.locationOverride !== undefined ? instance.locationOverride : (existingItem?.location ?? null),
@@ -124,6 +129,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
     () =>
       Boolean(recurrence) ||
       Boolean(existingItem?.groupId) ||
+      Boolean(existingItem?.aiExcluded) ||
       Boolean(existingItem?.googleSharedAt) ||
       Boolean(existingItem?.location) ||
       isHabit ||
@@ -225,6 +231,7 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
       isHabit: recurrence ? isHabit : false,
       syncEnabled,
       groupId: groupId || null,
+      aiExcluded,
       googleSharedAt,
       // Like title/category: a plain "Save" keeps the series' place and stores the edit on this occurrence.
       location: scopeToInstance ? (existingItem.location ?? null) : location,
@@ -658,6 +665,27 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
           </div>
 
           <GroupSection groupId={groupId} onChange={setGroupId} />
+
+          {aiAvailable && (
+            <div className="item-detail-toggle-row">
+              <ToggleButton pressed={aiExcluded} onChange={setAiExcluded}>
+                Keep private from AI
+              </ToggleButton>
+              {!isCreate && !recurrence && (
+                <button
+                  type="button"
+                  className="btn btn-subtle"
+                  disabled={aiExcluded || existingItem?.aiExcluded}
+                  title={aiExcluded ? 'Private tasks are never sent to the AI' : 'Ask the AI to split this task into steps'}
+                  onClick={() => {
+                    openModal('aiPlan', { taskId: itemId })
+                  }}
+                >
+                  ✨ Break down with AI
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="item-detail-actions">{footer}</div>
           </>

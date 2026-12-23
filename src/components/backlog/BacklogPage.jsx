@@ -5,6 +5,9 @@ import { BacklogFilters } from './BacklogFilters.jsx'
 import { BacklogList } from './BacklogList.jsx'
 import { BacklogSelectionBar } from './BacklogSelectionBar.jsx'
 import { Icon } from '../shared/Icon.jsx'
+import { AiButton } from '../ai/AiButton.jsx'
+import { AiBacklogPreview, previewRows } from '../ai/AiBacklogPreview.jsx'
+import { useAiStore } from '../../store/useAiStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
 import { usePlannerSensors } from '../../utils/dnd/dndContextConfig.js'
@@ -17,7 +20,10 @@ export function BacklogPage() {
   const sensors = usePlannerSensors()
   const [activeTitle, setActiveTitle] = useState(null)
   const filters = useAppStore((s) => s.backlogFilters)
-  const { rows, counts, groupStats } = useBacklogItems(filters)
+  const { rows: realRows, counts, groupStats } = useBacklogItems(filters)
+  // While an AI proposal is waiting, the To do list is shown in the proposed order (display only).
+  const reorder = useAiStore((s) => (s.status === 'ready' ? s.proposal?.changes.find((c) => c.kind === 'reorder') : null))
+  const rows = filters.tab === 'todo' ? previewRows(realRows, reorder) : realRows
   const groups = useEntityStore((s) => s.groups)
   const filtersActive = Boolean(filters.searchText.trim() || filters.categoryId)
   const [selecting, setSelecting] = useState(false)
@@ -79,7 +85,9 @@ export function BacklogPage() {
       <div className="backlog-scroll">
       <div className="backlog-page-toolbar">
         <h1>Backlog</h1>
+        <AiButton />
       </div>
+      <AiBacklogPreview />
       <BacklogFilters
         counts={counts}
         selecting={selecting}

@@ -11,6 +11,8 @@ import { WeatherModal } from '../weather/WeatherModal.jsx'
 import { DatePickerModal } from '../dayview/DatePickerModal.jsx'
 import { QuickAddModal } from '../dayview/QuickAddModal.jsx'
 import { GroupDetailModal } from '../backlog/GroupDetailModal.jsx'
+import { AiPlanModal } from '../ai/AiPlanModal.jsx'
+import { AiProposalBar } from '../ai/AiProposalBar.jsx'
 import { AuthModal } from '../auth/AuthModal.jsx'
 import { UnlockPrompt } from '../auth/UnlockPrompt.jsx'
 import { SyncMismatchPrompt } from '../auth/SyncMismatchPrompt.jsx'
@@ -137,9 +139,11 @@ export function AppShell({ children }) {
       {activeModal?.type === 'groupDetail' && (
         <GroupDetailModal key={activeModal.props.groupId} {...activeModal.props} />
       )}
+      {activeModal?.type === 'aiPlan' && <AiPlanModal {...activeModal.props} />}
       {activeModal?.type === 'auth' && <AuthModal />}
       {activeModal?.type === 'unlock' && <UnlockPrompt />}
       {activeModal?.type === 'syncMismatch' && <SyncMismatchPrompt />}
+      <AiProposalBar />
       <ReminderScheduler />
       <NotificationActions />
       <ToastContainer />

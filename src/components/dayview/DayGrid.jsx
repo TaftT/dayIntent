@@ -3,6 +3,7 @@ import { HourRow } from './HourRow.jsx'
 import { InstanceBlock } from './InstanceBlock.jsx'
 import { OvernightContinuationBlock } from './OvernightContinuationBlock.jsx'
 import { CurrentTimeIndicator } from './CurrentTimeIndicator.jsx'
+import { AiPreviewBlocks } from '../ai/AiPreviewBlocks.jsx'
 import { DAY_HEIGHT } from './gridConstants.js'
 import { computeOverlapLayout } from './overlapLayout.js'
 import { pxOffsetToTimeStr } from '../../utils/dnd/timeFromPointer.js'
@@ -83,6 +84,7 @@ export function DayGrid({ instances, date, continuations = [] }) {
         />
       ))}
       {isTodayStr(date) && <CurrentTimeIndicator />}
+      <AiPreviewBlocks date={date} />
       {continuations.map((c) => (
         <OvernightContinuationBlock key={`continuation-${c.id}`} continuation={c} />
       ))}

@@ -22,6 +22,11 @@ export function PrivacyPage() {
         </li>
         <li>Data on your device itself is stored as-is, not encrypted by the app.</li>
         <li>
+          The optional AI planner is the one exception to “we can’t read it”: when you use it, the task details it needs
+          are sent, unencrypted, to Google’s Gemini service for that request. That includes your task notes (see “Services
+          we use”). You can keep any task out of it with “Keep private from AI”.
+        </li>
+        <li>
           {ANALYTICS_ENABLED
             ? 'No ads and no tracking of what you do in the app. We only count visits to the site, without cookies. We never sell your data.'
             : 'No ads, no tracking, no analytics, and we never sell your data.'}
@@ -91,6 +96,20 @@ export function PrivacyPage() {
           encrypted data above, and serves the app. Google receives standard connection information such as your IP
           address when you load the app or sync. Our database is in the United States. See Google’s privacy policy for
           how it handles that information.
+        </li>
+        <li>
+          <strong>AI planner (optional, signed-in accounts only, only when you send a request).</strong> When you type a
+          request, or use a button that fills one in, the app sends what that request needs to our server, which passes it
+          to Google’s Gemini API and returns Gemini’s suggestions. What is sent: the text you type; for the tasks in your
+          backlog, their titles, <strong>notes</strong> (as plain text, up to 500 characters each), category and group
+          names, lengths, progress, how long a task has waited and its place in your backlog; and the start and end times
+          (never the titles) of what is on your calendar over the coming week. Not sent: checklists, journal entries,
+          your email or other account details. A task marked “Keep private from AI” is never sent, notes included; if it
+          is on your calendar, only its start and end time is. This data is not encrypted end-to-end for this purpose: it
+          is readable by our server while the request runs and by Google, under Google’s terms for the Gemini API, which
+          can differ between its free and paid services. We do not store the request or the answer; we keep only a count
+          of how many AI requests your account has made each day, to apply a daily limit. The AI can suggest new tasks, a
+          new order and times, but only suggests: nothing changes until you tap Apply, and you can undo it.
         </li>
         <li>
           <strong>Weather (optional, off by default).</strong> If you turn it on, your location, rounded to about 1 km,

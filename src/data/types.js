@@ -30,6 +30,7 @@
  * @property {boolean} archived
  * @property {number} order - manual backlog sort position, lower sorts first
  * @property {boolean} syncEnabled - whether this item (and its instances) sync to the encrypted cloud store
+ * @property {boolean} [aiExcluded] - true = private from the AI planner: never sent to the AI (a scheduled one still counts as busy time, by times only)
  * @property {string} createdAt
  * @property {string} updatedAt
  */

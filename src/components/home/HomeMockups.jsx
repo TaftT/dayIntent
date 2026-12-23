@@ -39,6 +39,43 @@ export function DayMock() {
   )
 }
 
+export function AiMock() {
+  const hours = ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM']
+  return (
+    <div className="mock mock-day mock-ai" aria-hidden="true">
+      <div className="mock-chrome">
+        <span />
+        <span />
+        <span />
+        <b>Tomorrow · AI proposal</b>
+      </div>
+      <div className="mock-day-grid">
+        {hours.map((h) => (
+          <div className="mock-hour" key={h}>
+            <em>{h}</em>
+          </div>
+        ))}
+        <div className="mock-block mock-block-teal" style={{ top: 52, height: 40 }}>
+          <strong>Team standup</strong>
+          <small>9:00</small>
+        </div>
+        <div className="mock-block mock-block-proposed" style={{ top: 100, height: 92 }}>
+          <strong>✨ Write project brief</strong>
+          <small>9:30 – 11:30</small>
+        </div>
+        <div className="mock-block mock-block-proposed" style={{ top: 248, height: 44 }}>
+          <strong>✨ Renew passport</strong>
+          <small>12:30</small>
+        </div>
+      </div>
+      <div className="mock-ai-bar">
+        <span>3 suggestions</span>
+        <b className="mock-chip">Apply</b>
+      </div>
+    </div>
+  )
+}
+
 export function BacklogMock() {
   const rows = [
     { t: 'Renew passport', c: '#5b6df0', cat: 'Errands', len: '30m' },

@@ -8,6 +8,7 @@ import { useCategoryById } from '../../hooks/useCategories.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
 import { useAuthStore } from '../../store/useAuthStore.js'
+import { useAiStore } from '../../store/useAiStore.js'
 import { ScheduleMenu } from './ScheduleMenu.jsx'
 import { UNCATEGORIZED_COLOR } from '../../utils/colorUtils.js'
 import { formatMinutesShort, formatShortDate, formatTimeLabel, isTodayStr } from '../../utils/dateUtils.js'
@@ -58,6 +59,16 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
     transition,
   }
 
+  // What a waiting AI proposal would do to this task (shown as a small chip).
+  const aiMove = useAiStore((s) => {
+    if (s.status !== 'ready') return null
+    const cs = s.proposal?.changes ?? []
+    const re = cs.find((c) => c.kind === 'reorder' && c.kept && c.itemIds.includes(item.id))
+    if (re) return { label: `AI: #${re.itemIds.indexOf(item.id) + 1}`, reason: re.reasons?.[item.id] ?? '' }
+    const sc = cs.find((c) => c.kind === 'schedule' && c.kept && c.itemId === item.id)
+    if (sc) return { label: `AI: ${sc.date.slice(5)} ${sc.time}`, reason: sc.reason }
+    return null
+  })
   const parent = item.parentIds.length > 0 ? items.find((i) => i.id === item.parentIds[0]) : null
   const childCount = item.childIds.length
   const done = percent >= 100
@@ -162,6 +173,11 @@ export function BacklogListItem({ row, rank, draggable, canSchedule, selection }
             <span className="backlog-group-chip" title="Group">
               <span className="category-dot" style={{ background: group.color }} />
               {group.name}
+            </span>
+          )}
+          {aiMove && (
+            <span className="ai-chip" title={aiMove.reason || 'Proposed by AI'}>
+              ✨ {aiMove.label}
             </span>
           )}
           {parent && <span title="Part of">↳ {parent.title}</span>}

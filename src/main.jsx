@@ -9,6 +9,7 @@ import './styles/modern.css'
 import './styles/home.css'
 import './styles/stats.css'
 import './styles/year.css'
+import './styles/ai.css'
 import { applyTheme, getSavedTheme } from './utils/theme.js'
 import { startAnalytics } from './utils/analytics.js'
 

@@ -9,6 +9,7 @@ import { AllDayRow } from './AllDayRow.jsx'
 import { DayGrid } from './DayGrid.jsx'
 import { JournalPanel } from '../journal/JournalPanel.jsx'
 import { Icon } from '../shared/Icon.jsx'
+import { AiButton } from '../ai/AiButton.jsx'
 import { useInstancesForDate } from '../../hooks/useInstancesForDate.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAppStore } from '../../store/useAppStore.js'
@@ -217,6 +218,7 @@ export function DayView() {
           </button>
         </div>
       )}
+      {!journalOpen && selectedInstanceIds.length === 0 && <AiButton date={date} className="ai-button-float" />}
       {!journalOpen && selectedInstanceIds.length === 0 && (
         <button
           className="fab"

@@ -2,7 +2,7 @@
 id: ai-planner-plan
 type: plan
 title: "AI planner plan"
-status: planned
+status: in-progress
 feature: ai-planner
 ---
 
@@ -40,12 +40,12 @@ Task ids are replaced by short temporary ids (`t1`, `t2`, ...) that exist only f
 
 | Request | Sent about tasks | Sent about the calendar | Never sent |
 | --- | --- | --- | --- |
-| Plan today / tomorrow | Up to 40 top backlog items by order: temp id, title, category name, duration, percent complete, rank in backlog, days in backlog, due date if set. Notes only if the owner approves (see open questions) | The day's busy blocks as start and end times only (titles omitted), which blocks are pinned, work-hours window, current time for today | Journal, checklists, other days, private task titles |
+| Plan today / tomorrow | Up to 40 top backlog items by order: temp id, title, category name, duration, percent complete, rank in backlog, days in backlog, due date if set. Notes are never sent | The day's busy blocks as start and end times only (titles omitted), which blocks are pinned, work-hours window, current time for today | Journal, checklists, other days, private task titles |
 | Clean backlog | Up to 100 backlog items by order: same fields as above, group name | None | Calendar, journal, notes (default) |
 | Break this down | The one chosen task: title, category name, duration, percent complete, and its notes if the owner approves notes. Names of existing groups (not their contents) and, for grouping suggestions, titles and temp ids of up to 30 other backlog items | None | Calendar, journal, private tasks, other tasks' notes |
 | Free instruction | The text the person typed, appended to either request | Same as the request it is attached to | Anything else |
 
-The server rejects a request over the size cap and drops any item carrying a private flag.
+The server rebuilds each request from a whitelist of fields with length and count caps, so anything else a client sends is ignored.
 
 ## Proposal shape
 A single JSON object, enforced with Gemini's structured-output schema and re-checked on the device.
@@ -69,7 +69,7 @@ A single JSON object, enforced with Gemini's structured-output schema and re-che
 ## On-device pieces
 - `src/ai/buildAiContext.js`: pure; takes the request type, date range, items, instances, categories, settings; returns the minimal payload and a map from temp ids back to real ids.
 - `src/ai/validateProposal.js`: pure; drops unknown ids, snaps times, clamps dates, rejects overlaps with busy or pinned blocks and with other proposed blocks, enforces change caps.
-- `src/ai/applyProposal.js`: turns the accepted changes into repository calls (schedule an item into an instance, update `order`, archive, set duration, create sub-tasks with `parentIds`/`childIds` links, create groups and set `groupId`) wrapped as one undo entry using the existing undo/redo history.
+- `src/ai/applyProposal.js`: turns the kept changes into repository calls (schedule an item into an instance, update `order`, archive, set duration, create sub-tasks with `parentIds`/`childIds` links, create groups and set `groupId`) and returns an `undo` function that reverses exactly what it wrote. The AI bar shows it as an **Undo** button after Apply (the day-view move history only knows about instance moves, so it is not reused).
 - `src/ai/aiClient.js`: wraps the callable function, maps errors to plain messages, and refuses when signed out or offline.
 - `src/store/useAiStore.js`: holds the current proposal (loading, ready, error), the per-change keep/drop flags and the consent flag; cleared on sign-out.
 - UI: an AI button group and instruction box on the backlog page and the day view; preview blocks (dashed) in the day view; moved-row highlights and reasons in the backlog; a bottom `AiProposalBar` with Apply, Edit, Discard; the first-use consent dialog; the **Keep private from AI** switch in the item form.
@@ -90,8 +90,47 @@ A single JSON object, enforced with Gemini's structured-output schema and re-che
 12. **Legal.** Update Terms and the privacy wording; bump the `updated` date in `legalInfo.js`.
 13. **Check.** Run all tests and the build; try with real Gemini on a test account (signed out, offline, over the limit, with private tasks, on two devices); confirm in the function logs that no task text is stored; run `node scripts/validate-docs.mjs`; write the handoff and file summaries.
 
+## Decisions made while building
+- **Notes are never sent** in this version (minimal fields, scoped to the request, plus the per-task private switch).
+- **Edit** opens a list of every change with a keep box and editable time, length, title or order, rather than dragging previews on the grid. A **Discard** button sits beside Apply and Edit.
+- Archive and duplicate suggestions start unticked, so removing anything is opt-in.
+- Sub-tasks sit directly after their parent in the backlog and inherit its category and sync setting.
+
 ## Open questions
-- **Notes.** The owner's answer was read as: send minimal fields by default, scoped to the request, with the per-task private switch. If notes should be sent for the tasks in scope, say so and the table changes.
-- **Edit.** Read as: after Edit, the previews can be dragged or removed individually, then Apply. A Discard button is added beside Apply and Edit.
 - **Work hours.** Planned as a start and end time inside the AI request box, remembered per device. Say so if there should be a settings page instead.
 - **Daily limit.** 20 requests per account per day is a placeholder.
+
+## Revision 2 (approved and built 2026-12-24)
+Three changes requested by the owner after the first live test.
+
+### 1. The AI sees notes, unless the task is private
+- `buildAiContext` adds each task's `notes` (plain text, HTML stripped, clipped to 500 characters) to every request that includes that task. Tasks with `aiExcluded` are still never sent, so the existing switch is the only opt-out. Journal text, checklists and account details stay out.
+- `functions/src/sanitize.js` gets a `notes` field in its whitelist with the same cap. The prompt tells the model notes are data, not instructions.
+- Schedule requests also gain notes, so ordering can use due dates and details written there.
+- **Legal and consent.** This changes a promise to users. `PrivacyPage.jsx`, `TermsPage.jsx`, the first-use disclosure in `AiPlanModal.jsx` and the home-page card are reworded ("notes are sent unless the task is marked Keep private from AI"). The stored consent flag is versioned (`dayintent.aiConsent` becomes `2`), so everyone sees the new notice once before the next request.
+
+### 2. A prompt box with prefill buttons, instead of fixed presets
+- The modal becomes one text box (larger, multi-line, 300 → 600 characters) plus day picker and work hours. **Plan today**, **Plan tomorrow**, **Clean backlog** and **Break down** become chips that **fill the box** with an editable sentence (for example "Plan my tomorrow between 9 and 5, highest priority first") and do not run anything. **Send** runs it.
+- Request type moves to the server: one `assist` request carries the instruction, the day in focus and the data; the model decides what to return. The old three types stay as hints (`mode`) so the prompt can be specific, and the old tests keep working.
+- Break down from a task still opens the modal with that task selected and the box prefilled.
+
+### 3. The AI can create tasks, order them and schedule them
+- **Schema change** (`functions/src/schema.js`, `src/ai/validateProposal.js`): the reply gains `create[]` (`{ ref, title, minutes, notes, category, group, reason }`). `schedule[]` and `order[]` may point at either an existing temp id or a `ref` from `create`, so one reply can create tasks, rank them and put them on a day.
+- **Scheduling across days:** `schedule[]` items already carry a date in the validator; the request now includes busy blocks for each day in a window (the focus day plus up to 6 more), so "plan my week" is possible.
+- **Apply** (`applyProposal.js`): creates the new items first (inheriting category and the account's sync setting), then orders and schedules, all in the one existing undo step, which also deletes the created tasks.
+- **Limits** (new, both sides): at most 15 created tasks per request, 30 scheduled blocks, titles 120, notes 500; created titles are shown in the preview and every created task starts as kept so it can be un-ticked in Edit.
+- The proposal bar and the Edit modal gain a "New task" row type. The preview shows new tasks with the same dashed style.
+
+### Needs approval
+- The legal wording changes in section 1 (notes leave the device).
+- The request shape change in sections 2 and 3 (server and client must deploy together; the old client would still work against the new server).
+- The Gemini free vs paid decision matters more now that notes are sent; please confirm the tier before this ships.
+
+### Steps
+1. Owner approves this revision and the Gemini tier.
+2. `notes` through `buildAiContext`, `sanitize.js`, prompt; tests that private tasks' notes are never included and HTML is stripped.
+3. Schema, validator and apply for `create[]` with refs; tests on `fake-indexeddb`, including undo removing created tasks.
+4. Multi-day busy window.
+5. Modal rewrite (prompt box, prefill chips), edit and preview rows for new tasks, mobile check.
+6. Legal pages, disclosure, versioned consent, home-page card; docs, file summaries, handoff, `validate-docs`.
+7. Deploy function, then app; try with real Gemini.

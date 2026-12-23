@@ -1,6 +1,7 @@
 import { initializeApp, getApps } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getDatabase } from 'firebase/database'
+import { getFunctions } from 'firebase/functions'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -20,3 +21,5 @@ const app = firebaseEnabled ? (getApps()[0] ?? initializeApp(firebaseConfig)) : 
 
 export const auth = app ? getAuth(app) : null
 export const rtdb = app ? getDatabase(app) : null
+// Cloud Functions (the AI planner proxy). Default region, us-central1.
+export const cloudFunctions = app ? getFunctions(app) : null
