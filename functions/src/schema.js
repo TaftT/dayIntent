@@ -8,7 +8,7 @@ export const RESPONSE_SCHEMA = {
     summary: S,
     schedule: {
       type: 'ARRAY',
-      items: { type: 'OBJECT', properties: { id: S, date: S, time: S, durationMinutes: N, reason: S }, required: ['id', 'time'] },
+      items: { type: 'OBJECT', properties: { id: S, date: S, time: S, durationMinutes: N, reason: S }, required: ['id', 'date', 'time'] },
     },
     move: {
       type: 'ARRAY',

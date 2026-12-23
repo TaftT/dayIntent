@@ -75,7 +75,15 @@ export function AiProposalBar() {
     content =
       total === 0 ? (
         <>
-          <span className="ai-bar-text">{proposal.summary || 'The AI had nothing to change.'}</span>
+          <span className="ai-bar-text">
+            {proposal.summary || 'The AI had nothing to change.'}
+            {proposal.dropped > 0 && (
+              <small>
+                {proposal.dropped} suggestion{proposal.dropped === 1 ? ' was' : 's were'} not usable (overlapping your calendar, outside the time window,
+                or in the past). Try a wider From/To window.
+              </small>
+            )}
+          </span>
           <Button variant="subtle" onClick={discard}>
             Dismiss
           </Button>
@@ -85,7 +93,7 @@ export function AiProposalBar() {
           <span className="ai-bar-text">
             {proposal.summary && <span className="ai-bar-summary">{proposal.summary}</span>}
             <small>
-              {kept} of {total} change{total === 1 ? '' : 's'} selected
+              {kept} of {total} change{total === 1 ? '' : 's'} selected{proposal.dropped > 0 ? ` · ${proposal.dropped} not usable` : ''}
             </small>
           </span>
           <span className="ai-bar-actions">

@@ -192,6 +192,14 @@ describe('validateProposal: assist', () => {
     expect(validateProposal({ create }, ctx()).changes.filter((c) => c.kind === 'create')).toHaveLength(15)
   })
 
+  it('treats a missing date as the day being viewed', () => {
+    const out = validateProposal(
+      { create: [{ ref: 'n1', title: 'New' }], schedule: [{ id: 'n1', time: '14:00', durationMinutes: 30 }] },
+      ctx({ focusDate: '2099-01-06' }),
+    )
+    expect(out.changes.find((c) => c.kind === 'schedule')).toMatchObject({ itemId: 'new:n1', date: '2099-01-06', time: '14:00' })
+  })
+
   it('stays inside the picked window on its first and last day', () => {
     const out = validateProposal(
       {

@@ -7,7 +7,7 @@ import { useAiStore } from '../../store/useAiStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAiAvailability } from './useAiAvailability.js'
 import { MAX_INSTRUCTION, MAX_PROFILE, ASSIST_DAYS } from '../../ai/limits.js'
-import { addDaysStr, todayStr } from '../../utils/dateUtils.js'
+import { addDaysStr, todayStr, formatShortDate } from '../../utils/dateUtils.js'
 
 function Disclosure() {
   return (
@@ -44,23 +44,30 @@ function nextTenMinutes(now = new Date()) {
   return total >= 1440 ? stamp(todayStr(), 23, 50) : stamp(todayStr(), Math.floor(total / 60), total % 60)
 }
 const dayEnd = (date) => stamp(date, 20, 0)
-function windowFor(kind) {
+// The window a chip fills in, around the day the person is looking at (`focus`, never earlier than today).
+function windowFor(kind, focus) {
   const today = todayStr()
-  const now = nextTenMinutes()
-  if (kind === 'today') return { start: now, end: now < dayEnd(today) ? dayEnd(today) : stamp(today, 23, 59) }
-  if (kind === 'tomorrow') return { start: stamp(addDaysStr(today, 1), 8, 0), end: dayEnd(addDaysStr(today, 1)) }
-  return { start: now, end: dayEnd(addDaysStr(today, 6)) }
+  const startOf = (d) => (d === today ? nextTenMinutes() : stamp(d, 8, 0))
+  const fit = (start, d) => ({ start, end: start < dayEnd(d) ? dayEnd(d) : stamp(d, 23, 59) })
+  if (kind === 'next') {
+    const d = addDaysStr(focus, 1)
+    return fit(startOf(d), d)
+  }
+  if (kind === 'week') return { start: startOf(focus), end: dayEnd(addDaysStr(focus, 6)) }
+  return fit(startOf(focus), focus)
 }
 
-// A chip fills the box (and, for the plan chips, the time window). It never sends anything.
-const PREFILLS = [
-  { label: 'Plan today', window: 'today', text: 'Plan my day today: schedule my highest priority tasks in the free time.' },
-  { label: 'Plan tomorrow', window: 'tomorrow', text: 'Plan my day tomorrow: schedule my highest priority tasks in the free time.' },
-  { label: 'Plan my week', window: 'week', text: 'Spread my most important tasks across these days without overfilling any day.' },
-  { label: 'Optimize my day', window: 'today', text: 'Reorder what is left of my day so the most important and demanding work comes first, keeping fixed appointments where they are.' },
-  { label: 'Clean up backlog', window: null, text: 'Put my backlog in the best order, and suggest anything I should archive or merge.' },
-  { label: 'Add tasks…', window: null, text: 'Create tasks for: ' },
-]
+function prefillsFor(focus) {
+  const isToday = focus === todayStr()
+  return [
+    { label: isToday ? 'Plan today' : `Plan ${formatShortDate(focus)}`, window: 'day', text: 'Plan this day: schedule my highest priority tasks in the free time.' },
+    { label: isToday ? 'Plan tomorrow' : 'Plan the next day', window: 'next', text: 'Plan the next day: schedule my highest priority tasks in the free time.' },
+    { label: 'Plan my week', window: 'week', text: 'Spread my most important tasks across these days without overfilling any day.' },
+    { label: 'Optimize this day', window: 'day', text: 'Reorder what is left of this day so the most important and demanding work comes first, keeping fixed appointments where they are.' },
+    { label: 'Clean up backlog', window: null, text: 'Put my backlog in the best order, and suggest anything I should archive or merge.' },
+    { label: 'Add tasks…', window: null, text: 'Create tasks for: ' },
+  ]
+}
 
 /**
  * Opened with { date } from the day view or backlog (presets), or with
@@ -77,7 +84,10 @@ export function AiPlanModal({ date = null, taskId = null }) {
   const task = useEntityStore((s) => s.items.find((i) => i.id === taskId))
   const breakdownText = 'Break this task into small steps.'
   const [instruction, setInstruction] = useState(taskId ? breakdownText : '')
-  const initial = windowFor('week')
+  // The day the person is looking at (the day view passes it); the backlog has none, so it means today.
+  const focusDate = date && date >= todayStr() ? date : todayStr()
+  const prefills = prefillsFor(focusDate)
+  const initial = windowFor('day', focusDate)
   const [windowStart, setWindowStart] = useState(initial.start)
   const [windowEnd, setWindowEnd] = useState(initial.end)
   const profile = useAiStore((s) => s.profile)
@@ -92,9 +102,9 @@ export function AiPlanModal({ date = null, taskId = null }) {
       : ''
   // Chips replace an untouched prefill and add to anything the person typed.
   const prefill = (p) => {
-    setInstruction((cur) => (!cur.trim() || PREFILLS.some((x) => x.text === cur) ? p.text : `${cur.trim()} ${p.text}`))
+    setInstruction((cur) => (!cur.trim() || prefills.some((x) => x.text === cur) ? p.text : `${cur.trim()} ${p.text}`))
     if (p.window) {
-      const w = windowFor(p.window)
+      const w = windowFor(p.window, focusDate)
       setWindowStart(w.start)
       setWindowEnd(w.end)
     }
@@ -112,7 +122,7 @@ export function AiPlanModal({ date = null, taskId = null }) {
     if (windowError) return
     saveProfile(profileText)
     closeModal()
-    run({ type: 'assist', instruction: text, windowStart, windowEnd })
+    run({ type: 'assist', instruction: text, windowStart, windowEnd, focusDate })
   }
 
   const disabledReason = !online ? 'You are offline.' : null
@@ -142,7 +152,7 @@ export function AiPlanModal({ date = null, taskId = null }) {
         {disabledReason && <p className="ai-note">{disabledReason} AI planning needs a connection.</p>}
         {!taskId && (
           <div className="ai-presets" aria-label="Start from an example">
-            {PREFILLS.map((p) => (
+            {prefills.map((p) => (
               <button key={p.label} type="button" className="ai-prefill" onClick={() => prefill(p)}>
                 {p.label}
               </button>

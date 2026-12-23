@@ -206,6 +206,8 @@ export function buildAiContext(request, data) {
     const payload = {
       type,
       today: data.today,
+      // The day the person is looking at: where the AI works when the request names no day.
+      focusDate: /^\d{4}-\d{2}-\d{2}$/.test(request.focusDate ?? '') ? request.focusDate : data.today,
       windowStart: request.windowStart,
       windowEnd: request.windowEnd,
       tasks,

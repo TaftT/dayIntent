@@ -147,6 +147,11 @@ describe('assist request', () => {
     expect(out.categories).toEqual(['Work', 'Home'])
   })
 
+  it('keeps a valid focusDate and falls back to today', () => {
+    expect(sanitizeRequest(assist({ focusDate: '2026-12-22' })).focusDate).toBe('2026-12-22')
+    expect(sanitizeRequest(assist({ focusDate: 'junk' })).focusDate).toBe('2026-12-21')
+  })
+
   it('rejects a request with no days or a backwards window', () => {
     expect(() => sanitizeRequest(assist({ days: [] }))).toThrow(BadRequest)
     expect(() => sanitizeRequest(assist({ windowEnd: '2026-12-21T08:00' }))).toThrow(BadRequest)

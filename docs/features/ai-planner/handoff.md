@@ -63,3 +63,8 @@ Signed-in users get a **✨ AI** button on the backlog page and the day view. It
 - New optional `dueDate` on tasks (More options > Due date).
 - **Risks:** real-Gemini behaviour of the longer prompt is untested; two devices editing the memory text at the same moment resolve by last write; the backlog page now has the AI button floating above the + button like the day page.
 
+## Revision 3a (2026-12-25): the day you are looking at
+- The AI window opens on the day being viewed (backlog: today). Chips and the From/To window are built around that day, and the request carries `focusDate` so a request with no day or time works on it.
+- A schedule or move entry with no date now means that day (the reply schema also requires a date). A missing date was the likeliest reason a created task did not get scheduled.
+- When nothing in a reply can be used, the bar says how many suggestions were dropped and why they usually are; the function logs counts of what Gemini returned (never content).
+

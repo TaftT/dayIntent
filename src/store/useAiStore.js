@@ -118,6 +118,7 @@ export const useAiStore = create((set, get) => ({
         categories,
         windowStart: request.windowStart,
         windowEnd: request.windowEnd,
+        focusDate: payload.focusDate,
         scheduled: Object.fromEntries(
           (payload.scheduled ?? []).map((s) => [s.id, { ...instanceMap[s.id], date: s.date, time: s.time, minutes: s.minutes }]),
         ),

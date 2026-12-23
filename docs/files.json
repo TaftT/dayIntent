@@ -23,7 +23,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "635b9022d094481d7ff377a28672a639d5f2b675"
+      "blobSha": "176e5b3fdad65463b576883c1ba286af6e72d272"
     },
     "functions/src/limits.js": {
       "summary": "The size and count limits the server enforces on every AI request.",
@@ -46,7 +46,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "1ef65f9143d0e13f928223a8797c37e4c5a52517"
+      "blobSha": "c9e62a1545ef9883518f67c5ceb5c90861e19b1a"
     },
     "functions/src/sanitize.js": {
       "summary": "Rebuilds an incoming AI request from a short list of allowed fields (notes, due dates, calendar items, the time window and the saved profile, all capped), so nothing else the app sent can reach the model.",
@@ -58,7 +58,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "e913ea4962b9036fe3316f817bb27708da7c75c1"
+      "blobSha": "e86916eb2eea565ef5b529883d1c39fb772a690b"
     },
     "functions/src/schema.js": {
       "summary": "The one reply format Gemini is allowed to produce, including new tasks, calendar moves and a date on each scheduled block.",
@@ -69,7 +69,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "8aefaa6c65a6ec7cefed113f9110d8461a4e6013"
+      "blobSha": "b43b64754648a55afe4baf7947d90b5c049b1402"
     },
     "functions/src/shapeProposal.js": {
       "summary": "Trims Gemini’s reply down to the expected parts (created tasks, schedule, moves, order, tidy-ups, break-down) before it is sent to the app.",
@@ -160,7 +160,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "f6cc79ec186686bc8711676b08e1cefe1caf3aa0"
+      "blobSha": "44a2e40b288dae3d09eaa0ece686cf458e3eace9"
     },
     "src/ai/limits.js": {
       "summary": "The size and count limits the app applies to AI requests and replies.",
@@ -194,7 +194,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "a507d8ba87cbab1f9f23f1f0bcbc4cb406d51787"
+      "blobSha": "a5cfc9c8c2006f8ff3f4e9f3d22daa0cabcf6f89"
     },
     "src/components/AppRoutes.jsx": {
       "summary": "Lists every page of the app and which web address shows it (Home, Day, Week, Year, Backlog, Journal, Stats, Profile, Privacy, Terms).",
@@ -615,7 +615,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "cbc845c76b12555b4fc6e1a8cffe1b9bb03f0811"
+      "blobSha": "cb6a40a7988b0c3c71df8a889e298ea3edb10303"
     },
     "src/store/useAppStore.js": {
       "summary": "Holds the screen state that is not saved data: current date, split view, open dialog, multi-select, the flashing item, backlog filters and the toast message.",

@@ -81,6 +81,12 @@ describe('buildAiContext', () => {
     expect(idMap).toEqual({ t1: 'a' })
   })
 
+  it('assist tells the AI which day the person is looking at, defaulting to today', () => {
+    expect(buildAiContext({ type: 'assist', focusDate: '2026-12-22', ...WINDOW }, base()).payload.focusDate).toBe('2026-12-22')
+    expect(buildAiContext({ type: 'assist', ...WINDOW }, base()).payload.focusDate).toBe(today)
+    expect(buildAiContext({ type: 'assist', focusDate: 'soon', ...WINDOW }, base()).payload.focusDate).toBe(today)
+  })
+
   it('assist rejects a window whose start is not before its end', () => {
     expect(buildAiContext({ type: 'assist', windowStart: '2026-12-22T10:00', windowEnd: '2026-12-22T10:00' }, base()).error).toBeTruthy()
     expect(buildAiContext({ type: 'assist' }, base()).error).toBeTruthy()

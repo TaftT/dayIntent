@@ -165,7 +165,7 @@ export function validateProposal(raw, ctx) {
     for (const mv of Array.isArray(raw.move) ? raw.move : []) {
       const info = ctx.scheduled?.[typeof mv?.id === 'string' ? mv.id : '']
       const m = typeof mv?.time === 'string' ? TIME_RE.exec(mv.time.trim()) : null
-      const date = typeof mv?.date === 'string' ? mv.date : null
+      const date = typeof mv?.date === 'string' && mv.date ? mv.date : (ctx.focusDate ?? null)
       if (!info || !m || !date || !taken.has(date) || candidateIds.has(info.instanceId) || candidates.length >= MAX_ASSIST_SCHEDULE) {
         drop()
         continue
@@ -229,7 +229,7 @@ export function validateProposal(raw, ctx) {
     for (const sc of Array.isArray(raw.schedule) ? raw.schedule : []) {
       const itemId = resolve(sc?.id)
       const m = typeof sc?.time === 'string' ? TIME_RE.exec(sc.time.trim()) : null
-      const date = typeof sc?.date === 'string' ? sc.date : null
+      const date = typeof sc?.date === 'string' && sc.date ? sc.date : (ctx.focusDate ?? null) // a missing date means the day being viewed
       if (!itemId || scheduled.has(itemId) || !m || !date || !taken.has(date) || date < ctx.today || blocks.length >= MAX_ASSIST_SCHEDULE) {
         drop()
         continue

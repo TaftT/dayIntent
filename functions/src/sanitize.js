@@ -90,7 +90,8 @@ export function sanitizeRequest(data) {
       return [entry]
     })
     const categories = (Array.isArray(data.categories) ? data.categories : []).slice(0, MAX_CATEGORIES).map((c) => text(c, MAX_NAME)).filter(Boolean)
-    const out = { type, today: data.today, windowStart: data.windowStart, windowEnd: data.windowEnd, tasks, scheduled, days, categories, instruction }
+    const focusDate = DATE_RE.test(data.focusDate ?? '') ? data.focusDate : data.today
+    const out = { type, today: data.today, focusDate, windowStart: data.windowStart, windowEnd: data.windowEnd, tasks, scheduled, days, categories, instruction }
     const profile = text(data.profile, MAX_PROFILE)
     if (profile) out.profile = profile
     const nowM = int(data.nowMinutes, 0, 1440)
