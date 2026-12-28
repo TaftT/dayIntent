@@ -802,13 +802,27 @@ textarea,
   background: var(--color-bg);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  overflow: hidden;
+  /* clip, not hidden: hidden would stop the toolbar from sticking */
+  overflow: clip;
   color: var(--color-text);
 }
 
 .rsw-toolbar {
   background: var(--color-bg-alt);
   border-bottom: 1px solid var(--color-border);
+  /* Stays in view while a long entry scrolls under it */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* Sticky stops at the scroller's padding, so pull up by that much */
+.journal-view-scroll .rsw-toolbar {
+  top: -8px;
+}
+
+.modal-body .rsw-toolbar {
+  top: -18px;
 }
 
 .rsw-btn {
