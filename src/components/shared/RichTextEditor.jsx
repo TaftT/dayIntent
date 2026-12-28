@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Editor, {
   EditorProvider,
   Toolbar,
@@ -41,16 +42,52 @@ const BtnClearAll = createButton('Clear all formatting', 'T̲ₓ', () => {
   }
 })
 
-const ColorButtons = TEXT_COLORS.map(({ name, value }) =>
-  createButton(
-    `${name} text`,
-    <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: '50%', background: value, verticalAlign: 'middle' }} />,
-    () => document.execCommand('foreColor', false, value)
-  )
-)
+// Indent nests a bullet or number under the one above it; outdent brings it back
+// out. Buttons rather than the Tab key, which phone keyboards don't have.
+const BtnOutdent = createButton('Indent less', '⇤', 'outdent')
+const BtnIndent = createButton('Indent more', '⇥', 'indent')
 
+// The colours share one toolbar slot (a row of dots doesn't fit on a phone):
+// the button swaps the formatting buttons for the colour choices and back.
+function ColorPicker({ open, setOpen }) {
+  // Keeps the text selection (and the phone keyboard) while a button is pressed.
+  const keepSelection = (e) => e.preventDefault()
+
+  if (!open) {
+    return (
+      <button type="button" className="rsw-btn" title="Text color" aria-label="Text color" onMouseDown={keepSelection} onClick={() => setOpen(true)}>
+        <span className="rsw-color-dot rsw-color-dot-all" />
+      </button>
+    )
+  }
+  return (
+    <>
+      {TEXT_COLORS.map(({ name, value }) => (
+        <button
+          key={name}
+          type="button"
+          className="rsw-btn"
+          title={`${name} text`}
+          aria-label={`${name} text`}
+          onMouseDown={keepSelection}
+          onClick={() => {
+            document.execCommand('foreColor', false, value)
+            setOpen(false)
+          }}
+        >
+          <span className="rsw-color-dot" style={{ background: value }} />
+        </button>
+      ))}
+      <button type="button" className="rsw-btn" title="Close colors" aria-label="Close colors" onMouseDown={keepSelection} onClick={() => setOpen(false)}>
+        ×
+      </button>
+    </>
+  )
+}
 
 export function RichTextEditor({ value, onChange, className = 'rich-text-editor', placeholder }) {
+  const [colorsOpen, setColorsOpen] = useState(false)
+
   return (
     <EditorProvider>
       <Editor
@@ -60,17 +97,21 @@ export function RichTextEditor({ value, onChange, className = 'rich-text-editor'
         containerProps={{ className }}
       >
         <Toolbar>
-          <BtnBold />
-          <BtnItalic />
-          <BtnUnderline />
-          <BtnHeading1 />
-          <BtnHeading2 />
-          <BtnBulletList />
-          <BtnNumberedList />
-          {ColorButtons.map((Btn, i) => (
-            <Btn key={TEXT_COLORS[i].name} />
-          ))}
-          <BtnClearAll />
+          {!colorsOpen && (
+            <>
+              <BtnBold />
+              <BtnItalic />
+              <BtnUnderline />
+              <BtnHeading1 />
+              <BtnHeading2 />
+              <BtnBulletList />
+              <BtnNumberedList />
+              <BtnOutdent />
+              <BtnIndent />
+            </>
+          )}
+          <ColorPicker open={colorsOpen} setOpen={setColorsOpen} />
+          {!colorsOpen && <BtnClearAll />}
         </Toolbar>
       </Editor>
     </EditorProvider>

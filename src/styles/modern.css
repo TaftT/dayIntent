@@ -819,6 +819,24 @@ textarea,
   background: var(--color-border);
 }
 
+/* Buttons share the row, so all of them fit on a narrow phone */
+.rsw-toolbar .rsw-btn {
+  flex: 0 1 2em;
+  min-width: 0;
+}
+
+.rsw-color-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.rsw-color-dot-all {
+  background: conic-gradient(#d64545, #e0973b, #2f9e63, #3b6fe0, #8e5cd9, #d64545);
+}
+
 .rsw-ce:empty::before,
 .rsw-ce[data-placeholder]:empty::before {
   color: var(--color-text-muted);
