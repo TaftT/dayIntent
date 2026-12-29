@@ -111,7 +111,7 @@ export function JournalViewPage() {
 
   return (
     <div className="stats-page">
-      <TopBar />
+      <TopBar title="Journal" />
       <div className="journal-view-controls">
         <div className="stats-range-nav">
           <button type="button" className="stats-range-arrow" onClick={() => stepMonth(-1)} aria-label="Previous month">

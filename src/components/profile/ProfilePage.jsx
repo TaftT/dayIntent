@@ -94,10 +94,8 @@ export function ProfilePage() {
 
   return (
     <div className="stats-page">
-      <TopBar />
+      <TopBar title="Profile" />
       <div className="stats-page-content profile-page">
-        <h1>Profile</h1>
-
         {/* Who you are */}
         <section className="stats-section profile-hero">
           <span className="profile-avatar" aria-hidden="true">

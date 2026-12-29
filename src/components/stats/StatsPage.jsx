@@ -280,10 +280,8 @@ export function StatsPage() {
 
   return (
     <div className="stats-page">
-      <TopBar />
+      <TopBar title="Stats" />
       <div className="stats-page-content">
-        <h1>Stats</h1>
-
         <div className="stats-tabs" role="tablist" aria-label="Stats sections">
           {tabs.map((t) => (
             <button

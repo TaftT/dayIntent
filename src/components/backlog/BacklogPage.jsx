@@ -79,13 +79,10 @@ export function BacklogPage() {
 
   return (
     <div className="backlog-page">
-      <TopBar />
-      {/* Title, filters and list scroll together, so the filters can be pushed
+      <TopBar title="Backlog" />
+      {/* Filters and list scroll together, so the filters can be pushed
           up out of the way (e.g. while the keyboard is open). */}
       <div className="backlog-scroll">
-      <div className="backlog-page-toolbar">
-        <h1>Backlog</h1>
-      </div>
       <AiBacklogPreview />
       <BacklogFilters
         counts={counts}

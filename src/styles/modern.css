@@ -221,15 +221,6 @@ textarea:focus-visible,
 
 /* ---------- Backlog & cards ---------- */
 
-.backlog-page-toolbar {
-  padding: 18px 18px 0;
-}
-
-.backlog-page-toolbar h1 {
-  font-size: 1.6rem;
-  font-weight: 800;
-}
-
 .backlog-filters {
   padding: 14px 18px;
 }
@@ -886,7 +877,6 @@ textarea,
 /* Keep pages a readable width on big screens (padding rather than max-width so
    scrollbars stay at the window edge). */
 .stats-page-content,
-.backlog-page-toolbar,
 .backlog-filters,
 .backlog-page-content,
 .journal-view-controls,
@@ -1314,4 +1304,43 @@ textarea,
     width: 34px;
     height: 34px;
   }
+}
+
+/* Pages with a title keep it on one line with the search and account icons */
+.top-bar.top-bar-titled {
+  flex-wrap: nowrap;
+  align-items: center;
+  /* Lines the title up with the page's centred column */
+  padding-left: max(18px, calc((100% - 1040px) / 2));
+}
+
+.top-bar.top-bar-titled .top-bar-left {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.top-bar.top-bar-titled .top-bar-right {
+  order: 0;
+  width: auto;
+}
+
+.top-bar-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* The editor's "default color": a marker color that is shown as the theme's own
+   text color, so it follows light and dark mode */
+font[color='#000001'],
+span[style*='color: rgb(0, 0, 1)'] {
+  color: var(--color-text) !important;
+}
+
+.rsw-color-dot-none {
+  border: 2px solid var(--color-text);
+  box-sizing: border-box;
+  background: linear-gradient(to top left, transparent 42%, var(--color-text) 42% 58%, transparent 58%);
 }

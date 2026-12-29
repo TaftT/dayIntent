@@ -21,13 +21,6 @@
   box-shadow: var(--shadow-card);
 }
 
-.backlog-page-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 /* Launcher modal */
 .ai-modal-body {
   display: flex;

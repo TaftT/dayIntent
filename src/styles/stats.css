@@ -5,13 +5,6 @@
   padding-bottom: 96px;
 }
 
-.stats-page-content h1 {
-  font-size: 1.8rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  margin: 4px 0 14px;
-}
-
 /* ---------- Sections become cards ---------- */
 
 .stats-section {

@@ -12,7 +12,7 @@ import { hasTally } from '../../utils/moodTally.js'
 import { useTheme } from '../../hooks/useTheme.js'
 import { TopBarMenu } from './TopBarMenu.jsx'
 
-export function TopBar({ date, mode = 'day' }) {
+export function TopBar({ date, mode = 'day', title }) {
   const openModal = useAppStore((s) => s.openModal)
   const splitOpen = useAppStore((s) => s.splitOpen)
   const openSplit = useAppStore((s) => s.openSplit)
@@ -64,8 +64,11 @@ export function TopBar({ date, mode = 'day' }) {
   )
 
   return (
-    <header className="top-bar">
-      <div className="top-bar-left">{date && <DayNavControls date={date} mode={mode} />}</div>
+    <header className={title ? 'top-bar top-bar-titled' : 'top-bar'}>
+      <div className="top-bar-left">
+        {title && <h1 className="top-bar-title">{title}</h1>}
+        {date && <DayNavControls date={date} mode={mode} />}
+      </div>
       <div className="top-bar-right">
         {date && mode === 'day' && (
           <button

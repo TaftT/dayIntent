@@ -47,6 +47,11 @@ const BtnClearAll = createButton('Clear all formatting', 'T̲ₓ', () => {
 const BtnOutdent = createButton('Indent less', '⇤', 'outdent')
 const BtnIndent = createButton('Indent more', '⇥', 'indent')
 
+// "No color" applies this stand-in, which the stylesheet shows as normal text.
+// Removing the color outright would also strip bold and italic, and wouldn't
+// work for text about to be typed.
+const DEFAULT_COLOR = '#000001'
+
 // The colours share one toolbar slot (a row of dots doesn't fit on a phone):
 // the button swaps the formatting buttons for the colour choices and back.
 function ColorPicker({ open, setOpen }) {
@@ -78,6 +83,19 @@ function ColorPicker({ open, setOpen }) {
           <span className="rsw-color-dot" style={{ background: value }} />
         </button>
       ))}
+      <button
+        type="button"
+        className="rsw-btn"
+        title="No color"
+        aria-label="No color"
+        onMouseDown={keepSelection}
+        onClick={() => {
+          document.execCommand('foreColor', false, DEFAULT_COLOR)
+          setOpen(false)
+        }}
+      >
+        <span className="rsw-color-dot rsw-color-dot-none" />
+      </button>
       <button type="button" className="rsw-btn" title="Close colors" aria-label="Close colors" onMouseDown={keepSelection} onClick={() => setOpen(false)}>
         ×
       </button>
