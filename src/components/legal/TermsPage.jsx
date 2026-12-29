@@ -58,7 +58,7 @@ export function TermsPage() {
       <h2>AI planning</h2>
       <p>
         The optional AI planner is available to signed-in accounts and uses Google’s Gemini service to suggest new tasks, an
-        order for your backlog and a schedule. It sees your task and calendar titles and notes, and the text you save for it, unless you mark a task “Keep private from
+        order for your backlog and a schedule. It sees your task and calendar titles and notes, the text you save for it and, with weather on, the forecast, unless you mark a task “Keep private from
         AI”, so don’t put anything in a task that you don’t want shared with Google for this purpose. Suggestions can be wrong, incomplete or unsuitable. Review them before you tap Apply, and don’t rely on them for
         anything important or time-critical. You are responsible for what you apply. We may limit how many AI requests
         an account can make, and may change or remove the feature. How your data is used for it is described in the

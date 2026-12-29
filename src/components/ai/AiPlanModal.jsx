@@ -22,6 +22,7 @@ function Disclosure() {
           what is on your calendar in the time window you pick (titles, notes and times, so it can re-time them), and the short
           “what the AI should know” text you write here.
         </li>
+        <li>If you have weather turned on, the forecast (temperatures, rain chance and conditions) is sent too, but not your location.</li>
         <li>Checklists, your journal and your account details are never sent.</li>
         <li>
           A task marked <em>Keep private from AI</em> is never sent, notes included, and the AI cannot move it. If it is on your

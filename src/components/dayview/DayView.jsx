@@ -200,6 +200,7 @@ export function DayView() {
             <Icon name="holiday" size={14} />
             {holiday}
           </span>
+          <WeatherPill date={date} instances={instances} inline />
         </div>
       )}
       <DndContext
@@ -212,7 +213,7 @@ export function DayView() {
         <div key={`allday-${date}`} className={slideDirection ? `day-slide-${slideDirection}` : undefined}>
           <AllDayRow instances={instances} date={date} />
         </div>
-        <WeatherPill date={date} instances={instances} />
+        {!holiday && <WeatherPill date={date} instances={instances} />}
         <div className="day-scroll-area" ref={scrollRef}>
           <div key={`grid-${date}`} className={slideDirection ? `day-slide-${slideDirection}` : undefined}>
             <DayGrid instances={instances} date={date} continuations={continuations} />

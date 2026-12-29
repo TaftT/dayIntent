@@ -11,6 +11,23 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/
 const text = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : '')
 const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null)
+const CONDITIONS = ['clear', 'mostly-clear', 'partly-cloudy', 'cloudy', 'fog', 'drizzle', 'rain', 'thunder', 'snow', 'sleet', 'wind']
+
+// Forecast figures only: fixed condition words, no free text and no location.
+function weatherOf(list) {
+  return (Array.isArray(list) ? list : []).slice(0, ASSIST_DAYS).flatMap((d) => {
+    const high = int(d?.high, -100, 150)
+    const low = int(d?.low, -100, 150)
+    if (!DATE_RE.test(d?.date ?? '') || high == null || low == null) return []
+    const hours = (Array.isArray(d.hours) ? d.hours : []).slice(0, 24).flatMap((h) => {
+      const tempF = int(h?.tempF, -100, 150)
+      if (!TIME_RE.test(h?.time ?? '') || tempF == null || !CONDITIONS.includes(h.condition)) return []
+      return [{ time: h.time, tempF, precipChance: int(h.precipChance, 0, 100), condition: h.condition }]
+    })
+    return [{ date: d.date, high, low, hours }]
+  })
+}
+
 const tempId = (v, prefix) => (typeof v === 'string' && new RegExp(`^${prefix}\\d{1,3}$`).test(v) ? v : null)
 
 function task(t, requireRank = true) {
@@ -94,6 +111,8 @@ export function sanitizeRequest(data) {
     const out = { type, today: data.today, focusDate, windowStart: data.windowStart, windowEnd: data.windowEnd, tasks, scheduled, days, categories, instruction }
     const profile = text(data.profile, MAX_PROFILE)
     if (profile) out.profile = profile
+    const weather = weatherOf(data.weather)
+    if (weather.length > 0) out.weather = weather
     const nowM = int(data.nowMinutes, 0, 1440)
     if (nowM != null) out.nowMinutes = nowM
     return out

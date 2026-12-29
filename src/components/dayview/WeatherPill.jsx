@@ -7,10 +7,11 @@ import { hourLocationsForDay } from '../../weather/hourLocations.js'
 import { daySummary } from '../../weather/daySummary.js'
 import { conditionIcon, conditionLabel } from '../../weather/conditions.js'
 
-// The day's high, low and chance of rain, floating at the top of the grid.
-// Uses the same places as the hourly icons. Tapping opens the weather setup,
-// where it can be switched off.
-export function WeatherPill({ date, instances }) {
+// The day's high, low and chance of rain, floating at the top of the grid, or
+// `inline` beside the day's holiday label.
+// Uses the same places as the hourly icons. Tapping shows the coming days; the
+// setup (where the pill can be switched off) is linked from there.
+export function WeatherPill({ date, instances, inline = false }) {
   const openModal = useAppStore((s) => s.openModal)
   const items = useEntityStore((s) => s.itemsWithHistory)
   const allInstances = useEntityStore((s) => s.allInstances)
@@ -33,14 +34,13 @@ export function WeatherPill({ date, instances }) {
     .filter(Boolean)
     .join(', ')
 
-  return (
-    <div className="weather-pill-anchor">
-      <button type="button" className="weather-pill" onClick={() => openModal('weather')} title={label} aria-label={label}>
-        <span aria-hidden="true">{conditionIcon(condition, isDaytime)}</span>
-        <span>H {high}°</span>
-        <span className="weather-pill-low">L {low}°</span>
-        {precipChance != null && <span>💧{precipChance}%</span>}
-      </button>
-    </div>
+  const pill = (
+    <button type="button" className="weather-pill" onClick={() => openModal('weatherWeek')} title={label} aria-label={label}>
+      <span aria-hidden="true">{conditionIcon(condition, isDaytime)}</span>
+      <span>H {high}°</span>
+      <span className="weather-pill-low">L {low}°</span>
+      {precipChance != null && <span>💧{precipChance}%</span>}
+    </button>
   )
+  return inline ? pill : <div className="weather-pill-anchor">{pill}</div>
 }

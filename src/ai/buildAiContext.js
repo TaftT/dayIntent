@@ -6,9 +6,11 @@
 //  - the calendar is sent as time ranges only, never titles
 //  - notes are included (plain text, clipped) because the person asked for the AI to use them;
 //    the "Keep private from AI" switch is the opt-out and removes the whole task
+//  - the forecast is included when weather is on, never the location
 //  - checklists, journal text and account details are never included
 import { classify } from '../hooks/useBacklogItems.js'
 import { addDaysStr, timeStrToMinutes, minutesToTimeStr } from '../utils/dateUtils.js'
+import { weatherForAi } from './weatherForAi.js'
 import {
   MAX_PLAN_TASKS,
   MAX_CLEAN_TASKS,
@@ -105,7 +107,7 @@ function taskEntry(row, tempId, categoryName, groupName, rank, today) {
  * @param {{type: string, date?: string, instruction?: string, workStart?: string,
  *   workEnd?: string, taskId?: string, nowMinutes?: number}} request
  * @param {{items: object[], instances: object[], categories: object[], groups: object[],
- *   today: string, hideSynced?: boolean}} data
+ *   today: string, hideSynced?: boolean, weatherFor?: ((date: string) => Map<number, object>)|null}} data
  * @returns {{payload: object, idMap: Record<string,string>, groupMap: Record<string,string>} | {error: string}}
  */
 export function buildAiContext(request, data) {
@@ -218,6 +220,8 @@ export function buildAiContext(request, data) {
     }
     const profile = clip(data.profile, MAX_PROFILE)
     if (profile) payload.profile = profile
+    const weather = weatherForAi(dates, data.weatherFor)
+    if (weather.length > 0) payload.weather = weather
     if (nowMin != null) payload.nowMinutes = nowMin
     return { payload, idMap, groupMap, instanceMap }
   }

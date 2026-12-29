@@ -8,6 +8,7 @@ import { ItemDetailModal } from '../itemdetail/ItemDetailModal.jsx'
 import { CategoryManagerModal } from '../categories/CategoryManagerModal.jsx'
 import { SearchModal } from '../search/SearchModal.jsx'
 import { WeatherModal } from '../weather/WeatherModal.jsx'
+import { WeatherWeekModal } from '../weather/WeatherWeekModal.jsx'
 import { DatePickerModal } from '../dayview/DatePickerModal.jsx'
 import { QuickAddModal } from '../dayview/QuickAddModal.jsx'
 import { GroupDetailModal } from '../backlog/GroupDetailModal.jsx'
@@ -134,6 +135,7 @@ export function AppShell({ children }) {
       {activeModal?.type === 'categoryManager' && <CategoryManagerModal {...activeModal.props} />}
       {activeModal?.type === 'search' && <SearchModal />}
       {activeModal?.type === 'weather' && <WeatherModal />}
+      {activeModal?.type === 'weatherWeek' && <WeatherWeekModal />}
       {activeModal?.type === 'quickAdd' && <QuickAddModal {...activeModal.props} />}
       {activeModal?.type === 'datePicker' && <DatePickerModal {...activeModal.props} />}
       {activeModal?.type === 'groupDetail' && (

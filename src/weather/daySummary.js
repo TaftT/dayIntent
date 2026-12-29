@@ -24,3 +24,22 @@ export function daySummary(hours) {
     isDaytime: daytime.length > 0,
   }
 }
+
+// The forecast usually stops partway through its last day; a high and low from
+// a few early hours would mislead, so such a day is left out.
+const MIN_HOURS_FOR_A_DAY = 18
+
+/**
+ * The summaries of `dates` that have enough weather to show. The first date
+ * (today) is shown however little of it is left.
+ * @param {string[]} dates
+ * @param {(date: string) => Map<number, object>} hoursFor
+ */
+export function upcomingSummaries(dates, hoursFor) {
+  return dates.flatMap((date, i) => {
+    const hours = hoursFor(date)
+    if (i > 0 && hours.size < MIN_HOURS_FOR_A_DAY) return []
+    const summary = daySummary(hours.values())
+    return summary ? [{ date, ...summary }] : []
+  })
+}

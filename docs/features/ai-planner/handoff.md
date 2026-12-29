@@ -68,3 +68,8 @@ Signed-in users get a **✨ AI** button on the backlog page and the day view. It
 - A schedule or move entry with no date now means that day (the reply schema also requires a date). A missing date was the likeliest reason a created task did not get scheduled.
 - When nothing in a reply can be used, the bar says how many suggestions were dropped and why they usually are; the function logs counts of what Gemini returned (never content).
 
+## Revision 4 (2026-12-28): weather
+- With weather on, an `assist` request also carries the forecast for the dates in the window: date, high, low, and hourly (06:00-21:00) temperature, chance of rain or snow and condition. **No location.** Home location only; events elsewhere are not reflected.
+- `src/ai/weatherForAi.js` builds it, `sanitize.js` filters it again (fixed condition words, no free text), and `prompt.js` says when to use it.
+- Consent version is now `4`, so everyone sees the first-use notice again. Privacy and Terms mention the forecast.
+- **Risk:** not tried against real Gemini. Deploy the function and the app together.

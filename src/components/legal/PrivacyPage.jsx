@@ -105,7 +105,8 @@ export function PrivacyPage() {
           names, lengths, due dates, progress, how long a task has waited and its place in your backlog; the title, notes, category,
           date, time and length of the items on your calendar during the time window you choose (so the AI can re-time
           them); and the short “what the AI should know” text you can save, which is also stored, encrypted, in your
-          account so it follows you between devices. Busy times of tasks marked “Keep private from AI” are sent without any
+          account so it follows you between devices; and, if you have weather turned on, the forecast for those days (temperatures, chance of
+          rain or snow and conditions, never your location). Busy times of tasks marked “Keep private from AI” are sent without any
           title. Not sent: checklists, journal entries,
           your email or other account details. A task marked “Keep private from AI” is never sent, notes included, and the AI
           cannot move it; if it is on your calendar, only its start and end time is. This data is not encrypted end-to-end for this purpose: it

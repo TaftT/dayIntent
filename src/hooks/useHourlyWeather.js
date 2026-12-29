@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useWeatherStore } from '../store/useWeatherStore.js'
 import { locKey } from '../weather/weatherSettings.js'
+import { weatherHoursForDay } from '../weather/dayHours.js'
 import { addDaysStr, todayStr } from '../utils/dateUtils.js'
 
 // Days this far from today are worth fetching a forecast for; further out
@@ -48,22 +49,8 @@ export function useHourlyWeather(date, eventLocations = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, date, placesSignature, ensureFresh])
 
-  return useMemo(() => {
-    const byHour = new Map()
-    if (!enabled) return byHour
-    for (let h = 0; h < 24; h++) {
-      const eventLoc = eventLocations[h]
-      const loc = eventLoc ?? home
-      if (!loc) continue
-      const key = locKey(loc)
-      const place = eventLoc ? eventLoc.label || 'Event location' : null
-      const hourKey = `${date}T${String(h).padStart(2, '0')}`
-      const [condition, day, tempF] = history[key]?.[hourKey] ?? []
-      if (condition) byHour.set(h, { hourKey, condition, isDaytime: day === 1, tempF, precipChance: null, observed: true, place })
-      // The forecast wins for any hour it covers.
-      const forecast = forecasts[key]?.hours.find((f) => f.hourKey === hourKey)
-      if (forecast) byHour.set(h, { ...forecast, place })
-    }
-    return byHour
-  }, [enabled, home, forecasts, history, date, eventLocations])
+  return useMemo(
+    () => (enabled ? weatherHoursForDay(date, { home, forecasts, history, eventLocations }) : new Map()),
+    [enabled, home, forecasts, history, date, eventLocations],
+  )
 }

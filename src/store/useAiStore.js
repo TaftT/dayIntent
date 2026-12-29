@@ -10,13 +10,15 @@ import { requestProposal, AiError } from '../ai/aiClient.js'
 import { DEFAULT_WORK_START, DEFAULT_WORK_END } from '../ai/limits.js'
 import { useEntityStore } from './useEntityStore.js'
 import { useAuthStore } from './useAuthStore.js'
+import { useWeatherStore } from './useWeatherStore.js'
+import { weatherHoursForDay } from '../weather/dayHours.js'
 import { getAiProfile, setAiProfile, subscribeAiProfile } from '../ai/aiProfile.js'
 import { pushAiProfile } from '../sync/syncEngine.js'
 import { todayStr, timeStrToMinutes } from '../utils/dateUtils.js'
 
 const CONSENT_KEY = 'dayintent.aiConsent'
-// Bumped when what is sent changes (v2: task notes; v3: calendar items and the saved "what the AI should know" text), so everyone sees the new notice once.
-const CONSENT_VERSION = '3'
+// Bumped when what is sent changes (v2: task notes; v3: calendar items and the saved "what the AI should know" text; v4: the weather forecast), so everyone sees the new notice once.
+const CONSENT_VERSION = '4'
 const HOURS_KEY = 'dayintent.aiWorkHours'
 
 const read = (key) => {
@@ -93,7 +95,12 @@ export const useAiStore = create((set, get) => ({
       const now = new Date()
       const today = todayStr()
       const full = { ...request, workStart, workEnd, nowMinutes: now.getHours() * 60 + now.getMinutes() }
+      // With weather on, make sure the forecast is current. Never fails the request.
+      const home = useWeatherStore.getState().settings.location
+      await useWeatherStore.getState().ensureFresh(home)
+      const { settings, forecasts, history } = useWeatherStore.getState()
       const built = buildAiContext(full, {
+        weatherFor: settings.enabled ? (date) => weatherHoursForDay(date, { home, forecasts, history }) : null,
         items,
         instances: allInstances,
         categories,

@@ -46,7 +46,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "c9e62a1545ef9883518f67c5ceb5c90861e19b1a"
+      "blobSha": "97cf4d7e2746346f8a58420a33875595707cde5f"
     },
     "functions/src/sanitize.js": {
       "summary": "Rebuilds an incoming AI request from a short list of allowed fields (notes, due dates, calendar items, the time window and the saved profile, all capped), so nothing else the app sent can reach the model.",
@@ -58,7 +58,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "e86916eb2eea565ef5b529883d1c39fb772a690b"
+      "blobSha": "f2d7b10ae3958476c1de60a66b980a6fcaf3307e"
     },
     "functions/src/schema.js": {
       "summary": "The one reply format Gemini is allowed to produce, including new tasks, calendar moves and a date on each scheduled block.",
@@ -149,6 +149,17 @@
       ],
       "blobSha": "a006e1f630d58808a1c5e37f1ce36f1291723825"
     },
+    "src/ai/weatherForAi.js": {
+      "summary": "Picks the forecast figures the AI may use for scheduling: temperature, rain chance and conditions, never the location.",
+      "responsibilities": [
+        "Build the weather part of an AI request, or nothing when weather is off"
+      ],
+      "module": "web/ai",
+      "features": [
+        "ai-planner"
+      ],
+      "blobSha": "cc616cc2451f67ee8dd14b61956a593782fd2649"
+    },
     "src/ai/buildAiContext.js": {
       "summary": "Decides exactly what is sent to the AI: only needed task fields (notes as plain text, due dates), temporary ids, the movable calendar items in the chosen window, busy times without titles for everything else, the saved profile, and never private tasks.",
       "responsibilities": [
@@ -160,7 +171,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "44a2e40b288dae3d09eaa0ece686cf458e3eace9"
+      "blobSha": "aca1fda869befee6c632a232f06cb468f7d55c69"
     },
     "src/ai/limits.js": {
       "summary": "The size and count limits the app applies to AI requests and replies.",
@@ -249,7 +260,7 @@
       ],
       "module": "web/legal",
       "features": [],
-      "blobSha": "d0ccc6d1f413d6ec12ec84ffa3b6b803b75b92b8"
+      "blobSha": "76218d744b531081e8644ce1ed367281c4b569e2"
     },
     "src/components/weekview/weekDrag.js": {
       "summary": "Works out the new start time of a week-view block after it is dragged up or down, snapped to 10 minutes and kept inside the day.",
@@ -471,7 +482,7 @@
       ],
       "module": "web/hooks",
       "features": [],
-      "blobSha": "d5a97bce0ed4d9ac2020db28645b320162e77787"
+      "blobSha": "92bd67dc903e617fd3e98c7151d97564c21a267f"
     },
     "src/hooks/useInstance.js": {
       "summary": "Looks up one scheduled occurrence by its id.",
@@ -580,23 +591,41 @@
       "features": [],
       "blobSha": "44f97143bd130adff9c509c432016a0e17f3ee7c"
     },
+    "src/weather/dayHours.js": {
+      "summary": "Puts one day's hourly weather together from the saved history and the latest forecast.",
+      "responsibilities": [
+        "Combine recorded and forecast hours, using an event's location where it has one"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "3c9a8bfd22c2c99944d6718e4319fcf4b911a83e"
+    },
+    "src/components/weather/WeatherWeekModal.jsx": {
+      "summary": "The popup listing today and the coming days with their high, low and chance of rain, with a link to the weather settings.",
+      "responsibilities": [
+        "List the days the forecast covers for the home location"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "abc871cedb90cfed1ae557fed9150c94a37a8c1d"
+    },
     "src/weather/daySummary.js": {
-      "summary": "Works out one day's high, low, chance of rain and main condition from its hourly weather.",
+      "summary": "Works out one day's high, low, chance of rain and main condition from its hourly weather, and picks which coming days have enough forecast to list.",
       "responsibilities": [
         "Summarise a day's hours for the weather pill"
       ],
       "module": "web/weather",
       "features": [],
-      "blobSha": "7a00870b318a2d39a513a8e1c32d72d583ae47e2"
+      "blobSha": "9191b20c1e487732d6ac96781803620ace9c49cc"
     },
     "src/components/dayview/WeatherPill.jsx": {
-      "summary": "The floating pill at the top of the day view showing the day's high, low and chance of rain; tapping it opens the weather setup.",
+      "summary": "The floating pill at the top of the day view showing the day's high, low and chance of rain; tapping it opens the coming days' weather.",
       "responsibilities": [
         "Show the day summary when weather and the summary are switched on"
       ],
       "module": "web/dayview",
       "features": [],
-      "blobSha": "f6e4098c5ce9bb867783d7650a6b06cf8da0996f"
+      "blobSha": "9d76c2f7a4854d3ba12f8ff41db815dfc5efbd10"
     },
     "src/hooks/useHideAtBottom.js": {
       "summary": "Hides the floating add and AI buttons once a page's list is scrolled to the end, so they do not cover the last checkboxes.",
@@ -642,7 +671,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "cb6a40a7988b0c3c71df8a889e298ea3edb10303"
+      "blobSha": "b295015c2962eebca0e517bdfe23dcda626732ce"
     },
     "src/store/useAppStore.js": {
       "summary": "Holds the screen state that is not saved data: current date, split view, open dialog, multi-select, the flashing item, backlog filters and the toast message.",

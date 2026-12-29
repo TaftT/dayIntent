@@ -627,6 +627,16 @@ textarea:focus-visible,
   border-bottom: none;
   padding: 2px 20px 8px calc(var(--sidebar-width) + 8px);
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+/* With the weather beside it, the row is centred and uses the full width, so
+   both fit on one line on a phone (a long holiday name wraps). */
+.holiday-banner:has(.weather-pill) {
+  justify-content: center;
+  padding-inline: 10px;
 }
 
 .holiday-pill {
@@ -1354,11 +1364,14 @@ span[style*='color: rgb(0, 0, 1)'] {
   z-index: 20;
 }
 
-.weather-pill {
+.weather-pill-anchor .weather-pill {
   position: absolute;
   top: 6px;
   left: 50%;
   transform: translateX(-50%);
+}
+
+.weather-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1375,4 +1388,32 @@ span[style*='color: rgb(0, 0, 1)'] {
 
 .weather-pill-low {
   color: var(--color-text-muted);
+}
+
+/* The coming days' weather, one row per day */
+.weather-week {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.weather-week-day {
+  display: grid;
+  grid-template-columns: 1fr 2em 4em 3.5em 3.5em;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+.weather-week-name,
+.weather-week-temp {
+  font-weight: 600;
+}
+
+.weather-week-rain,
+.weather-week-temp {
+  text-align: right;
+  white-space: nowrap;
 }
