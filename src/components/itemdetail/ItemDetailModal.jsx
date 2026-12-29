@@ -209,8 +209,10 @@ export function ItemDetailModal({ itemId, instanceId, date, time, initialTitle, 
     // wiping out any other occurrence that had been individually moved.
     // "Save for all" (applyToSeries) is the explicit opt-in to change the
     // series' regular time — there, startTime IS the new series time.
+    // An item that is only now being made repeating has no regular time yet:
+    // it takes this one's, or the series would come out all day.
     const recurrenceTime =
-      !instanceId || applyToSeries ? (isAllDay ? null : startTime) : (recurrence?.time ?? null)
+      !instanceId || applyToSeries || !existingItem?.recurrence ? (isAllDay ? null : startTime) : (recurrence?.time ?? null)
     // An all-day item carries its length as whole days (days * 1440); coerce
     // here so an untouched stepper (still holding null from old data) still
     // saves a valid 1-day span.
