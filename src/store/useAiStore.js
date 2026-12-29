@@ -17,8 +17,8 @@ import { pushAiProfile } from '../sync/syncEngine.js'
 import { todayStr, timeStrToMinutes } from '../utils/dateUtils.js'
 
 const CONSENT_KEY = 'dayintent.aiConsent'
-// Bumped when what is sent changes (v2: task notes; v3: calendar items and the saved "what the AI should know" text; v4: the weather forecast), so everyone sees the new notice once.
-const CONSENT_VERSION = '4'
+// Bumped when what is sent changes (v2: task notes; v3: calendar items and the saved "what the AI should know" text; v4: the weather forecast; v5: a day's items and their statuses, for summaries), so everyone sees the new notice once.
+const CONSENT_VERSION = '5'
 const HOURS_KEY = 'dayintent.aiWorkHours'
 
 const read = (key) => {

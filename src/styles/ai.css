@@ -293,3 +293,60 @@
   opacity: 0.35;
   cursor: default;
 }
+
+/* Day summary, saved prompts and history */
+.ai-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-summary-actions {
+  display: flex;
+  gap: 8px;
+}
+.ai-saved {
+  display: inline-flex;
+  align-items: center;
+}
+.ai-saved-remove,
+.ai-link {
+  background: none;
+  border: none;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.ai-link {
+  align-self: flex-start;
+  padding-inline: 0;
+  margin-top: -6px;
+}
+.ai-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ai-history summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.ai-history ul {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.ai-history li button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  padding: 8px 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  cursor: pointer;
+}

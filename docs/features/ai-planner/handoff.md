@@ -73,3 +73,10 @@ Signed-in users get a **✨ AI** button on the backlog page and the day view. It
 - `src/ai/weatherForAi.js` builds it, `sanitize.js` filters it again (fixed condition words, no free text), and `prompt.js` says when to use it.
 - Consent version is now `4`, so everyone sees the first-use notice again. Privacy and Terms mention the forecast.
 - **Risk:** not tried against real Gemini. Deploy the function and the app together.
+
+## Revision 5 (2026-12-28): day summary, saved prompts, history
+- **Summarize my day** at the top of the AI popup sends the viewed day (today, if a future day is open) as a `day_summary` request. `src/ai/daySummaryContext.js` builds it and appends the reply under the journal; existing text is never changed. Notes kept out of the journal are not sent.
+- **Saved prompts and history** (`src/ai/promptLibrary.js`) stay on the device, per account. They do not sync.
+- **Send** is in the popup's fixed footer.
+- Consent version is now `5`. The function must be deployed with the app.
+- **Risk:** not tried against real Gemini, and the signed-in popup was not checked in a browser.

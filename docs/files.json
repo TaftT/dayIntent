@@ -23,7 +23,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "176e5b3fdad65463b576883c1ba286af6e72d272"
+      "blobSha": "fd71b42d8e5e4aa164fdb123a32d1bc1a660dc7e"
     },
     "functions/src/limits.js": {
       "summary": "The size and count limits the server enforces on every AI request.",
@@ -34,7 +34,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "6dfe650472020dcc165141f6b56e40a075a9c713"
+      "blobSha": "289d3d341040507c7bf69cd47dbe05259c9c1af0"
     },
     "functions/src/prompt.js": {
       "summary": "The instructions given to Gemini for each kind of request (a free-form request that can create, order, schedule and move tasks and judges priority from due dates, notes and category; plan a day; clean the backlog; break a task down).",
@@ -46,7 +46,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "97cf4d7e2746346f8a58420a33875595707cde5f"
+      "blobSha": "5b9ee0754998c0bbe314039b6b858f3b54135128"
     },
     "functions/src/sanitize.js": {
       "summary": "Rebuilds an incoming AI request from a short list of allowed fields (notes, due dates, calendar items, the time window and the saved profile, all capped), so nothing else the app sent can reach the model.",
@@ -58,7 +58,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "f2d7b10ae3958476c1de60a66b980a6fcaf3307e"
+      "blobSha": "ceb9f42f5e5f9057047d27418f238289f37205cb"
     },
     "functions/src/schema.js": {
       "summary": "The one reply format Gemini is allowed to produce, including new tasks, calendar moves and a date on each scheduled block.",
@@ -80,7 +80,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "1e61eafdbd2da991b17ab8ee4f5c8b3694bc4105"
+      "blobSha": "d7438994ec41357946ed4d98c535a0adda7dc1ab"
     },
     "functions/src/usage.js": {
       "summary": "Counts each account’s AI requests per day and says when the limit resets.",
@@ -159,6 +159,41 @@
         "ai-planner"
       ],
       "blobSha": "cc616cc2451f67ee8dd14b61956a593782fd2649"
+    },
+    "src/ai/daySummaryContext.js": {
+      "summary": "Picks what \"Summarize my day\" sends about a day's items and adds the returned summary under the journal entry.",
+      "responsibilities": [
+        "Build the day summary request without private tasks or journal text",
+        "Append the summary to existing journal text"
+      ],
+      "module": "web/ai",
+      "features": [
+        "ai-planner"
+      ],
+      "blobSha": "696d1bdfd452af77b8b702b0064bf1f0a88fc14d"
+    },
+    "src/ai/promptLibrary.js": {
+      "summary": "Keeps the person's saved AI prompts and recent prompt history on this device, separately per account.",
+      "responsibilities": [
+        "Save, remove and list prompts",
+        "Record and clear prompt history"
+      ],
+      "module": "web/ai",
+      "features": [
+        "ai-planner"
+      ],
+      "blobSha": "16961404640ffa73afa03e975bd19e8bcdb85845"
+    },
+    "src/components/ai/AiDaySummary.jsx": {
+      "summary": "The \"Summarize my day\" button in the AI popup, with an editable preview before adding it to the journal.",
+      "responsibilities": [
+        "Request a day summary and add it to that day's journal"
+      ],
+      "module": "web/ai",
+      "features": [
+        "ai-planner"
+      ],
+      "blobSha": "30d7b7bc69bbcf129ba13566031da05b16276545"
     },
     "src/ai/buildAiContext.js": {
       "summary": "Decides exactly what is sent to the AI: only needed task fields (notes as plain text, due dates), temporary ids, the movable calendar items in the chosen window, busy times without titles for everything else, the saved profile, and never private tasks.",
@@ -671,7 +706,7 @@
       "features": [
         "ai-planner"
       ],
-      "blobSha": "b295015c2962eebca0e517bdfe23dcda626732ce"
+      "blobSha": "407061c12cea936b8db0b667951acf2e9edee96c"
     },
     "src/store/useAppStore.js": {
       "summary": "Holds the screen state that is not saved data: current date, split view, open dialog, multi-select, the flashing item, backlog filters and the toast message.",

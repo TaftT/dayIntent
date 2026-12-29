@@ -6,6 +6,9 @@ import { useAppStore } from '../../store/useAppStore.js'
 import { useAiStore } from '../../store/useAiStore.js'
 import { useEntityStore } from '../../store/useEntityStore.js'
 import { useAiAvailability } from './useAiAvailability.js'
+import { AiDaySummary } from './AiDaySummary.jsx'
+import { useAuthStore } from '../../store/useAuthStore.js'
+import * as library from '../../ai/promptLibrary.js'
 import { MAX_INSTRUCTION, MAX_PROFILE, ASSIST_DAYS } from '../../ai/limits.js'
 import { addDaysStr, todayStr, formatShortDate } from '../../utils/dateUtils.js'
 
@@ -22,6 +25,7 @@ function Disclosure() {
           what is on your calendar in the time window you pick (titles, notes and times, so it can re-time them), and the short
           “what the AI should know” text you write here.
         </li>
+        <li><em>Summarize my day</em> sends that day’s calendar items with their status, times and notes. Your journal is not sent.</li>
         <li>If you have weather turned on, the forecast (temperatures, rain chance and conditions) is sent too, but not your location.</li>
         <li>Checklists, your journal and your account details are never sent.</li>
         <li>
@@ -94,6 +98,10 @@ export function AiPlanModal({ date = null, taskId = null }) {
   const profile = useAiStore((s) => s.profile)
   const saveProfile = useAiStore((s) => s.saveProfile)
   const [profileText, setProfileText] = useState(profile.text)
+  const uid = useAuthStore((s) => s.user?.uid)
+  const [prompts, setPrompts] = useState(() => library.loadPrompts(uid))
+  // A summary looks back, so a future day summarizes today.
+  const summaryDate = date && date < todayStr() ? date : todayStr()
 
   const spanDays = windowStart && windowEnd ? Math.floor((new Date(windowEnd) - new Date(windowStart)) / 86400000) + 1 : 0
   const windowError = !windowStart || !windowEnd || windowStart >= windowEnd
@@ -122,6 +130,7 @@ export function AiPlanModal({ date = null, taskId = null }) {
     }
     if (windowError) return
     saveProfile(profileText)
+    library.recordPrompt(uid, text)
     closeModal()
     run({ type: 'assist', instruction: text, windowStart, windowEnd, focusDate })
   }
@@ -129,6 +138,7 @@ export function AiPlanModal({ date = null, taskId = null }) {
   const disabledReason = !online ? 'You are offline.' : null
 
   let body
+  let footer = null
   if (!signedIn) {
     body = (
       <div className="ai-modal-body">
@@ -148,9 +158,29 @@ export function AiPlanModal({ date = null, taskId = null }) {
       </div>
     )
   } else {
+    footer = (
+      <Button variant="primary" disabled={Boolean(disabledReason) || !instruction.trim() || (!taskId && Boolean(windowError)) || (taskId && !task)} onClick={send}>
+        Send
+      </Button>
+    )
     body = (
       <div className="ai-modal-body">
         {disabledReason && <p className="ai-note">{disabledReason} AI planning needs a connection.</p>}
+        {!taskId && <AiDaySummary date={summaryDate} disabled={Boolean(disabledReason)} />}
+        {!taskId && prompts.saved.length > 0 && (
+          <div className="ai-presets" aria-label="Your saved prompts">
+            {prompts.saved.map((text) => (
+              <span key={text} className="ai-saved">
+                <button type="button" className="ai-prefill" title={text} onClick={() => setInstruction(text)}>
+                  ★ {text.length > 32 ? `${text.slice(0, 32)}…` : text}
+                </button>
+                <button type="button" className="ai-saved-remove" aria-label={`Remove saved prompt: ${text}`} onClick={() => setPrompts(library.removeSavedPrompt(uid, text))}>
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
         {!taskId && (
           <div className="ai-presets" aria-label="Start from an example">
             {prefills.map((p) => (
@@ -177,6 +207,14 @@ export function AiPlanModal({ date = null, taskId = null }) {
         </label>
         {!taskId && (
           <>
+            <button
+              type="button"
+              className="ai-link"
+              disabled={!instruction.trim() || prompts.saved.includes(instruction.trim())}
+              onClick={() => setPrompts(library.savePrompt(uid, instruction))}
+            >
+              {prompts.saved.includes(instruction.trim()) ? '★ Saved' : '☆ Save this prompt'}
+            </button>
             <div className="ai-hours">
               <label>
                 <span>From</span>
@@ -201,9 +239,23 @@ export function AiPlanModal({ date = null, taskId = null }) {
             </label>
           </>
         )}
-        <Button variant="primary" disabled={Boolean(disabledReason) || !instruction.trim() || (!taskId && Boolean(windowError)) || (taskId && !task)} onClick={send}>
-          Send
-        </Button>
+        {!taskId && prompts.history.length > 0 && (
+          <details className="ai-history">
+            <summary>Prompt history</summary>
+            <ul>
+              {prompts.history.map((text) => (
+                <li key={text}>
+                  <button type="button" onClick={() => setInstruction(text)}>
+                    {text}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="ai-link" onClick={() => setPrompts(library.clearPromptHistory(uid))}>
+              Clear history
+            </button>
+          </details>
+        )}
         <p className="ai-note">
           Backlog order is your starting priority; the AI also weighs due dates, notes and categories. It can create tasks, reorder your
           backlog, schedule things and re-time what is already on your calendar inside the window; you review everything before it is
@@ -214,7 +266,7 @@ export function AiPlanModal({ date = null, taskId = null }) {
   }
 
   return (
-    <Modal title={taskId ? 'Break down with AI' : 'AI planner'} onClose={closeModal} width={460}>
+    <Modal title={taskId ? 'Break down with AI' : 'AI planner'} onClose={closeModal} width={460} footer={footer}>
       {body}
     </Modal>
   )

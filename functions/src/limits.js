@@ -19,4 +19,5 @@ export const MAX_PROFILE = 1000
 export const MAX_CATEGORIES = 40
 export const MAX_REASON = 140
 export const DEFAULT_DAILY_LIMIT = 20
-export const REQUEST_TYPES = ['plan_day', 'clean_backlog', 'breakdown', 'assist']
+export const REQUEST_TYPES = ['plan_day', 'clean_backlog', 'breakdown', 'assist', 'day_summary']
+export const MAX_SUMMARY = 1500

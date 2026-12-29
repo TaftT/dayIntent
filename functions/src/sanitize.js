@@ -28,6 +28,7 @@ function weatherOf(list) {
   })
 }
 
+const DAY_STATUSES = ['done', 'worked on', 'missed', 'not yet']
 const tempId = (v, prefix) => (typeof v === 'string' && new RegExp(`^${prefix}\\d{1,3}$`).test(v) ? v : null)
 
 function task(t, requireRank = true) {
@@ -59,6 +60,25 @@ export function sanitizeRequest(data) {
   const type = data.type
   if (!REQUEST_TYPES.includes(type)) throw new BadRequest('unknown type')
   const instruction = text(data.instruction, MAX_INSTRUCTION)
+
+  if (type === 'day_summary') {
+    if (!DATE_RE.test(data.date ?? '')) throw new BadRequest('bad date')
+    const entries = (Array.isArray(data.entries) ? data.entries : []).slice(0, MAX_SCHEDULED).flatMap((e) => {
+      const title = text(e?.title, MAX_TITLE)
+      if (!title || !DAY_STATUSES.includes(e.status)) return []
+      const entry = { title, status: e.status, percent: int(e.percent, 0, 100) ?? 0 }
+      if (TIME_RE.test(e.time ?? '')) entry.time = e.time
+      const minutes = int(e.minutes, 1, 100000)
+      if (minutes) entry.minutes = minutes
+      const category = text(e.category, MAX_NAME)
+      if (category) entry.category = category
+      const notes = text(e.notes, MAX_NOTES)
+      if (notes) entry.notes = notes
+      return [entry]
+    })
+    if (entries.length === 0) throw new BadRequest('nothing to summarize')
+    return { type, date: data.date, entries }
+  }
 
   if (type === 'breakdown') {
     const groups = (Array.isArray(data.groups) ? data.groups : []).slice(0, MAX_GROUPS).flatMap((g) => {

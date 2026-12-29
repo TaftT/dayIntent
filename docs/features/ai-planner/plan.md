@@ -143,3 +143,6 @@ Three changes requested by the owner after the first live test.
 - **Deadlines.** `Item.dueDate` (optional `YYYY-MM-DD`), set in the item form's More options and sent to the AI.
 - Consent version 3; Privacy, Terms and the home page updated.
 
+## Added 2026-12-28: day summary, saved prompts, history
+- New request type `day_summary`: one day's calendar items (title, status, progress, time, length, category, notes). No private tasks, no journal text. The reply is shown for editing and, on "Add to journal", appended under the existing entry.
+- Saved prompts and history are kept in `localStorage` per account. Syncing them would need a database rules change, so it is not done.

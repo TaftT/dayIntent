@@ -38,7 +38,7 @@ export async function handlePlanRequest(request, deps) {
     console.error('Gemini call failed', { name: e?.name, status: e?.status ?? e?.code, message: safe })
     throw new ApiError('unavailable', 'The AI service is unavailable right now. Try again in a moment.')
   }
-  const proposal = shapeProposal(raw)
+  const proposal = shapeProposal(raw, payload.type)
   // Counts only, never content: lets the logs show what the model returned when the app could use none of it.
   console.info('planWithAI reply', { type: payload.type, create: proposal.create.length, schedule: proposal.schedule.length, move: proposal.move.length, order: proposal.order.length })
   return { proposal }
