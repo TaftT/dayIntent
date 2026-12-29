@@ -22,7 +22,9 @@ h1, h2, h3 {
   backdrop-filter: saturate(1.6) blur(14px);
   -webkit-backdrop-filter: saturate(1.6) blur(14px);
   position: relative;
-  z-index: 10;
+  /* Its menus drop over the page, so it sits above everything floating on the
+     grid (weather pill 20, a dragged block 30) and below the modals (100). */
+  z-index: 40;
 }
 
 .day-heading {
