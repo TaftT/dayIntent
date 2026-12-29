@@ -1417,3 +1417,39 @@ span[style*='color: rgb(0, 0, 1)'] {
   text-align: right;
   white-space: nowrap;
 }
+
+/* Reminders sit beside the + and AI buttons instead of over them, and under
+   popups so they never cover one's buttons. */
+.toast-container,
+.notif-prompt {
+  right: 88px;
+}
+
+.toast-container {
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
+  max-width: min(360px, calc(100vw - 100px));
+  z-index: 95;
+}
+
+/* The AI proposal bar or the "Turn on" prompt has that spot while it is up */
+body:has(.notif-prompt) .toast-container,
+body:has(.ai-bar) .toast-container {
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 92px);
+}
+
+/* Narrow screens: the reminder's button drops under its text */
+@media (max-width: 600px) {
+  .toast {
+    flex-wrap: wrap;
+  }
+
+  .toast-message {
+    min-width: 0;
+    flex-basis: 0;
+  }
+
+  .toast-action {
+    order: 1;
+    flex: 1 0 100%;
+  }
+}
