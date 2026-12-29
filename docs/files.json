@@ -636,13 +636,13 @@
       "blobSha": "3c9a8bfd22c2c99944d6718e4319fcf4b911a83e"
     },
     "src/components/weather/WeatherWeekModal.jsx": {
-      "summary": "The popup listing today and the coming days with their high, low and chance of rain, with a link to the weather settings.",
+      "summary": "The popup listing today and the coming days with their high, low and chance of rain, with a link to the weather settings. Tapping a day opens it.",
       "responsibilities": [
         "List the days the forecast covers for the home location"
       ],
       "module": "web/weather",
       "features": [],
-      "blobSha": "abc871cedb90cfed1ae557fed9150c94a37a8c1d"
+      "blobSha": "545c10c211980865eca3bfe1780718054a5efed3"
     },
     "src/weather/daySummary.js": {
       "summary": "Works out one day's high, low, chance of rain and main condition from its hourly weather, and picks which coming days have enough forecast to list.",
