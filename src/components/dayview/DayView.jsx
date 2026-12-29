@@ -4,6 +4,8 @@ import { usePane, usePaneNavigate } from '../../hooks/usePane.jsx'
 import { useUndoMoveShortcut } from '../../hooks/useUndoMoveShortcut.js'
 import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { useHideAtBottom } from '../../hooks/useHideAtBottom.js'
+import { WeatherPill } from './WeatherPill.jsx'
 import { TopBar } from '../layout/TopBar.jsx'
 import { AllDayRow } from './AllDayRow.jsx'
 import { DayGrid } from './DayGrid.jsx'
@@ -57,6 +59,7 @@ export function DayView() {
   const moveInstanceTime = useEntityStore((s) => s.moveInstanceTime)
   const recordMove = useEntityStore((s) => s.recordMove)
   const journalOpen = useAppStore((s) => s.journalOpen)
+  const [atBottom, onScrollCapture] = useHideAtBottom('day-scroll-area')
   const openModal = useAppStore((s) => s.openModal)
   const setCurrentDate = useAppStore((s) => s.setCurrentDate)
   const selectedInstanceIds = useAppStore((s) => s.selectedInstanceIds)
@@ -184,7 +187,12 @@ export function DayView() {
   }
 
   return (
-    <div className="day-view" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+    <div
+      className="day-view"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onScrollCapture={onScrollCapture}
+    >
       <TopBar date={date} />
       {holiday && (
         <div className="holiday-banner" role="note">
@@ -204,6 +212,7 @@ export function DayView() {
         <div key={`allday-${date}`} className={slideDirection ? `day-slide-${slideDirection}` : undefined}>
           <AllDayRow instances={instances} date={date} />
         </div>
+        <WeatherPill date={date} instances={instances} />
         <div className="day-scroll-area" ref={scrollRef}>
           <div key={`grid-${date}`} className={slideDirection ? `day-slide-${slideDirection}` : undefined}>
             <DayGrid instances={instances} date={date} continuations={continuations} />
@@ -218,8 +227,8 @@ export function DayView() {
           </button>
         </div>
       )}
-      {!journalOpen && selectedInstanceIds.length === 0 && <AiButton date={date} className="ai-button-float" />}
-      {!journalOpen && selectedInstanceIds.length === 0 && (
+      {!atBottom && !journalOpen && selectedInstanceIds.length === 0 && <AiButton date={date} className="ai-button-float" />}
+      {!atBottom && !journalOpen && selectedInstanceIds.length === 0 && (
         <button
           className="fab"
           onClick={() => openModal('quickAdd', { date })}

@@ -11,6 +11,7 @@ export const DEFAULT_WEATHER_SETTINGS = {
   providerId: DEFAULT_PROVIDER_ID,
   location: null, // { lat, lon, label }
   syncHistory: false, // sync recorded weather to the signed-in account
+  showDaySummary: true, // the floating high/low pill on the day view
 }
 
 /** Coordinates rounded to ~1 km — plenty for a forecast, and less precise to hand over. */
@@ -29,6 +30,7 @@ export function loadWeatherSettings() {
       providerId: providers[saved?.providerId] ? saved.providerId : DEFAULT_PROVIDER_ID,
       location: validLoc,
       syncHistory: Boolean(saved?.syncHistory),
+      showDaySummary: saved?.showDaySummary !== false,
     }
   } catch {
     return { ...DEFAULT_WEATHER_SETTINGS }

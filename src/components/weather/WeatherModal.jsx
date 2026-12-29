@@ -59,6 +59,18 @@ export function WeatherModal() {
           {settings.enabled ? 'Weather on' : 'Weather off'}
         </ToggleButton>
 
+        {settings.enabled && (
+          <ToggleButton
+            pressed={settings.showDaySummary}
+            onChange={(showDaySummary) => updateSettings({ showDaySummary })}
+          >
+            {settings.showDaySummary ? 'Day summary on' : 'Day summary off'}
+          </ToggleButton>
+        )}
+        {settings.enabled && (
+          <p className="stats-section-hint">A floating high, low and chance of rain at the top of the day view.</p>
+        )}
+
         {providers.length > 1 && (
           <label className="weather-field">
             <span>Forecast service</span>

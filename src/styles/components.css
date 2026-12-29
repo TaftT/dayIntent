@@ -4058,7 +4058,9 @@
 }
 
 .week-block {
-  touch-action: pan-y;
+  /* Both directions: the week scrolls sideways as well as up and down. A
+     long-press still starts a drag. */
+  touch-action: pan-x pan-y;
   cursor: grab;
 }
 

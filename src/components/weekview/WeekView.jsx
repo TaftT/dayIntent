@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { DndContext, pointerWithin, useDraggable, useDroppable } from '@dnd-kit/core'
 import { useParams } from 'react-router-dom'
 import { usePaneNavigate } from '../../hooks/usePane.jsx'
+import { useHideAtBottom } from '../../hooks/useHideAtBottom.js'
 import { TopBar } from '../layout/TopBar.jsx'
 import { AllDayRow } from '../dayview/AllDayRow.jsx'
 import { StatusCircle } from '../dayview/StatusCircle.jsx'
@@ -43,7 +44,7 @@ const LAYER_FIRST_RIGHT_PX = 6
 const LAYER_RIGHT_STEP_PX = 6
 
 function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowMinutes = null }) {
-  const markInstanceComplete = useEntityStore((s) => s.markInstanceComplete)
+  const toggleInstanceComplete = useEntityStore((s) => s.toggleInstanceComplete)
   const openModal = useAppStore((s) => s.openModal)
   const signedIn = useAuthStore((s) => Boolean(s.user))
   useMinuteTick()
@@ -107,7 +108,7 @@ function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowM
   }
   const toggle = (e) => {
     e.stopPropagation()
-    markInstanceComplete(instance.id)
+    toggleInstanceComplete(instance.id)
   }
 
   return (
@@ -121,7 +122,7 @@ function WeekBlock({ instance, item, category, date, overlapIndex = 0, overflowM
       onClick={open}
       title={`${item.title}${instance.time ? ` · ${formatTimeLabel(instance.time)}` : ''}`}
     >
-      <button type="button" className="week-block-check" onClick={toggle} aria-label="Mark complete">
+      <button type="button" className="week-block-check" onClick={toggle} aria-label={status === 'completed' ? 'Mark incomplete' : 'Mark complete'}>
         <StatusCircle status={status} size={12} />
       </button>
       <span className="week-block-title">{item.title}</span>
@@ -224,6 +225,7 @@ export function WeekView() {
   const splitOpen = useAppStore((s) => s.splitOpen)
   // Seven columns don't fit beside a split view: fall back to the day. On a phone they scroll sideways.
   const canShowWeek = !splitOpen
+  const [atBottom, onScrollCapture] = useHideAtBottom('week-scroll')
   const scrollRef = useRef(null)
   const openModal = useAppStore((s) => s.openModal)
   const setCurrentDate = useAppStore((s) => s.setCurrentDate)
@@ -306,7 +308,7 @@ export function WeekView() {
   }
 
   return (
-    <div className="day-view week-view">
+    <div className="day-view week-view" onScrollCapture={onScrollCapture}>
       <TopBar date={date} mode="week" />
       <div className="week-hscroll">
       <div className="week-inner">
@@ -377,7 +379,7 @@ export function WeekView() {
       </DndContext>
       </div>
       </div>
-      {!journalOpen && (
+      {!atBottom && !journalOpen && (
         <button className="fab" onClick={() => openModal('quickAdd', { date })} aria-label="Quick add item">
           <Icon name="plus" size={24} />
         </button>

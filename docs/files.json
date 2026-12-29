@@ -580,6 +580,33 @@
       "features": [],
       "blobSha": "44f97143bd130adff9c509c432016a0e17f3ee7c"
     },
+    "src/weather/daySummary.js": {
+      "summary": "Works out one day's high, low, chance of rain and main condition from its hourly weather.",
+      "responsibilities": [
+        "Summarise a day's hours for the weather pill"
+      ],
+      "module": "web/weather",
+      "features": [],
+      "blobSha": "7a00870b318a2d39a513a8e1c32d72d583ae47e2"
+    },
+    "src/components/dayview/WeatherPill.jsx": {
+      "summary": "The floating pill at the top of the day view showing the day's high, low and chance of rain; tapping it opens the weather setup.",
+      "responsibilities": [
+        "Show the day summary when weather and the summary are switched on"
+      ],
+      "module": "web/dayview",
+      "features": [],
+      "blobSha": "f6e4098c5ce9bb867783d7650a6b06cf8da0996f"
+    },
+    "src/hooks/useHideAtBottom.js": {
+      "summary": "Hides the floating add and AI buttons once a page's list is scrolled to the end, so they do not cover the last checkboxes.",
+      "responsibilities": [
+        "Watch one scrolling list and report when it is at the bottom"
+      ],
+      "module": "web/hooks",
+      "features": [],
+      "blobSha": "2c05f426b2137dbe7634b21fd7ba4793d252a94a"
+    },
     "src/hooks/useUndoMoveShortcut.js": {
       "summary": "Listens for the undo and redo keyboard shortcuts and applies them unless you are typing or a dialog is open.",
       "responsibilities": [
@@ -649,7 +676,7 @@
       "blobSha": "c1898929a14da467e12e4868aba312d46a5aaad2"
     },
     "src/store/useEntityStore.js": {
-      "summary": "The in-memory copy of the planner's data and almost every action on it: creating, editing, scheduling, moving, completing and deleting items and occurrences, backlog order, groups, categories, sleep, journal and mood taps, plus undo and redo of moves.",
+      "summary": "The in-memory copy of the planner's data and almost every action on it: creating, editing, scheduling, moving, completing, un-completing and deleting items and occurrences, backlog order, groups, categories, sleep, journal and mood taps, plus undo and redo of moves.",
       "responsibilities": [
         "Keep items, occurrences, categories, groups and journals in memory in step with storage",
         "Create, edit, split and delete items and repeating series",
@@ -663,7 +690,7 @@
         "daily-rollover",
         "move-undo-redo"
       ],
-      "blobSha": "68eada3d6add8853ac900915189ca2c64bcbd56c"
+      "blobSha": "9f8ce639489104102be6d0f66ad307c04f8e5be1"
     },
     "src/store/useWeatherStore.js": {
       "summary": "Holds weather settings, saved forecasts and recorded weather history, fetches forecasts when they are missing or older than 30 minutes, and records what the weather actually was.",
@@ -1059,7 +1086,7 @@
       ],
       "module": "web/weather",
       "features": [],
-      "blobSha": "ba2c9f9c0142b41624ad4a3e314d42c556f0ac3b"
+      "blobSha": "af91a8b7439e1dc88396fe2e1a493b2c4c1d30c6"
     }
   }
 }

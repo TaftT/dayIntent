@@ -1,5 +1,6 @@
 import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core'
 import { useState } from 'react'
+import { useHideAtBottom } from '../../hooks/useHideAtBottom.js'
 import { TopBar } from '../layout/TopBar.jsx'
 import { BacklogFilters } from './BacklogFilters.jsx'
 import { BacklogList } from './BacklogList.jsx'
@@ -27,6 +28,7 @@ export function BacklogPage() {
   const groups = useEntityStore((s) => s.groups)
   const filtersActive = Boolean(filters.searchText.trim() || filters.categoryId)
   const [selecting, setSelecting] = useState(false)
+  const [atBottom, onScrollCapture] = useHideAtBottom('backlog-scroll')
   const [selectedIds, setSelectedIds] = useState([])
 
   const toggleSelect = (id) =>
@@ -78,7 +80,7 @@ export function BacklogPage() {
   }
 
   return (
-    <div className="backlog-page">
+    <div className="backlog-page" onScrollCapture={onScrollCapture}>
       <TopBar title="Backlog" />
       {/* Filters and list scroll together, so the filters can be pushed
           up out of the way (e.g. while the keyboard is open). */}
@@ -113,7 +115,7 @@ export function BacklogPage() {
       </div>
       {selecting ? (
         <BacklogSelectionBar ids={selectedIds} onDone={endSelecting} />
-      ) : (
+      ) : atBottom ? null : (
         <>
         <AiButton className="ai-button-float" />
         <button

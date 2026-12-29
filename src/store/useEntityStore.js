@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import * as repo from '../data/index.js'
 import { useAuthStore } from './useAuthStore.js'
-import { runRollover } from '../data/rollover.js'
+import { getDisplayStatus, runRollover } from '../data/rollover.js'
 import { ensureOccurrencesOnDate, getBreaks, regenerateFutureInstances, topUpRecurringInstances } from '../data/recurrence.js'
 import { reorderWithinGroup } from '../utils/groupOrder.js'
 import { todayStr, addDaysStr, timeStrToMinutes } from '../utils/dateUtils.js'
@@ -265,6 +265,22 @@ export const useEntityStore = create((set, get) => ({
   },
 
   deleteItem: async (itemId) => {
+    // Deleting keeps history. A past day is already finalized, but today's
+    // entry isn't until midnight, so lock in anything that has happened (missed,
+    // worked on or done) first. Only what's still to come is removed.
+    const item = await repo.getItem(itemId)
+    for (const inst of await repo.getInstancesForItem(itemId)) {
+      if (inst.finalized) continue
+      const status = getDisplayStatus(inst, inst.durationMinutes ?? item?.durationMinutes ?? 0)
+      if (status === 'pending') continue
+      await repo.saveInstance({
+        ...inst,
+        status: status === 'in_progress' ? 'worked_on' : status,
+        startPercent: inst.startPercent ?? 0,
+        finalPercent: inst.percentComplete,
+        finalized: true,
+      })
+    }
     await repo.deleteItem(itemId)
     await get().refreshItems()
     await get().reloadLoadedDates()
@@ -421,8 +437,26 @@ export const useEntityStore = create((set, get) => ({
         await repo.saveItem({ id: item.id, percentComplete: clamped })
       }
     }
+    // Un-completing a past day's task: it's unfinished again, so a one-off goes
+    // back to the backlog as the end-of-day rollover would have sent it (unless
+    // it has since been put on another day).
+    if (inst.finalized && clamped < 100 && inst.percentComplete >= 100) {
+      const item = await repo.getItem(inst.itemId)
+      const others = (await repo.getInstancesForItem(inst.itemId)).filter((i) => i.id !== inst.id)
+      if (item && !item.recurrence && !others.some((i) => !i.finalized)) {
+        await repo.saveItem({ id: item.id, percentComplete: clamped, isUnscheduled: true })
+      }
+    }
     await get().refreshItems()
     return updated
+  },
+
+  /** The day and week views' circle: completes, or puts back where it stood. */
+  toggleInstanceComplete: async (instanceId) => {
+    const inst = await repo.getInstance(instanceId)
+    if (inst.percentComplete < 100) return get().setInstancePercentComplete(instanceId, 100)
+    const before = inst.percentBeforeComplete
+    return get().setInstancePercentComplete(instanceId, before != null && before < 100 ? before : 0)
   },
 
   markInstanceComplete: async (instanceId) => {

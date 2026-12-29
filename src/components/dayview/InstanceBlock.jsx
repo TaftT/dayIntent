@@ -22,7 +22,7 @@ export function InstanceBlock({ instance, date, overlapIndex = 0, sideBySide = n
   useMinuteTick() // re-evaluate "has it ended?" as the clock moves (before any early return)
   const item = useInstanceItem(instance)
   const category = useCategoryById(item?.categoryId)
-  const markInstanceComplete = useEntityStore((s) => s.markInstanceComplete)
+  const toggleInstanceComplete = useEntityStore((s) => s.toggleInstanceComplete)
   const openModal = useAppStore((s) => s.openModal)
   const isHighlighted = useAppStore((s) => s.highlightItemId === instance.itemId)
   const isSelected = useAppStore((s) => s.selectedInstanceIds.includes(instance.id))
@@ -89,11 +89,12 @@ export function InstanceBlock({ instance, date, overlapIndex = 0, sideBySide = n
   const durationMinutes = instance.durationMinutes ?? item.durationMinutes ?? null
   const isReminder = durationMinutes == null
   const color = category?.color ?? UNCATEGORIZED_COLOR
+  const completeLabel = status === 'completed' ? 'Mark incomplete' : 'Mark complete'
   const openDetail = () =>
     openModal('itemDetail', { itemId: item.id, instanceId: instance.id, date, time: instance.time })
   const toggleComplete = (e) => {
     e.stopPropagation()
-    markInstanceComplete(instance.id)
+    toggleInstanceComplete(instance.id)
   }
   // The actively-dragged block uses dnd-kit's own transform; a selected block
   // that isn't the one under the pointer follows the published group offset.
@@ -127,8 +128,8 @@ export function InstanceBlock({ instance, date, overlapIndex = 0, sideBySide = n
           <button
             className="instance-complete-toggle-inline"
             onClick={toggleComplete}
-            aria-label="Mark complete"
-            title="Mark complete"
+            aria-label={completeLabel}
+            title={completeLabel}
           >
             <StatusCircle status={status} size={15} />
           </button>
@@ -196,8 +197,8 @@ export function InstanceBlock({ instance, date, overlapIndex = 0, sideBySide = n
       <button
         className="instance-complete-toggle"
         onClick={toggleComplete}
-        aria-label="Mark complete"
-        title="Mark complete"
+        aria-label={completeLabel}
+        title={completeLabel}
       >
         <StatusCircle status={status} size={18} />
       </button>

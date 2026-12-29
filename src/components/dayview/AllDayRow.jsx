@@ -18,7 +18,7 @@ function allDaySpan(instance) {
 function AllDayChip({ instance, span }) {
   const item = useInstanceItem(instance)
   const category = useCategoryById(item?.categoryId)
-  const markInstanceComplete = useEntityStore((s) => s.markInstanceComplete)
+  const toggleInstanceComplete = useEntityStore((s) => s.toggleInstanceComplete)
   const openModal = useAppStore((s) => s.openModal)
   const hideSynced = useAuthStore((s) => Boolean(s.user) && s.needsUnlock)
   const isHighlighted = useAppStore((s) => s.highlightItemId === instance.itemId)
@@ -41,9 +41,9 @@ function AllDayChip({ instance, span }) {
         className="instance-complete-toggle-inline"
         onClick={(e) => {
           e.stopPropagation()
-          markInstanceComplete(instance.id)
+          toggleInstanceComplete(instance.id)
         }}
-        aria-label="Mark complete"
+        aria-label={status === 'completed' ? 'Mark incomplete' : 'Mark complete'}
       >
         <StatusCircle status={status} size={15} />
       </button>
